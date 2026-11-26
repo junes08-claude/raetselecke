@@ -261,27 +261,43 @@ header .wrap { flex-wrap: nowrap; }
 @media (max-width: 360px) { nav a { padding: 5px 6px; font-size: 0.85rem; } .logo { font-size: 1rem; } }
 
 /* ---------- Intro ---------- */
-.intro { position: fixed; inset: 0; z-index: 100; font-family: var(--font-body); color: var(--fg); display: grid; place-items: center; cursor: pointer; overflow: hidden;
-  background: radial-gradient(120% 80% at 50% 40%, var(--surface) 0%, var(--bg) 60%);
-  clip-path: circle(150% at 50% 42%); transition: clip-path .7s cubic-bezier(.7,0,.3,1), opacity .7s ease; }
-.intro.out { clip-path: circle(0% at 50% 42%); opacity: .6; pointer-events: none; }
-.intro-inner { display: grid; justify-items: center; gap: 26px; padding: 0 16px; }
-.intro-mark { display: grid; grid-template-columns: repeat(2, clamp(48px, 15vw, 72px)); gap: 10px; }
+.intro { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; cursor: pointer; overflow: hidden; font-family: var(--font-body); color: var(--fg); background: var(--bg); transition: background-color .6s ease; }
+.intro.out { background-color: transparent; pointer-events: none; }
+.intro-wave { position: absolute; inset: -20px; display: grid; grid-template-columns: repeat(var(--cols), 1fr); gap: 6px; padding: 6px; transition: opacity .5s ease; }
+.intro-wave i { border-radius: 6px; background: var(--key); opacity: .0; animation: wave 1.6s ease-out both; animation-delay: var(--d); }
+.intro-wave i.c1 { --wc: var(--primary); } .intro-wave i.c2 { --wc: var(--secondary); } .intro-wave i.c3 { --wc: var(--accent); } .intro-wave i.c4 { --wc: var(--tile-absent); }
+@keyframes wave { 0% { opacity: 0; transform: scale(.4); } 35% { opacity: .55; transform: scale(1); background: var(--wc); } 100% { opacity: .18; transform: scale(1); background: var(--key); } }
+.intro.out .intro-wave, .intro.out .intro-word, .intro.out .intro-sub, .intro.out .intro-skip, .intro.out .intro-glow { opacity: 0; transition: opacity .35s ease; }
+.intro-glow { position: absolute; width: 70vmin; height: 70vmin; border-radius: 50%; background: radial-gradient(circle, var(--bg) 30%, transparent 70%); }
+.intro-inner { position: relative; display: grid; justify-items: center; gap: 26px; padding: 0 16px; }
+.intro-mark { display: grid; grid-template-columns: repeat(2, clamp(48px, 15vw, 72px)); gap: 10px; transform-origin: 50% 50%; }
 .intro-mark span { aspect-ratio: 1; border-radius: 22%; animation: fly .8s cubic-bezier(.2,1.3,.4,1) both; box-shadow: 0 10px 24px -12px rgba(30,27,46,.5); }
-.intro-mark span:nth-child(1) { background: var(--primary); --fx: -40vw; --fy: -40vh; --fr: -200deg; animation-delay: .05s; }
-.intro-mark span:nth-child(2) { background: var(--secondary); --fx: 40vw; --fy: -40vh; --fr: 160deg; animation-delay: .15s; }
-.intro-mark span:nth-child(3) { background: var(--accent); --fx: -40vw; --fy: 40vh; --fr: 220deg; animation-delay: .25s; }
-.intro-mark span:nth-child(4) { background: var(--tile-absent); --fx: 40vw; --fy: 40vh; --fr: -160deg; animation-delay: .35s; }
+.intro-mark span:nth-child(1) { background: var(--primary); --fx: -40vw; --fy: -40vh; --fr: -200deg; animation-delay: .15s; }
+.intro-mark span:nth-child(2) { background: var(--secondary); --fx: 40vw; --fy: -40vh; --fr: 160deg; animation-delay: .25s; }
+.intro-mark span:nth-child(3) { background: var(--accent); --fx: -40vw; --fy: 40vh; --fr: 220deg; animation-delay: .35s; }
+.intro-mark span:nth-child(4) { background: var(--tile-absent); --fx: 40vw; --fy: 40vh; --fr: -160deg; animation-delay: .45s; }
 @keyframes fly { from { transform: translate(var(--fx), var(--fy)) rotate(var(--fr)) scale(.4); opacity: 0; } to { transform: none; opacity: 1; } }
-.intro-mark.pulse { animation: markPulse .5s ease; }
-@keyframes markPulse { 50% { transform: scale(1.08) rotate(3deg); } }
-.intro-word { display: flex; gap: clamp(3px, 1vw, 6px); }
+.intro-mark.spin { animation: markSpin .7s cubic-bezier(.5,0,.3,1.3); }
+@keyframes markSpin { 0% { transform: rotate(0); } 60% { transform: rotate(95deg) scale(1.06); } 100% { transform: rotate(90deg); } }
+.intro-mark.fly { transform-origin: 0 0; transition: transform .7s cubic-bezier(.6,0,.2,1); }
+.intro.out .intro-sub, .intro.out .intro-skip { animation: none; opacity: 0; }
+.intro-mark.fly span { box-shadow: none; transition: border-radius .7s ease; }
+.intro-word { display: flex; gap: clamp(3px, 1vw, 6px); perspective: 400px; }
 .intro-word b { width: clamp(26px, 8vw, 42px); aspect-ratio: 1; display: grid; place-items: center; border-radius: 6px; font-family: var(--font-display); font-weight: 800; font-size: clamp(0.95rem, 4.4vw, 1.5rem); color: var(--fg); border: 2px solid var(--line); background: var(--surface); opacity: 0; animation: tilePop .25s ease forwards; }
 .intro-word b.rev { animation: tileFlip .45s ease forwards; }
+.intro-word b.win { animation: tileWin .5s ease forwards; }
 @keyframes tilePop { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
 @keyframes tileFlip { 0% { opacity: 1; transform: rotateX(0); } 50% { transform: rotateX(90deg); background: var(--surface); color: var(--fg); border-color: var(--line); } 51%, 100% { opacity: 1; background: var(--c); color: var(--cf, #fff); border-color: var(--c); } 100% { transform: rotateX(0); } }
-.intro-sub { font-size: 1rem; color: var(--muted); opacity: 0; animation: tilePop .4s ease 1.9s forwards; }
+@keyframes tileWin { 0% { opacity: 1; background: var(--c); color: var(--cf, #fff); border-color: var(--c); transform: none; } 40% { transform: translateY(-12px) rotateX(90deg); } 41%, 100% { opacity: 1; background: var(--secondary); color: #fff; border-color: var(--secondary); } 100% { transform: none; } }
+.intro-sub { font-size: 1rem; color: var(--muted); opacity: 0; animation: tilePop .4s ease 2.2s forwards; }
+.intro-sub b { color: var(--secondary); }
 .intro-skip { position: absolute; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); font-size: 0.8rem; color: var(--muted); opacity: 0; animation: tilePop .4s ease .8s forwards; }
+.intro-spark { position: absolute; width: 8px; height: 8px; border-radius: 2px; left: 50%; top: 50%; animation: spark .8s cubic-bezier(.2,.8,.4,1) forwards; }
+@keyframes spark { from { transform: translate(-50%, -50%) scale(1); opacity: 1; } to { transform: translate(var(--sx), var(--sy)) rotate(var(--sr)) scale(.3); opacity: 0; } }
+body.intro-on > header, body.intro-on > main, body.intro-on > footer { opacity: 0; }
+body.intro-in > header, body.intro-in > main, body.intro-in > footer { animation: pageIn .7s ease both; }
+body.intro-in > main { animation-delay: .12s; } body.intro-in > footer { animation-delay: .2s; }
+@keyframes pageIn { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
 
 /* ---------- Klick- und Ansichts-Animationen ---------- */
 .cta, .play, .key, .share, .ldform button, nav a, .back { position: relative; overflow: hidden; }
@@ -309,6 +325,7 @@ header .wrap { flex-wrap: nowrap; }
 @keyframes fall { to { transform: translate(var(--x, 0), 105vh) rotate(var(--r, 540deg)); } }
 @media (prefers-reduced-motion: reduce) {
   .intro { display: none; }
+  body.intro-on > header, body.intro-on > main, body.intro-on > footer { opacity: 1; }
   .card, .card:hover, .card:active { transform: none; transition: none; }
   .card:hover .mini b, .card:hover .pic svg, .logo:hover .logo-mark span, .key.tap, .result:not([hidden]), .game:not([hidden]) .game-wrap, #view-home:not([hidden]), .ripple, .confetti { animation: none; }
   .ripple, .confetti { display: none; }
@@ -467,6 +484,29 @@ header .wrap { flex-wrap: nowrap; }
 .qz-dots i { width: 14px; height: 14px; border-radius: 4px; background: var(--tile-absent); }
 .qz-dots i.y { background: var(--secondary); }
 @media (max-width: 400px) { .qz-options { gap: 6px; } .qz-opt { min-height: 50px; font-size: 0.92rem; } }
+
+/* ---------- Zielzahl ---------- */
+.zz-target { display: grid; justify-items: center; gap: 2px; padding: 12px 28px; border-radius: 18px; background: var(--secondary); color: #fff; box-shadow: 0 14px 28px -20px rgba(15,118,110,.9); }
+.zz-target small { font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 700; opacity: .85; }
+.zz-target strong { font-family: var(--font-display); font-weight: 800; font-size: clamp(2.6rem, 11vw, 3.6rem); line-height: 1; font-variant-numeric: tabular-nums; }
+.zz-target.hit { animation: hop .5s ease 2; }
+.zz-tiles { width: min(420px, 100%); display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.zz-tile { height: clamp(58px, 16vw, 72px); border: 2px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--fg); font-family: var(--font-display); font-weight: 800; font-size: clamp(1.4rem, 6vw, 1.9rem); font-variant-numeric: tabular-nums; cursor: pointer; position: relative; overflow: hidden; transition: transform .12s ease, background .15s ease, border-color .15s ease; touch-action: manipulation; }
+.zz-tile:hover { border-color: var(--primary); }
+.zz-tile.sel { background: var(--primary); border-color: var(--primary); color: #fff; transform: scale(.95); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .zz-tile.sel { color: #15131F; } }
+:root[data-theme="dark"] .zz-tile.sel { color: #15131F; }
+.zz-tile.new { animation: popIn .45s cubic-bezier(.3,1.5,.5,1); border-color: var(--accent); }
+.zz-tile.big { color: var(--secondary); }
+.zz-tile.hit { background: var(--secondary); border-color: var(--secondary); color: #fff; }
+.zz-tile:empty { visibility: hidden; }
+.zz-ops { display: flex; gap: 10px; }
+.zz-op { width: 58px; height: 52px; border: 0; border-radius: 12px; background: var(--key); color: var(--fg); font-size: 1.6rem; font-weight: 700; cursor: pointer; position: relative; overflow: hidden; transition: transform .12s ease, background .15s ease; }
+.zz-op.sel { background: var(--accent); color: var(--on-accent); transform: translateY(-3px); }
+.zz-log { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; width: min(520px, 100%); min-height: 1.6em; font-variant-numeric: tabular-nums; }
+.zz-log li { padding: 4px 10px; border-radius: 999px; background: var(--primary-soft); color: var(--primary); font-weight: 700; font-size: 0.9rem; animation: popIn .3s ease; }
+.zz-log li.sol { background: var(--key); color: var(--fg); }
+@media (max-width: 400px) { .zz-op { width: 52px; height: 48px; } }
 </style>
 
 <script>
@@ -502,20 +542,57 @@ header .wrap { flex-wrap: nowrap; }
   var seen = false; try { seen = sessionStorage.getItem("raetselecke:intro") === "1"; sessionStorage.setItem("raetselecke:intro", "1"); } catch (e) {}
   if (reduce || seen) return;
   var o = document.createElement("div"); o.className = "intro"; o.setAttribute("aria-hidden", "true");
-  var COLS = ["var(--secondary)", "var(--accent)", "var(--secondary)", "var(--primary)", "var(--secondary)", "var(--accent)", "var(--secondary)", "var(--primary)", "var(--secondary)", "var(--secondary)"];
+  var COLS = ["var(--secondary)", "var(--accent)", "var(--tile-absent)", "var(--primary)", "var(--secondary)", "var(--accent)", "var(--tile-absent)", "var(--secondary)", "var(--accent)", "var(--secondary)"];
   var word = "RÄTSELECKE".split("").map(function (ch, i) {
     var c = COLS[i], cf = c === "var(--accent)" ? "var(--on-accent)" : "#fff";
-    return "<b style=\"--c:" + c + ";--cf:" + cf + ";animation-delay:" + (0.75 + i * 0.04) + "s\" data-i=\"" + i + "\">" + ch + "</b>";
+    return "<b style=\"--c:" + c + ";--cf:" + cf + ";animation-delay:" + (0.85 + i * 0.04) + "s\">" + ch + "</b>";
   }).join("");
-  o.innerHTML = "<div class=\"intro-inner\"><div class=\"intro-mark\"><span></span><span></span><span></span><span></span></div><div class=\"intro-word\">" + word + "</div><div class=\"intro-sub\">Jeden Tag ein neues Rätsel</div></div><div class=\"intro-skip\">Tippen zum Überspringen</div>";
+  // Kachel-Welle im Hintergrund
+  var cols = Math.max(6, Math.round(window.innerWidth / 70)), rows = Math.max(8, Math.round(window.innerHeight / 70)), cells = "";
+  for (var y = 0; y < rows; y++) for (var x = 0; x < cols; x++) {
+    var dx = x - (cols - 1) / 2, dy = y - (rows - 1) / 2, dist = Math.sqrt(dx * dx + dy * dy);
+    cells += "<i class=\"c" + (1 + ((x * 7 + y * 3) % 4)) + "\" style=\"--d:" + (dist * 0.06).toFixed(2) + "s\"></i>";
+  }
+  o.innerHTML = "<div class=\"intro-wave\" style=\"--cols:" + cols + "\">" + cells + "</div><div class=\"intro-glow\"></div>" +
+    "<div class=\"intro-inner\"><div class=\"intro-mark\"><span></span><span></span><span></span><span></span></div><div class=\"intro-word\">" + word + "</div>" +
+    "<div class=\"intro-sub\">Jeden Tag ein neues Rätsel. <b>Los geht's!</b></div></div><div class=\"intro-skip\">Tippen zum Überspringen</div>";
   (document.body || document.documentElement).appendChild(o);
-  setTimeout(function () {
-    o.querySelectorAll(".intro-word b").forEach(function (b, i) { b.style.animationDelay = (i * 0.09) + "s"; b.classList.add("rev"); });
-  }, 1250);
-  setTimeout(function () { var m = o.querySelector(".intro-mark"); if (m) m.classList.add("pulse"); }, 2150);
-  function close() { if (o.classList.contains("out")) return; o.classList.add("out"); setTimeout(function () { o.remove(); }, 800); }
+  function onBody(fn) { if (document.body) fn(); else document.addEventListener("DOMContentLoaded", fn); }
+  onBody(function () { document.body.classList.add("intro-on"); });
+  var timers = [];
+  function later(fn, ms) { timers.push(setTimeout(fn, ms)); }
+  var tiles = function () { return o.querySelectorAll(".intro-word b"); };
+  // 1. Versuch: bunt umklappen
+  later(function () { tiles().forEach(function (b, i) { b.style.animationDelay = (i * 0.08) + "s"; b.classList.add("rev"); }); }, 1300);
+  // 2. Gelöst: alles Petrol, mit Funken
+  later(function () {
+    tiles().forEach(function (b, i) { b.classList.remove("rev"); void b.offsetWidth; b.style.animationDelay = (i * 0.06) + "s"; b.classList.add("win"); });
+    var inner = o.querySelector(".intro-inner"), cs = ["var(--primary)", "var(--secondary)", "var(--accent)", "var(--tile-absent)"];
+    for (var k = 0; k < 26; k++) {
+      var s = document.createElement("i"); s.className = "intro-spark"; s.style.background = cs[k % 4];
+      var a = k / 26 * Math.PI * 2, r = 90 + Math.random() * 90;
+      s.style.setProperty("--sx", Math.cos(a) * r + "px"); s.style.setProperty("--sy", Math.sin(a) * r + "px"); s.style.setProperty("--sr", (Math.random() * 400) + "deg");
+      s.style.animationDelay = (0.5 + Math.random() * 0.2) + "s";
+      inner.appendChild(s);
+    }
+  }, 2300);
+  later(function () { var m = o.querySelector(".intro-mark"); if (m) m.classList.add("spin"); }, 2700);
+  // Ende: Logo fliegt an seinen Platz in der Kopfzeile
+  function close() {
+    if (o.classList.contains("out")) return;
+    timers.forEach(clearTimeout);
+    var m = o.querySelector(".intro-mark"), target = document.querySelector("header .logo-mark");
+    o.classList.add("out");
+    if (m && target) {
+      var a = m.getBoundingClientRect(), b = target.getBoundingClientRect();
+      m.classList.remove("spin"); m.classList.add("fly"); void m.offsetWidth;
+      m.style.transform = "translate(" + (b.left - a.left) + "px," + (b.top - a.top) + "px) scale(" + (b.width / a.width) + ")";
+    }
+    document.body.classList.remove("intro-on"); document.body.classList.add("intro-in");
+    setTimeout(function () { o.remove(); document.body.classList.remove("intro-in"); }, 900);
+  }
   o.addEventListener("click", close);
-  setTimeout(close, 2900);
+  later(close, 3500);
 })();
 </script>
 
@@ -572,7 +649,7 @@ header .wrap { flex-wrap: nowrap; }
           <span class="folder-tab" aria-hidden="true"></span>
           <span class="folder-icon" aria-hidden="true"><b>1</b><b>2</b><b>3</b></span>
           <strong>Zahlen</strong>
-          <span class="folder-count">1 Spiel · Zahlenschloss</span>
+          <span class="folder-count">2 Spiele · Zahlenschloss, Zielzahl</span>
         </a>
         <a class="folder f-g" href="#geografie">
           <span class="folder-tab" aria-hidden="true"></span>
@@ -730,12 +807,20 @@ header .wrap { flex-wrap: nowrap; }
           <span class="status" id="zs-status">Neuer Code wartet auf dich</span>
         </article>
         <article class="card">
+          <span class="chip z">Zahlen</span>
+          <div class="pic"><div class="mini lock" aria-hidden="true"><b>25</b><b style="border:0;background:none">×</b><b>4</b><b class="ok">=</b></div></div>
+          <h3>Zielzahl</h3>
+          <p>Erreiche die Zielzahl mit 6 Zahlen und + − × ÷. Jedes Rätsel ist lösbar, aber nicht jeder Weg führt hin.</p>
+          <a class="play" id="zz-play" href="#zielzahl">Jetzt spielen <span aria-hidden="true">→</span></a>
+          <span class="status" id="zz-status">Neue Zielzahl wartet auf dich</span>
+        </article>
+        <article class="card">
           <span class="chip m">Bald</span>
           <div class="pic"><div class="mini" aria-hidden="true">
             <b style="background:var(--primary)">+</b><b style="background:var(--secondary)">−</b><b style="background:var(--accent);color:var(--on-accent)">×</b><b style="background:var(--tile-absent)">÷</b>
           </div></div>
           <h3>Bald mehr</h3>
-          <p>Als Nächstes geplant: Zielzahl und Mini-Sudoku.</p>
+          <p>Als Nächstes geplant: Mini-Sudoku.</p>
           <span class="status">Ideensammlung</span>
         </article>
       </div></div>
@@ -829,6 +914,39 @@ header .wrap { flex-wrap: nowrap; }
       <details class="howto">
         <summary>So wird gespielt</summary>
         <p>10 Flaggen pro Runde: Zu welchem Land gehört diese Flagge?</p><p><b>Täglich:</b> eine Runde pro Tag, für alle gleich. <b>Endlos:</b> Leicht zeigt bekannte Flaggen. Bei Mittel kommen 65 Länder vor, und die Antworten liegen auf demselben Kontinent. Bei Schwer sind über 200 Flaggen der Welt dabei, mit 6 Antworten vom selben Kontinent.</p>
+      </details>
+    </div>
+  </section>
+  <section id="view-ziel" class="game" hidden aria-labelledby="zz-title">
+    <div class="wrap game-wrap">
+      <div class="game-head">
+        <a href="#zahlen" class="back">← Zahlen</a>
+        <h1 id="zz-title" class="game-title">Zielzahl</h1>
+        <p class="game-sub" id="zz-sub"></p>
+      </div>
+      <div class="modebar" id="zz-modes"></div>
+      <div class="zz-target" aria-live="polite"><small>Ziel</small><strong id="zz-target">0</strong></div>
+      <div class="zz-tiles" id="zz-tiles" aria-label="Deine Zahlen"></div>
+      <div class="zz-ops" id="zz-ops" aria-label="Rechenzeichen">
+        <button type="button" class="zz-op" data-op="+" aria-label="plus">+</button>
+        <button type="button" class="zz-op" data-op="-" aria-label="minus">−</button>
+        <button type="button" class="zz-op" data-op="*" aria-label="mal">×</button>
+        <button type="button" class="zz-op" data-op="/" aria-label="geteilt durch">÷</button>
+      </div>
+      <ol class="zz-log" id="zz-log" aria-label="Deine Rechenschritte"></ol>
+      <div class="vg-actions" id="zz-actions">
+        <button type="button" class="vg-btn" id="zz-undo">Rückgängig</button>
+        <button type="button" class="vg-btn" id="zz-reset">Neu anfangen</button>
+        <button type="button" class="vg-btn" id="zz-hint" hidden>Tipp</button>
+        <button type="button" class="vg-btn" id="zz-give">Aufgeben</button>
+      </div>
+      <div class="toast" id="zz-toast" role="status" aria-live="polite"></div>
+      <div class="result" id="zz-result" hidden></div>
+      <details class="howto">
+        <summary>So wird gespielt</summary>
+        <p>Erreiche die Zielzahl mit den 6 Zahlen. Tippe eine Zahl, dann ein Rechenzeichen, dann eine zweite Zahl. Das Ergebnis wird zu einer neuen Zahl, mit der du weiterrechnen kannst. Du musst nicht alle Zahlen benutzen.</p>
+        <p>Es zählen nur ganze, positive Ergebnisse. Jedes Rätsel ist lösbar.</p>
+        <p><b>Täglich:</b> ein Rätsel pro Tag. <b>Endlos:</b> Leicht hat kleine Zahlen, ein Ziel unter 100 und einen Tipp-Knopf. Mittel hat ein Ziel von 100 bis 499. Schwer hat ein Ziel von 500 bis 999 und braucht mehr Rechenschritte.</p>
       </details>
     </div>
   </section>
@@ -1652,8 +1770,137 @@ header .wrap { flex-wrap: nowrap; }
     check: function () { return false; }
   });
 
+  // ================= Zielzahl =================
+  var ZIEL = (function () {
+    var DIFF = {
+      1: { small: 6, large: 0, min: 20, max: 99, steps: [2, 3], pool: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], hint: true },
+      2: { small: 4, large: 2, min: 100, max: 499, steps: [3, 4], pool: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] },
+      3: { small: 5, large: 1, min: 500, max: 999, steps: [4, 5], pool: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] }
+    };
+    var LARGE = [25, 50, 75, 100], SYM = { "+": "+", "-": "−", "*": "×", "/": "÷" };
+    var toast = toaster($("zz-toast")), result = Result($("zz-result"), toast);
+    var tilesEl = $("zz-tiles"), opsEl = $("zz-ops");
+    var mode, diff, cfg, st, selA = null, op = null, lastNew = -1;
+    var DKEY = "raetselecke:ziel:" + dateKey, FKEY = "raetselecke:ziel:endlos";
+    function calc(a, o, b) { if (o === "+") return a + b; if (o === "-") return a - b; if (o === "*") return a * b; return b !== 0 && a % b === 0 ? a / b : NaN; }
+    function make(r, c) {
+      for (var t = 0; t < 20000; t++) {
+        var nums = [], pool = c.pool.concat(c.pool);
+        for (var i = 0; i < c.small; i++) nums.push(pool.splice(Math.floor(r() * pool.length), 1)[0]);
+        var lg = LARGE.slice(); for (var k = 0; k < c.large; k++) nums.push(lg.splice(Math.floor(r() * lg.length), 1)[0]);
+        nums = shuffle(nums, r);
+        var vals = nums.slice(), sol = [], n = c.steps[0] + Math.floor(r() * (c.steps[1] - c.steps[0] + 1)), ok = true;
+        for (var s = 0; s < n; s++) {
+          var ia = Math.floor(r() * vals.length), ib = Math.floor(r() * (vals.length - 1)); if (ib >= ia) ib++;
+          var a = vals[ia], b = vals[ib]; if (a < b) { var x = a; a = b; b = x; }
+          var ops = ["+", "-", "*", "/"], o = ops[Math.floor(r() * 4)], v = calc(a, o, b);
+          if (!(v > 0) || v === a || v === b || (o === "*" && (a === 1 || b === 1))) { ok = false; break; }
+          sol.push(a + " " + SYM[o] + " " + b + " = " + v);
+          vals = vals.filter(function (_, j) { return j !== ia && j !== ib; }); vals.push(v);
+        }
+        var target = vals[vals.length - 1];
+        if (ok && target >= c.min && target <= c.max && nums.indexOf(target) < 0 && !oneStep(nums, target)) return { nums: nums, target: target, sol: sol };
+      }
+    }
+    function oneStep(nums, t) { for (var i = 0; i < nums.length; i++) for (var j = 0; j < nums.length; j++) if (i !== j) for (var k = 0; k < 4; k++) if (calc(nums[i], "+-*/"[k], nums[j]) === t) return true; return false; }
+    function fresh(p) { return { nums: p.nums, target: p.target, sol: p.sol, cur: p.nums.slice(), hist: [], log: [], done: false, won: false, gaveUp: false, counted: false, hints: 0 }; }
+    function persist() { save(mode === "daily" ? DKEY : FKEY, st); }
+    function paint() {
+      tilesEl.innerHTML = "";
+      st.cur.forEach(function (v, i) {
+        var b = document.createElement("button"); b.type = "button"; b.className = "zz-tile" + (v >= 25 && st.nums.indexOf(v) >= 0 ? " big" : "") + (i === selA ? " sel" : "") + (i === lastNew ? " new" : "") + (st.won && v === st.target ? " hit" : "");
+        b.textContent = v; b.dataset.i = i; tilesEl.appendChild(b);
+      });
+      opsEl.querySelectorAll(".zz-op").forEach(function (b) { b.classList.toggle("sel", b.dataset.op === op); b.disabled = st.done; });
+      var log = $("zz-log"); log.innerHTML = "";
+      st.log.forEach(function (l) { var li = document.createElement("li"); li.textContent = l; log.appendChild(li); });
+      if (st.gaveUp) st.sol.forEach(function (l) { var li = document.createElement("li"); li.className = "sol"; li.textContent = l; log.appendChild(li); });
+      $("zz-actions").hidden = st.done;
+      $("zz-hint").hidden = !cfg.hint;
+      lastNew = -1;
+    }
+    tilesEl.addEventListener("click", function (e) {
+      var b = e.target.closest(".zz-tile"); if (!b || st.done) return;
+      var i = +b.dataset.i;
+      if (selA === null || op === null) { selA = selA === i ? null : i; return paint(); }
+      if (i === selA) { selA = null; op = null; return paint(); }
+      var a = st.cur[selA], c = st.cur[i], v = calc(a, op, c);
+      if (!(v > 0)) { toast(op === "/" ? "Das geht nicht glatt auf" : "Nur positive Ergebnisse", 1400); op = null; return paint(); }
+      st.hist.push({ cur: st.cur.slice(), log: st.log.slice() });
+      st.log.push(a + " " + SYM[op] + " " + c + " = " + v);
+      var keep = Math.min(selA, i), drop = Math.max(selA, i);
+      st.cur[keep] = v; st.cur.splice(drop, 1); lastNew = keep;
+      selA = keep; op = null;
+      if (v === st.target) { st.won = true; finish(); }
+      persist(); paint();
+    });
+    opsEl.addEventListener("click", function (e) {
+      var b = e.target.closest(".zz-op"); if (!b || st.done) return;
+      if (selA === null) return toast("Tippe zuerst eine Zahl an", 1200);
+      op = op === b.dataset.op ? null : b.dataset.op; paint();
+    });
+    $("zz-undo").addEventListener("click", function () { var h = st.hist.pop(); if (!h) return toast("Nichts zum Rückgängigmachen", 1200); st.cur = h.cur; st.log = h.log; selA = null; op = null; persist(); paint(); });
+    $("zz-reset").addEventListener("click", function () { if (!st.log.length) return; st.hist.push({ cur: st.cur.slice(), log: st.log.slice() }); st.cur = st.nums.slice(); st.log = []; selA = null; op = null; persist(); paint(); });
+    $("zz-hint").addEventListener("click", function () { st.hints = Math.min(st.sol.length, (st.hints || 0) + 1); toast("Tipp: " + st.sol.slice(0, st.hints).join(", dann "), 4000); persist(); });
+    var giveArmed = false, giveT;
+    $("zz-give").addEventListener("click", function () {
+      if (!giveArmed) { giveArmed = true; this.textContent = "Wirklich aufgeben?"; var btn = this; giveT = setTimeout(function () { giveArmed = false; btn.textContent = "Aufgeben"; }, 3000); return; }
+      clearTimeout(giveT); giveArmed = false; this.textContent = "Aufgeben";
+      st.gaveUp = true; finish(); persist(); paint();
+    });
+    function finish() {
+      st.done = true; selA = null; op = null;
+      var steps = st.log.length;
+      if (!st.counted) { st.counted = true; if (mode === "daily") countDaily("ziel", dailyStats("ziel", 4), st.won, Math.min(4, Math.max(1, steps - 1))); else countFree("ziel", st.won); }
+      if (st.won) { party(); var t = document.querySelector(".zz-target"); t.classList.remove("hit"); void t.offsetWidth; t.classList.add("hit"); toast("Ziel erreicht!", 1800); }
+      card(); setTimeout(showResult, st.won ? 800 : 200);
+    }
+    function showResult() {
+      var n = st.log.length;
+      result.show({
+        daily: mode === "daily", won: st.won, tries: Math.min(4, Math.max(1, n - 1)), labels: ["1–2 Schritte", "3 Schritte", "4 Schritte", "5+ Schritte"],
+        title: st.won ? (n <= 2 ? "Rechen-Profi!" : n <= 4 ? "Ziel erreicht!" : "Geschafft!") : "Aufgegeben",
+        sol: st.won ? "Du hast <b>" + st.target + "</b> in " + n + (n === 1 ? " Schritt" : " Schritten") + " erreicht." : "Ein möglicher Weg steht oben in Grau.",
+        stats: mode === "daily" ? dailyStats("ziel", 4) : freeStats("ziel"),
+        newLabel: mode === "daily" ? "Endlos weiterspielen →" : "Neue Zielzahl →",
+        onNew: function () { if (mode === "daily") bar.set("free"); else newFree(); },
+        share: function () { return "Rätselecke Zielzahl " + (mode === "daily" ? "Nr. " + (dayNo + 1) : "Endlos (" + DIFFNAME[diff] + ")") + ": " + st.target + (st.won ? " in " + n + " Schritten 🎯" : " aufgegeben") + "\n" + st.log.map(function () { return "🟦"; }).join("") + (st.won ? "🟩" : ""); }
+      });
+    }
+    function animateTarget(v) {
+      var el = $("zz-target");
+      if (reduce) { el.textContent = v; return; }
+      var t0 = null, from = 0;
+      function step(ts) { if (!t0) t0 = ts; var k = Math.min(1, (ts - t0) / 700); el.textContent = Math.round(from + (v - from) * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); }
+      requestAnimationFrame(step);
+    }
+    function newFree() { st = fresh(make(Math.random, cfg)); st.diff = diff; save(FKEY, st); render(); }
+    function start(m, d) {
+      mode = m; diff = m === "daily" ? 2 : d; cfg = DIFF[diff]; selA = null; op = null;
+      if (m === "daily") { st = load(DKEY, null); if (!st || !st.cur) st = fresh(make(rng(dayNo * 9973 + 3), cfg)); render(); }
+      else { st = load(FKEY, null); if (!st || st.diff !== diff || !st.cur) newFree(); else render(); }
+    }
+    function render() {
+      $("zz-sub").textContent = mode === "daily" ? "Zahl des Tages · " + dateLabel + " · Nr. " + (dayNo + 1) : "Endlos · " + DIFFNAME[diff] + " · Ziel " + cfg.min + " bis " + cfg.max;
+      animateTarget(st.target); result.hide(); paint(); if (st.done) showResult();
+    }
+    function card() {
+      var el = $("zz-status"), link = $("zz-play"), s = load(DKEY, null); if (!el) return;
+      if (s && s.done) { el.textContent = s.won ? "Heute erreicht in " + s.log.length + " Schritten" : "Heute aufgegeben. Morgen neue Zahl"; link.firstChild.textContent = "Ergebnis ansehen "; }
+      else if (s && s.log && s.log.length) { el.textContent = "Angefangen: " + s.log.length + " Schritte"; link.firstChild.textContent = "Weiterspielen "; }
+      else { el.textContent = "Neue Zielzahl wartet auf dich"; link.firstChild.textContent = "Jetzt spielen "; }
+    }
+    var bar = ModeBar($("zz-modes"), "ziel", start);
+    var p = bar.get(); start(p.mode, p.diff); card();
+    return { view: "view-ziel", key: function (e) {
+      if (e.key === "Backspace") { e.preventDefault(); $("zz-undo").click(); return; }
+      var map = { "+": "+", "-": "-", "*": "*", "x": "*", "/": "/", ":": "/" }, o = map[e.key];
+      if (o) { var b = opsEl.querySelector('[data-op="' + o + '"]'); if (b) b.click(); }
+    } };
+  })();
+
   // ================= Ansichten =================
-  var GAMES = { "#wort-raten": WORT, "#zahlenschloss": ZAHL, "#laender-raetsel": LAND, "#vier-gruppen": GRUPPEN, "#haupt": HAUPT, "#flaggen": FLAG };
+  var GAMES = { "#wort-raten": WORT, "#zahlenschloss": ZAHL, "#laender-raetsel": LAND, "#vier-gruppen": GRUPPEN, "#haupt": HAUPT, "#flaggen": FLAG, "#zielzahl": ZIEL };
   var HUBS = { "#woerter": "view-cat-woerter", "#zahlen": "view-cat-zahlen", "#geografie": "view-cat-geo" };
   function route() {
     var g = GAMES[location.hash], hub = HUBS[location.hash];
