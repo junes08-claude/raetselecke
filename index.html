@@ -222,7 +222,132 @@ footer .wrap { padding-block: 24px; font-size: 0.9rem; color: var(--muted); }
 .hint svg { width: 100%; max-width: 64px; height: auto; border-radius: 3px; display: block; box-shadow: 0 0 0 1px var(--line); }
 .result .flagbig svg { width: 72px; height: auto; border-radius: 4px; box-shadow: 0 0 0 1px var(--line); }
 @media (max-width: 520px) { .hints { grid-template-columns: repeat(2, 1fr); } }
+
+/* ---------- Handy-Layout ---------- */
+.cta-note { font-size: 0.9rem; color: var(--muted); margin: 14px 0 0; }
+header .wrap { flex-wrap: nowrap; }
+.board { width: min(330px, 100%, calc((100vh - 400px) * 0.83)); width: min(330px, 100%, calc((100dvh - 400px) * 0.83)); min-width: 200px; }
+.zboard { width: min(360px, 100%, calc((100vh - 380px) / 1.12)); width: min(360px, 100%, calc((100dvh - 380px) / 1.12)); min-width: 250px; }
+.stage { width: min(300px, 80vw, 38vh); width: min(300px, 80vw, 38dvh); min-width: 160px; }
+@media (max-width: 560px) {
+  header .wrap { padding-block: 12px; gap: 8px; }
+  .logo { font-size: 1.1rem; gap: 8px; }
+  .logo-mark { grid-template-columns: repeat(2, 10px); gap: 2px; }
+  .logo-mark span { width: 10px; height: 10px; border-radius: 2px; }
+  nav ul { gap: 0; flex-wrap: nowrap; }
+  nav a { padding: 6px 8px; font-size: 0.9rem; }
+  .hero .wrap { padding-block: 8px 36px; gap: 24px; }
+  h1 { font-size: 2.2rem; margin-bottom: 12px; }
+  .sub { font-size: 1.05rem; margin-bottom: 22px; }
+  .date { font-size: 0.75rem; margin-bottom: 10px; }
+  .cta { width: 100%; justify-content: center; padding: 15px 20px; }
+  .demo { justify-self: stretch; padding: 14px; gap: 6px; }
+  .demo .row { gap: 6px; }
+  .demo .row[data-row="3"] { display: none; }
+  .demo .tile { width: 100%; font-size: 1.3rem; }
+  .games { padding-bottom: 48px; }
+  .game-wrap { gap: 12px; padding-block: 4px 32px; }
+  .game-head { grid-template-columns: auto 1fr; align-items: baseline; column-gap: 12px; }
+  .game-head .back { grid-row: 1; font-size: 0.9rem; }
+  .game-title { font-size: 1.5rem; grid-row: 1; }
+  .game-sub { grid-column: 1 / -1; font-size: 0.8rem; }
+  .board, .board .row { gap: 5px; }
+  .kbd { gap: 5px; }
+  .key { height: 50px; }
+  .toast { min-height: 1.3em; font-size: 0.9rem; }
+  .howto { font-size: 0.9rem; }
+}
+@media (max-width: 360px) { nav a { padding: 5px 6px; font-size: 0.85rem; } .logo { font-size: 1rem; } }
+
+/* ---------- Intro ---------- */
+.intro { position: fixed; inset: 0; z-index: 100; background: var(--bg); display: grid; place-items: center; cursor: pointer; transition: opacity .5s ease, transform .6s cubic-bezier(.6,0,.3,1); }
+.intro.out { opacity: 0; transform: translateY(-24px) scale(1.04); pointer-events: none; }
+.intro-inner { display: grid; justify-items: center; gap: 22px; }
+.intro-mark { display: grid; grid-template-columns: repeat(2, 64px); gap: 10px; }
+.intro-mark span { width: 64px; height: 64px; border-radius: 14px; transform: scale(0) rotate(-90deg); animation: tileIn .55s cubic-bezier(.3,1.6,.5,1) forwards; }
+.intro-mark span:nth-child(1) { background: var(--primary); animation-delay: .05s; }
+.intro-mark span:nth-child(2) { background: var(--secondary); animation-delay: .2s; }
+.intro-mark span:nth-child(3) { background: var(--accent); animation-delay: .35s; }
+.intro-mark span:nth-child(4) { background: var(--tile-absent); animation-delay: .5s; }
+@keyframes tileIn { to { transform: scale(1) rotate(0); } }
+.intro-word { display: flex; gap: 4px; font-family: var(--font-display); font-weight: 800; font-size: clamp(1.6rem, 7vw, 2.4rem); color: var(--primary); }
+.intro-word b { display: inline-block; opacity: 0; transform: translateY(18px) rotateX(90deg); animation: letterIn .4s ease forwards; }
+@keyframes letterIn { to { opacity: 1; transform: none; } }
+.intro-sub { font-size: 0.9rem; color: var(--muted); opacity: 0; animation: letterIn .4s ease 1.3s forwards; }
+
+/* ---------- Klick- und Ansichts-Animationen ---------- */
+.cta, .play, .key, .share, .ldform button, nav a, .back { position: relative; overflow: hidden; }
+.ripple { position: absolute; border-radius: 50%; pointer-events: none; background: currentColor; opacity: .25; transform: scale(0); animation: ripple .55s ease-out forwards; }
+@keyframes ripple { to { transform: scale(1); opacity: 0; } }
+.card { transition: transform .2s ease, box-shadow .2s ease; }
+.card:hover { transform: translateY(-4px); box-shadow: 0 16px 30px -20px rgba(30,27,46,.45); }
+.card:active { transform: translateY(-1px) scale(.99); }
+.play { transition: transform .12s ease; }
+.play:active, .share:active, .ldform button:active { transform: scale(.95); }
+.card:hover .mini b { animation: bob .5s ease; }
+.card:hover .mini b:nth-child(2) { animation-delay: .06s; } .card:hover .mini b:nth-child(3) { animation-delay: .12s; }
+.card:hover .mini b:nth-child(4) { animation-delay: .18s; } .card:hover .mini b:nth-child(5) { animation-delay: .24s; }
+.card:hover .pic svg { animation: spin 1.2s ease; }
+@keyframes bob { 50% { transform: translateY(-6px); } }
+@keyframes spin { to { transform: rotate(360deg); } }
+.logo:hover .logo-mark span { animation: bob .45s ease; }
+.logo:hover .logo-mark span:nth-child(2) { animation-delay: .08s; } .logo:hover .logo-mark span:nth-child(3) { animation-delay: .16s; } .logo:hover .logo-mark span:nth-child(4) { animation-delay: .24s; }
+.game:not([hidden]) .game-wrap, #view-home:not([hidden]) { animation: viewIn .35s ease; }
+@keyframes viewIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.key.tap { animation: keyTap .18s ease; }
+@keyframes keyTap { 50% { transform: scale(.9); } }
+.result:not([hidden]) { animation: viewIn .45s ease; }
+.confetti { position: fixed; top: -12px; width: 9px; height: 14px; border-radius: 2px; z-index: 90; pointer-events: none; animation: fall var(--t, 1.8s) cubic-bezier(.25,.6,.4,1) forwards; }
+@keyframes fall { to { transform: translate(var(--x, 0), 105vh) rotate(var(--r, 540deg)); } }
+@media (prefers-reduced-motion: reduce) {
+  .intro { display: none; }
+  .card, .card:hover, .card:active { transform: none; transition: none; }
+  .card:hover .mini b, .card:hover .pic svg, .logo:hover .logo-mark span, .key.tap, .result:not([hidden]), .game:not([hidden]) .game-wrap, #view-home:not([hidden]), .ripple, .confetti { animation: none; }
+  .ripple, .confetti { display: none; }
+}
 </style>
+
+<script>
+(function () {
+  var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // Konfetti bei Erfolg
+  window.RE_confetti = function () {
+    if (reduce) return;
+    var cols = ["#3B2F8F", "#0F766E", "#F2B705", "#8A8598", "#B4A8F7"];
+    for (var i = 0; i < 70; i++) {
+      var c = document.createElement("i"); c.className = "confetti";
+      c.style.left = Math.random() * 100 + "vw"; c.style.background = cols[i % cols.length];
+      c.style.setProperty("--x", (Math.random() * 160 - 80) + "px");
+      c.style.setProperty("--r", (Math.random() * 900 - 450) + "deg");
+      c.style.setProperty("--t", (1.4 + Math.random() * 1.2) + "s");
+      c.style.animationDelay = Math.random() * 0.3 + "s";
+      document.body.appendChild(c);
+      setTimeout(function (el) { el.remove(); }.bind(null, c), 3200);
+    }
+  };
+  // Welle beim Anklicken
+  document.addEventListener("pointerdown", function (e) {
+    if (reduce) return;
+    var el = e.target.closest(".cta, .play, .key, .share, .ldform button, nav a, .back");
+    if (!el) return;
+    var r = el.getBoundingClientRect(), s = Math.max(r.width, r.height) * 2.2, rp = document.createElement("span");
+    rp.className = "ripple"; rp.style.width = rp.style.height = s + "px";
+    rp.style.left = (e.clientX - r.left - s / 2) + "px"; rp.style.top = (e.clientY - r.top - s / 2) + "px";
+    el.appendChild(rp); setTimeout(function () { rp.remove(); }, 600);
+    if (el.classList.contains("key")) { el.classList.remove("tap"); void el.offsetWidth; el.classList.add("tap"); }
+  });
+  // Intro einmal pro Besuch
+  var seen = false; try { seen = sessionStorage.getItem("raetselecke:intro") === "1"; sessionStorage.setItem("raetselecke:intro", "1"); } catch (e) {}
+  if (reduce || seen) return;
+  var o = document.createElement("div"); o.className = "intro"; o.setAttribute("aria-hidden", "true");
+  var word = "Rätselecke".split("").map(function (ch, i) { return "<b style=\"animation-delay:" + (0.7 + i * 0.05) + "s\">" + ch + "</b>"; }).join("");
+  o.innerHTML = "<div class=\"intro-inner\"><div class=\"intro-mark\"><span></span><span></span><span></span><span></span></div><div class=\"intro-word\">" + word + "</div><div class=\"intro-sub\">Jeden Tag ein neues Rätsel</div></div>";
+  (document.body || document.documentElement).appendChild(o);
+  function close() { if (o.classList.contains("out")) return; o.classList.add("out"); setTimeout(function () { o.remove(); }, 700); }
+  o.addEventListener("click", close);
+  setTimeout(close, 2300);
+})();
+</script>
 
 <header>
   <div class="wrap">
@@ -246,7 +371,7 @@ footer .wrap { padding-block: 24px; font-size: 0.9rem; color: var(--muted); }
         <h1>Jeden Tag ein neues Rätsel</h1>
         <p class="sub">Wörter, Zahlen und Geografie, kostenlos und ohne Anmeldung.</p>
         <a class="cta" href="#wort-raten">Rätsel des Tages spielen <span aria-hidden="true">→</span></a>
-        <p class="hint">Um Mitternacht gibt es ein neues Rätsel.</p>
+        <p class="cta-note">Um Mitternacht gibt es ein neues Rätsel.</p>
       </div>
       <div class="demo" aria-label="Beispiel: Wort-Raten mit drei Versuchen" role="img">
         <div class="row" data-row="0"></div>
@@ -607,6 +732,7 @@ footer .wrap { padding-block: 24px; font-size: 0.9rem; color: var(--muted); }
 
   function finish(won) {
     state.done = true; state.won = won;
+    if (won && window.RE_confetti) setTimeout(window.RE_confetti, 300);
     if (!state.counted) {
       state.counted = true;
       stats.played++;
@@ -816,6 +942,7 @@ footer .wrap { padding-block: 24px; font-size: 0.9rem; color: var(--muted); }
       st.guesses.push(cur); var won = cur === code; cur = "";
       if (won || st.guesses.length === TRIES) {
         st.done = true; st.won = won;
+        if (won && window.RE_confetti) setTimeout(window.RE_confetti, 300);
         if (!st.counted) { st.counted = true; countGame(stats, won, st.guesses.length); save(STK, stats); }
         toast(won ? "Geknackt!" : "Schade! Morgen gibt es einen neuen Code.", 2200);
         setTimeout(result, 600);
@@ -911,6 +1038,7 @@ footer .wrap { padding-block: 24px; font-size: 0.9rem; color: var(--muted); }
       var won = c === target.c;
       if (won || st.guesses.length === TRIES) {
         st.done = true; st.won = won;
+        if (won && window.RE_confetti) setTimeout(window.RE_confetti, 300);
         if (!st.counted) { st.counted = true; countGame(stats, won, st.guesses.length); save(STK, stats); }
         toast(won ? "Richtig!" : "Schade! Morgen gibt es ein neues Land.", 2200);
         setTimeout(result, 500);
