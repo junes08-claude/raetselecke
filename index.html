@@ -348,6 +348,40 @@ header .wrap { flex-wrap: nowrap; }
   .game-head { row-gap: 0; } .game-wrap { gap: 10px; }
   header .wrap { padding-block: 8px; }
 }
+
+/* ---------- Vier Gruppen ---------- */
+:root { --g1: #F2B705; --g1f: #1E1B2E; --g2: #0F766E; --g2f: #fff; --g3: #A99CF0; --g3f: #1E1B2E; --g4: #3B2F8F; --g4f: #fff; --vg-tile: #ECE7DE; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --g2: #1E9488; --g4: #5747C9; --vg-tile: #2C2840; } }
+:root[data-theme="dark"] { --g2: #1E9488; --g4: #5747C9; --vg-tile: #2C2840; }
+.vg-grid { width: min(560px, 100%); display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+.vg-word { min-width: 0; height: clamp(58px, 15vw, 76px); border: 0; border-radius: 10px; background: var(--vg-tile); color: var(--fg); font-family: var(--font-display); font-weight: 800; font-size: clamp(0.62rem, 3.1vw, 0.95rem); letter-spacing: 0.01em; cursor: pointer; padding: 0 4px; overflow-wrap: anywhere; line-height: 1.1; transition: transform .12s ease, background .15s ease, color .15s ease; touch-action: manipulation; }
+.vg-word.long { font-size: clamp(0.55rem, 2.6vw, 0.85rem); }
+.vg-word:hover { transform: translateY(-2px); }
+.vg-word.sel { background: var(--fg); color: var(--bg); transform: scale(.96); }
+.vg-word.hop { animation: hop .4s ease; }
+.vg-word.shake { animation: shake .4s ease; }
+.vg-solved { grid-column: 1 / -1; min-height: clamp(58px, 15vw, 76px); border-radius: 10px; display: grid; place-content: center; text-align: center; gap: 2px; padding: 6px 10px; animation: popIn .45s cubic-bezier(.3,1.4,.5,1); }
+.vg-solved strong { font-family: var(--font-display); font-weight: 800; font-size: 1rem; text-transform: uppercase; letter-spacing: 0.04em; }
+.vg-solved span { font-size: 0.9rem; }
+.vg-solved.l1 { background: var(--g1); color: var(--g1f); } .vg-solved.l2 { background: var(--g2); color: var(--g2f); }
+.vg-solved.l3 { background: var(--g3); color: var(--g3f); } .vg-solved.l4 { background: var(--g4); color: var(--g4f); }
+.vg-solved.missed { opacity: .75; }
+@keyframes popIn { from { transform: scale(.85); opacity: 0; } to { transform: none; opacity: 1; } }
+.vg-lives { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; color: var(--muted); }
+.vg-lives i { width: 12px; height: 12px; border-radius: 50%; background: var(--primary); display: inline-block; transition: transform .3s ease, opacity .3s ease; }
+.vg-lives i.lost { transform: scale(.4); opacity: .25; }
+.vg-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.vg-btn { font: inherit; font-weight: 700; padding: 11px 18px; border-radius: 999px; border: 2px solid var(--line); background: var(--surface); color: var(--fg); cursor: pointer; position: relative; overflow: hidden; }
+.vg-btn.go { background: var(--primary); border-color: var(--primary); color: #fff; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .vg-btn.go { color: #15131F; } }
+:root[data-theme="dark"] .vg-btn.go { color: #15131F; }
+.vg-btn:disabled { opacity: .4; cursor: default; }
+.vg-btn:not(:disabled):active { transform: scale(.95); }
+.chip.w2 { background: var(--g3); color: var(--g3f); }
+.cards { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+@media (max-width: 520px) { .cards { grid-template-columns: 1fr; } .vg-grid { gap: 5px; } .vg-btn { padding: 9px 14px; font-size: 0.9rem; } }
+@media (prefers-reduced-motion: reduce) { .vg-word.hop, .vg-word.shake, .vg-solved { animation: none; } }
+.dist.lab .bar { grid-template-columns: 4.8em 1fr; }
 </style>
 
 <script>
@@ -441,7 +475,7 @@ header .wrap { flex-wrap: nowrap; }
   <section class="games">
     <div class="wrap">
       <h2>Spiele</h2>
-      <p class="lead">Drei Rätsel, jeden Tag neu. Weitere kommen dazu.</p>
+      <p class="lead">Vier Rätsel, jeden Tag neu oder endlos. Weitere kommen dazu.</p>
       <div class="cards">
         <article class="card" id="woerter">
           <span class="chip w">Wörter</span>
@@ -477,13 +511,24 @@ header .wrap { flex-wrap: nowrap; }
           <a class="play" id="ld-play" href="#laender-raetsel">Jetzt spielen <span aria-hidden="true">→</span></a>
           <span class="status" id="ld-status">Neues Land wartet auf dich</span>
         </article>
+        <article class="card" id="gruppen">
+          <span class="chip w2">Wörter</span>
+          <div class="pic"><div class="mini" aria-hidden="true" style="display:grid;grid-template-columns:repeat(4,16px);gap:3px">
+            <b style="width:16px;height:16px;background:var(--g1)"></b><b style="width:16px;height:16px;background:var(--g1)"></b><b style="width:16px;height:16px;background:var(--g2)"></b><b style="width:16px;height:16px;background:var(--g2)"></b>
+            <b style="width:16px;height:16px;background:var(--g3)"></b><b style="width:16px;height:16px;background:var(--g3)"></b><b style="width:16px;height:16px;background:var(--g4)"></b><b style="width:16px;height:16px;background:var(--g4)"></b>
+          </div></div>
+          <h3>Vier Gruppen</h3>
+          <p>16 Wörter, vier Gruppen. Finde heraus, was jeweils vier Wörter gemeinsam haben, und lass dich nicht reinlegen.</p>
+          <a class="play" id="vg-play" href="#vier-gruppen">Jetzt spielen <span aria-hidden="true">→</span></a>
+          <span class="status" id="vg-status">Neue Gruppen warten auf dich</span>
+        </article>
         <article class="card">
           <span class="chip m">Bald</span>
           <div class="pic"><div class="mini" aria-hidden="true">
             <b style="background:var(--primary)">+</b><b style="background:var(--secondary)">−</b><b style="background:var(--accent);color:var(--on-accent)">×</b><b style="background:var(--tile-absent)">÷</b>
           </div></div>
           <h3>Mehr Rätsel</h3>
-          <p>Ideen für später: Zielzahl, Hauptstädte-Quiz, Vier Gruppen und Mini-Sudoku.</p>
+          <p>Ideen für später: Zielzahl, Hauptstädte-Quiz und Mini-Sudoku.</p>
           <span class="status">Ideensammlung</span>
         </article>
       </div>
@@ -555,6 +600,32 @@ header .wrap { flex-wrap: nowrap; }
         <p>Erkenne das Land an seinem Umriss. Nach jedem falschen Versuch siehst du Entfernung und Richtung zum gesuchten Land.</p>
         <p><b>Täglich:</b> 6 Versuche, nach jedem Fehlversuch wird ein Hinweis aufgedeckt. <b>Endlos:</b> Leicht hat 8 Versuche und den Kontinent von Anfang an. Mittel ist wie das Tagesrätsel. Schwer hat 5 Versuche und keine Hinweise, nur Entfernung und Richtung.</p>
         <p>Kartendaten: Natural Earth, Flaggen: flag-icons.</p>
+      </details>
+    </div>
+  </section>
+  <section id="view-gruppen" class="game" hidden aria-labelledby="vg-title">
+    <div class="wrap game-wrap">
+      <div class="game-head">
+        <a href="#woerter" class="back">← Alle Spiele</a>
+        <h1 id="vg-title" class="game-title">Vier Gruppen</h1>
+        <p class="game-sub" id="vg-sub"></p>
+      </div>
+      <div class="modebar" id="vg-modes"></div>
+      <p class="tipline" id="vg-tip" hidden></p>
+      <div class="vg-grid" id="vg-grid" aria-label="Wörter"></div>
+      <div class="vg-lives" id="vg-lives"></div>
+      <div class="vg-actions" id="vg-actions">
+        <button type="button" class="vg-btn" id="vg-shuffle">Mischen</button>
+        <button type="button" class="vg-btn" id="vg-clear">Abwählen</button>
+        <button type="button" class="vg-btn go" id="vg-check" disabled>Prüfen</button>
+      </div>
+      <div class="toast" id="vg-toast" role="status" aria-live="polite"></div>
+      <div class="result" id="vg-result" hidden></div>
+      <details class="howto">
+        <summary>So wird gespielt</summary>
+        <p>Finde vier Gruppen mit je vier Wörtern, die etwas gemeinsam haben. Wähle vier Wörter aus und tippe auf „Prüfen“.</p>
+        <p>Vorsicht, manche Wörter passen scheinbar in mehrere Gruppen. Jede Gruppe hat eine Farbe: Bernstein ist die leichteste, Indigo die kniffligste. Manche Gruppen sind Wortspiele wie „___ball“ oder versteckte Wörter.</p>
+        <p><b>Täglich:</b> ein Rätsel pro Tag, 4 Fehler erlaubt. <b>Endlos:</b> Leicht hat 6 Fehler und verrät eine Gruppe. Mittel hat 4 Fehler. Schwer hat nur 3 Fehler, kniffligere Gruppen und keinen „Eins daneben“-Hinweis.</p>
       </details>
     </div>
   </section>
@@ -675,12 +746,12 @@ header .wrap { flex-wrap: nowrap; }
         q("r-played").textContent = s.played; q("r-pct").textContent = s.played ? Math.round(s.won / s.played * 100) : 0;
         q("r-streak").textContent = s.streak; q("r-best").textContent = s.best;
         el.querySelectorAll(".r-stats span")[2].textContent = o.daily ? "Serie" : "Serie (Endlos)";
-        var dist = q("r-dist"); dist.innerHTML = ""; dist.hidden = !o.daily; q("r-next").hidden = !o.daily;
+        var dist = q("r-dist"); dist.innerHTML = ""; dist.classList.toggle("lab", !!o.labels); dist.hidden = !o.daily; q("r-next").hidden = !o.daily;
         if (o.daily) {
           var max = Math.max.apply(null, s.dist.concat([1]));
           s.dist.forEach(function (n, i) {
             var b = document.createElement("div"); b.className = "bar";
-            b.innerHTML = "<span>" + (i + 1) + "</span><span class=\"fill" + (o.won && o.tries === i + 1 ? " now" : "") + "\" style=\"width:" + Math.max(8, n / max * 100) + "%\">" + n + "</span>";
+            b.innerHTML = "<span>" + (o.labels ? o.labels[i] : (i + 1)) + "</span><span class=\"fill" + (o.won && o.tries === i + 1 ? " now" : "") + "\" style=\"width:" + Math.max(8, n / max * 100) + "%\">" + n + "</span>";
             dist.appendChild(b);
           });
         }
@@ -1099,8 +1170,137 @@ header .wrap { flex-wrap: nowrap; }
     return { view: "view-land", key: function () {} };
   })();
 
+  // ================= Vier Gruppen =================
+  var GRUPPEN = (function () {
+    var G = [[1,"food","Obstsorten",["APFEL","BIRNE","KIRSCHE","PFLAUME"]],[1,"food2","Gemüse",["KAROTTE","GURKE","ERBSE","PAPRIKA"]],[1,"pet","Haustiere",["HUND","KATZE","HAMSTER","KANINCHEN"]],[1,"color","Farben",["ROT","GELB","BLAU","GRÜN"]],[1,"week","Wochentage",["MONTAG","DIENSTAG","FREITAG","SONNTAG"]],[1,"month","Monate",["JANUAR","MÄRZ","JULI","OKTOBER"]],[1,"space","Planeten",["MARS","VENUS","JUPITER","SATURN"]],[1,"music","Musikinstrumente",["GITARRE","GEIGE","TROMMEL","FLÖTE"]],[1,"home","Möbel",["TISCH","STUHL","SCHRANK","SOFA"]],[1,"body","Körperteile",["ARM","KNIE","NASE","OHR"]],[1,"weather","Wetter",["REGEN","SCHNEE","NEBEL","HAGEL"]],[1,"sport","Ballsportarten",["FUSSBALL","TENNIS","HANDBALL","BASKETBALL"]],[1,"clothes","Kleidung",["HOSE","JACKE","MÜTZE","SOCKE"]],[1,"vehicle","Fahrzeuge",["AUTO","BUS","ZUG","FAHRRAD"]],[1,"geo","Hauptstädte in Europa",["BERLIN","PARIS","ROM","WIEN"]],[1,"sea","Meerestiere",["HAI","WAL","KRAKE","QUALLE"]],[1,"tools","Werkzeuge",["HAMMER","SÄGE","ZANGE","BOHRER"]],[1,"drink","Getränke",["SAFT","WASSER","MILCH","TEE"]],[1,"school","Schulfächer",["MATHE","DEUTSCH","ERDKUNDE","CHEMIE"]],[1,"season","Jahreszeiten",["FRÜHLING","SOMMER","HERBST","WINTER"]],[1,"kitchen","Küchengeräte",["TOASTER","MIXER","HERD","OFEN"]],[2,"bird","Vögel",["AMSEL","MEISE","SPATZ","ADLER"]],[2,"tree","Bäume",["EICHE","BUCHE","BIRKE","TANNE"]],[2,"gem","Edelsteine",["RUBIN","SMARAGD","SAPHIR","DIAMANT"]],[2,"spice","Gewürze",["ZIMT","PFEFFER","SALZ","CURRY"]],[2,"game","Spielkarten",["ASS","DAME","BUBE","JOKER"]],[2,"game","Schachfiguren",["TURM","LÄUFER","SPRINGER","BAUER"]],[2,"geo","Länder in Südamerika",["PERU","CHILE","BRASILIEN","KOLUMBIEN"]],[2,"river","Flüsse in Deutschland",["RHEIN","ELBE","DONAU","MAIN"]],[2,"story","Märchenfiguren",["HEXE","ZWERG","PRINZESSIN","RIESE"]],[2,"dance","Tänze",["WALZER","TANGO","SALSA","SAMBA"]],[2,"bread","Backwaren",["BREZEL","BAGUETTE","TOAST","BRÖTCHEN"]],[2,"geo","Kontinente",["AFRIKA","ASIEN","EUROPA","AUSTRALIEN"]],[2,"bath","Im Badezimmer",["SEIFE","HANDTUCH","ZAHNBÜRSTE","SPIEGEL"]],[2,"job","Berufe",["ARZT","BÄCKER","LEHRER","PILOT"]],[2,"insect","Insekten",["BIENE","AMEISE","KÄFER","MÜCKE"]],[2,"shape","Formen",["KREIS","DREIECK","QUADRAT","OVAL"]],[2,"sweet","Süßigkeiten",["KEKS","BONBON","LUTSCHER","SCHOKOLADE"]],[2,"space","Am Himmel",["KOMET","MOND","STERN","WOLKE"]],[2,"feel","Gefühle",["FREUDE","ANGST","WUT","TRAUER"]],[2,"vehicle","Teile vom Fahrrad",["KETTE","SATTEL","PEDAL","KLINGEL"]],[2,"sport","Wintersport",["SKI","RODELN","EISHOCKEY","BIATHLON"]],[2,"music","Musikrichtungen",["ROCK","POP","JAZZ","RAP"]],[3,"sport","___ball",["FUSS","HAND","VOLLEY","SCHNEE"]],[3,"weather","Schnee___",["MANN","FLOCKE","SCHUH","GESTÖBER"]],[3,"home","___haus",["BAUM","KRANKEN","RAT","GEWÄCHS"]],[3,"sun","Sonnen___",["BLUME","BRILLE","SCHIRM","UHR"]],[3,"sea","___fisch",["GOLD","THUN","SCHWERT","TINTEN"]],[3,"water","Wasser___",["FALL","HAHN","MELONE","KOCHER"]],[3,"space","___stern",["SEE","MORGEN","POLAR","ABEND"]],[3,"hand","Hand___",["TASCHE","TUCH","WERK","SPIEGEL"]],[3,"fire","Feuer___",["WEHR","ZEUG","WERK","LÖSCHER"]],[3,"kid","Kinder___",["GARTEN","WAGEN","ZIMMER","BUCH"]],[3,"animal3","Tiere mit drei Buchstaben",["AAL","REH","GNU","YAK"]],[3,"tools","Haben Zähne",["KAMM","SÄGE","GABEL","ZAHNRAD"]],[3,"idiom","Kann man schlagen",["SAHNE","ALARM","BRÜCKE","WURZELN"]],[3,"idiom2","Haben Flügel",["FLUGZEUG","ENGEL","WINDMÜHLE","KLAVIER"]],[3,"shell","Haben eine Schale",["EI","NUSS","BANANE","MUSCHEL"]],[3,"zodiac","Sternzeichen",["LÖWE","WIDDER","STIER","WAAGE"]],[3,"game","Schach-Begriffe",["SCHACH","MATT","PATT","ROCHADE"]],[3,"rhyme","Reimt sich auf Haus",["MAUS","LAUS","KLAUS","STRAUSS"]],[3,"rhyme","Reimt sich auf Hand",["SAND","WAND","LAND","BAND"]],[3,"time","___zeit",["MAHL","HOCH","FREI","SOMMER"]],[4,"hidden","Versteckte Tiere",["KAMELIE","BAUMEISTER","WALNUSS","HUNDERT"]],[4,"hidden","Versteckte Zahlen",["ZWEIG","DREIST","ELFE","ACHTUNG"]],[4,"word","Haben zwei Bedeutungen",["SCHLOSS","BANK","LEITER","KIEFER"]],[4,"word","Haben auch zwei Bedeutungen",["STRAUSS","BIRNE","MAUS","PFLASTER"]],[4,"geo","Länder mit vier Buchstaben",["IRAN","OMAN","MALI","TOGO"]],[4,"word","Palindrome",["ANNA","OTTO","RENTNER","LAGERREGAL"]],[4,"hidden","Versteckte Körperteile",["ARMBAND","KNIEBEUGE","OHRRING","NASENBÄR"]]];
+    var DIFF = { 1: { pattern: [1, 1, 2, 2], lives: 6, tip: true, oneAway: true }, 2: { pattern: [1, 2, 3, 4], lives: 4, oneAway: true }, 3: { pattern: [2, 3, 3, 4], lives: 3, oneAway: false } };
+    var EMO = ["🟨", "🟩", "🟪", "🟦"];
+    var toast = toaster($("vg-toast")), result = Result($("vg-result"), toast);
+    var grid = $("vg-grid"), mode, diff, cfg, st, sel = [];
+    var DKEY = "raetselecke:gruppen:" + dateKey, FKEY = "raetselecke:gruppen:endlos";
+    function make(r, pattern) {
+      for (var tries = 0; tries < 200; tries++) {
+        var used = {}, tags = {}, pick = [], ok = true;
+        for (var i = 0; i < pattern.length && ok; i++) {
+          var c = [];
+          G.forEach(function (g, gi) { if (g[0] === pattern[i] && !tags[g[1]] && g[3].every(function (w) { return !used[w]; }) && pick.indexOf(gi) < 0) c.push(gi); });
+          if (!c.length) { ok = false; break; }
+          var gi = c[Math.floor(r() * c.length)]; pick.push(gi); tags[G[gi][1]] = 1; G[gi][3].forEach(function (w) { used[w] = 1; });
+        }
+        if (ok) {
+          var words = []; pick.forEach(function (gi) { words = words.concat(G[gi][3]); });
+          return { groups: pick, order: shuffle(words, r), solved: [], guesses: [], mistakes: 0, done: false, won: false, counted: false };
+        }
+      }
+    }
+    function groupOf(w) { for (var i = 0; i < st.groups.length; i++) if (G[st.groups[i]][3].indexOf(w) >= 0) return i; return -1; }
+    function rank(i) { // Farbe nach Schwierigkeit innerhalb des Rätsels
+      var lv = st.groups.map(function (gi, k) { return [G[gi][0], k]; }).sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; });
+      for (var k = 0; k < lv.length; k++) if (lv[k][1] === i) return k + 1;
+    }
+    function solvedBar(i, missed) {
+      var g = G[st.groups[i]], d = document.createElement("div");
+      d.className = "vg-solved l" + rank(i) + (missed ? " missed" : "");
+      d.innerHTML = "<strong>" + esc(g[2]) + "</strong><span>" + g[3].map(esc).join(", ") + "</span>";
+      return d;
+    }
+    function paint() {
+      grid.innerHTML = "";
+      st.solved.forEach(function (i) { grid.appendChild(solvedBar(i)); });
+      if (st.done) {
+        for (var i = 0; i < 4; i++) if (st.solved.indexOf(i) < 0) grid.appendChild(solvedBar(i, true));
+      } else {
+        st.order.forEach(function (w) {
+          if (st.solved.indexOf(groupOf(w)) >= 0) return;
+          var b = document.createElement("button"); b.type = "button"; b.className = "vg-word" + (w.length > 8 ? " long" : "") + (sel.indexOf(w) >= 0 ? " sel" : "");
+          b.textContent = w; b.dataset.w = w; b.setAttribute("aria-pressed", String(sel.indexOf(w) >= 0));
+          grid.appendChild(b);
+        });
+      }
+      var lv = $("vg-lives"); lv.innerHTML = "Fehler übrig: ";
+      for (var k = 0; k < cfg.lives; k++) { var dot = document.createElement("i"); if (k >= cfg.lives - st.mistakes) dot.className = "lost"; lv.appendChild(dot); }
+      lv.hidden = st.done; $("vg-actions").hidden = st.done;
+      $("vg-check").disabled = sel.length !== 4;
+    }
+    grid.addEventListener("click", function (e) {
+      var b = e.target.closest(".vg-word"); if (!b || st.done) return;
+      var w = b.dataset.w, i = sel.indexOf(w);
+      if (i >= 0) sel.splice(i, 1); else if (sel.length < 4) sel.push(w); else return toast("Du kannst nur 4 Wörter auswählen", 1200);
+      b.classList.toggle("sel", sel.indexOf(w) >= 0); b.setAttribute("aria-pressed", String(sel.indexOf(w) >= 0));
+      $("vg-check").disabled = sel.length !== 4;
+    });
+    $("vg-shuffle").addEventListener("click", function () { var rest = st.order.filter(function (w) { return st.solved.indexOf(groupOf(w)) < 0; }); var sh = shuffle(rest, Math.random), k = 0; st.order = st.order.map(function (w) { return st.solved.indexOf(groupOf(w)) < 0 ? sh[k++] : w; }); persist(); paint(); });
+    $("vg-clear").addEventListener("click", function () { sel = []; paint(); });
+    $("vg-check").addEventListener("click", check);
+    function persist() { save(mode === "daily" ? DKEY : FKEY, st); }
+    function check() {
+      if (sel.length !== 4 || st.done) return;
+      var key = sel.slice().sort().join("|");
+      if (st.guesses.some(function (g) { return g.slice().sort().join("|") === key; })) return toast("Das hast du schon probiert", 1400);
+      st.guesses.push(sel.slice());
+      var counts = {}; sel.forEach(function (w) { var g = groupOf(w); counts[g] = (counts[g] || 0) + 1; });
+      var best = Object.keys(counts).reduce(function (a, k) { return counts[k] > (counts[a] || 0) ? k : a; }, null);
+      var btns = sel.map(function (w) { return grid.querySelector('[data-w="' + w + '"]'); });
+      if (counts[best] === 4) {
+        btns.forEach(function (b, i) { if (b) { b.style.animationDelay = (i * 0.08) + "s"; b.classList.add("hop"); } });
+        setTimeout(function () {
+          st.solved.push(+best); sel = [];
+          if (st.solved.length === 4) end(true); else { persist(); paint(); }
+        }, reduce ? 0 : 550);
+      } else {
+        st.mistakes++;
+        btns.forEach(function (b) { if (b) { b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake"); } });
+        if (cfg.oneAway && counts[best] === 3) toast("Eins daneben!", 1600); else toast("Leider nicht", 1200);
+        if (st.mistakes >= cfg.lives) setTimeout(function () { sel = []; end(false); }, 700);
+        else { persist(); setTimeout(paint, 450); }
+      }
+    }
+    function end(won) {
+      st.done = true; st.won = won;
+      if (!st.counted) { st.counted = true; if (mode === "daily") countDaily("gruppen", dailyStats("gruppen", 5), won, st.mistakes + 1); else countFree("gruppen", won); }
+      persist(); paint(); if (won) party(); card();
+      setTimeout(showResult, 500);
+    }
+    function showResult() {
+      var m = st.mistakes;
+      result.show({
+        daily: mode === "daily", won: st.won, tries: m + 1, labels: ["0 Fehler", "1 Fehler", "2 Fehler", "3 Fehler", "4 Fehler"],
+        title: st.won ? (m === 0 ? "Perfekt, ohne Fehler!" : m === 1 ? "Super!" : "Geschafft!") : "Diesmal nicht",
+        sol: st.won ? "Alle vier Gruppen gefunden, mit " + m + (m === 1 ? " Fehler" : " Fehlern") + "." : "Oben siehst du die Lösung.",
+        stats: mode === "daily" ? dailyStats("gruppen", 5) : freeStats("gruppen"),
+        newLabel: mode === "daily" ? "Endlos weiterspielen →" : "Neues Rätsel →",
+        onNew: function () { if (mode === "daily") bar.set("free"); else newFree(); },
+        share: function () {
+          return "Rätselecke Vier Gruppen " + (mode === "daily" ? "Nr. " + (dayNo + 1) : "Endlos (" + DIFFNAME[diff] + ")") + (st.won ? " geschafft" : " nicht geschafft") + "\n\n" +
+            st.guesses.map(function (g) { return g.map(function (w) { return EMO[rank(groupOf(w)) - 1]; }).join(""); }).join("\n");
+        }
+      });
+    }
+    function newFree() { st = make(Math.random, cfg.pattern); st.diff = diff; save(FKEY, st); sel = []; render(); }
+    function start(m, d) {
+      mode = m; diff = m === "daily" ? 2 : d; cfg = DIFF[diff]; sel = [];
+      if (m === "daily") { st = load(DKEY, null); if (!st || !st.groups) { st = make(rng(dayNo * 104729 + 7), DIFF[2].pattern); } render(); }
+      else { st = load(FKEY, null); if (!st || st.diff !== diff || !st.groups) newFree(); else render(); }
+    }
+    function render() {
+      $("vg-sub").textContent = mode === "daily" ? "Rätsel des Tages · " + dateLabel + " · Nr. " + (dayNo + 1) : "Endlos · " + DIFFNAME[diff] + " · " + cfg.lives + " Fehler erlaubt";
+      var tip = $("vg-tip"); tip.hidden = !cfg.tip || st.done;
+      if (cfg.tip) { var easiest = st.groups.reduce(function (a, gi, i) { return G[gi][0] < G[st.groups[a]][0] ? i : a; }, 0); tip.innerHTML = "Tipp: Eine Gruppe heißt <b>" + esc(G[st.groups[easiest]][2]) + "</b>"; }
+      result.hide(); paint(); if (st.done) showResult();
+    }
+    function card() {
+      var el = $("vg-status"), link = $("vg-play"), s = load(DKEY, null); if (!el) return;
+      if (s && s.done) { el.textContent = s.won ? "Heute gelöst mit " + s.mistakes + (s.mistakes === 1 ? " Fehler" : " Fehlern") : "Heute nicht gelöst. Morgen neues Rätsel"; link.firstChild.textContent = "Ergebnis ansehen "; }
+      else if (s && s.guesses && s.guesses.length) { el.textContent = "Angefangen: " + s.solved.length + " von 4 Gruppen"; link.firstChild.textContent = "Weiterspielen "; }
+      else { el.textContent = "Neue Gruppen warten auf dich"; link.firstChild.textContent = "Jetzt spielen "; }
+    }
+    var bar = ModeBar($("vg-modes"), "gruppen", start);
+    var p = bar.get(); start(p.mode, p.diff); card();
+    return { view: "view-gruppen", key: function (e) { if (e.key === "Enter") { e.preventDefault(); check(); } } };
+  })();
+
   // ================= Ansichten =================
-  var GAMES = { "#wort-raten": WORT, "#zahlenschloss": ZAHL, "#laender-raetsel": LAND };
+  var GAMES = { "#wort-raten": WORT, "#zahlenschloss": ZAHL, "#laender-raetsel": LAND, "#vier-gruppen": GRUPPEN };
   function route() {
     var g = GAMES[location.hash];
     $("view-home").hidden = !!g;
