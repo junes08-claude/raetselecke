@@ -1,0 +1,962 @@
+<meta charset="utf-8">
+<title>Rätselecke</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+/* Layout: F-Muster. Kopfzeile Logo links / Navigation rechts, Hero zweispaltig (Text links, Wort-Raten-Demo rechts), darunter Spielkarten. */
+:root {
+  --primary: #3B2F8F;
+  --primary-soft: #ECE9F8;
+  --secondary: #0F766E;
+  --accent: #F2B705;
+  --on-accent: #1E1B2E;
+  --bg: #FAF7F2;
+  --surface: #FFFFFF;
+  --fg: #1E1B2E;
+  --muted: #5A5570;
+  --line: #E4DFD6;
+  --tile-empty: #FFFFFF;
+  --tile-absent: #8A8598;
+  --tile-text: #FFFFFF;
+  --font-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --primary: #B4A8F7; --primary-soft: #2A2547; --secondary: #2AA89C;
+    --bg: #15131F; --surface: #1F1C2E; --fg: #F2EFF9; --muted: #B3AEC6;
+    --line: #34304A; --tile-empty: #1F1C2E; --tile-absent: #4E4A62; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --primary: #B4A8F7; --primary-soft: #2A2547; --secondary: #2AA89C;
+  --bg: #15131F; --surface: #1F1C2E; --fg: #F2EFF9; --muted: #B3AEC6;
+  --line: #34304A; --tile-empty: #1F1C2E; --tile-absent: #4E4A62; color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  background: var(--bg); color: var(--fg);
+  font-family: var(--font-body); font-size: 1.0625rem; line-height: 1.55;
+}
+.wrap {
+  max-width: 1120px; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+
+/* Kopfzeile */
+header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-block: 20px; }
+.logo { display: flex; align-items: center; gap: 10px; text-decoration: none; font-family: var(--font-display); font-weight: 800; font-size: 1.35rem; color: var(--primary); }
+.logo-mark { display: grid; grid-template-columns: repeat(2, 13px); gap: 3px; }
+.logo-mark span { width: 13px; height: 13px; border-radius: 3px; }
+.logo-mark span:nth-child(1) { background: var(--primary); }
+.logo-mark span:nth-child(2) { background: var(--secondary); }
+.logo-mark span:nth-child(3) { background: var(--accent); }
+.logo-mark span:nth-child(4) { background: var(--tile-absent); }
+nav ul { display: flex; gap: 6px; list-style: none; margin: 0; padding: 0; flex-wrap: wrap; }
+nav a { display: block; padding: 8px 14px; border-radius: 999px; text-decoration: none; font-weight: 700; color: var(--fg); }
+nav a:hover { background: var(--primary-soft); color: var(--primary); }
+
+/* Hero */
+.hero .wrap { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 48px; align-items: center; padding-block: 40px 64px; }
+.hero-text { min-width: 0; }
+.date { font-size: 0.85rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--secondary); margin: 0 0 14px; }
+h1 { font-family: var(--font-display); font-weight: 800; font-size: clamp(2.4rem, 5.5vw, 4rem); line-height: 1.02; letter-spacing: -0.02em; color: var(--primary); margin: 0 0 18px; text-wrap: balance; }
+.sub { font-size: 1.2rem; color: var(--muted); max-width: 34ch; margin: 0 0 30px; }
+.cta { display: inline-flex; align-items: center; gap: 10px; background: var(--accent); color: var(--on-accent); text-decoration: none; font-weight: 700; font-size: 1.1rem; padding: 16px 26px; border-radius: 12px; box-shadow: 0 3px 0 #B98A00; transition: transform .12s ease, box-shadow .12s ease; }
+.cta:hover { transform: translateY(-2px); box-shadow: 0 5px 0 #B98A00; }
+.cta:active { transform: translateY(2px); box-shadow: 0 1px 0 #B98A00; }
+.hint { font-size: 0.9rem; color: var(--muted); margin: 14px 0 0; }
+
+/* Demo-Feld */
+.demo { justify-self: center; display: grid; gap: 8px; padding: 22px; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; box-shadow: 0 18px 40px -24px rgba(30,27,46,.35); max-width: 100%; }
+.row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.tile { width: clamp(44px, 11vw, 62px); aspect-ratio: 1; max-width: 100%; display: grid; place-items: center; font-family: var(--font-display); font-weight: 800; font-size: clamp(1.3rem, 3.2vw, 1.8rem); border: 2px solid var(--line); border-radius: 8px; background: var(--tile-empty); color: var(--fg); text-transform: uppercase; }
+.tile.correct { background: var(--secondary); border-color: var(--secondary); color: var(--tile-text); }
+.tile.present { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.tile.absent  { background: var(--tile-absent); border-color: var(--tile-absent); color: var(--tile-text); }
+.tile.flip { animation: flip .5s ease; }
+@keyframes flip { 0% { transform: rotateX(0); } 50% { transform: rotateX(90deg); } 100% { transform: rotateX(0); } }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 0.85rem; color: var(--muted); margin-top: 6px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+
+/* Spielkarten */
+.games { padding-block: 8px 72px; }
+.games h2 { font-family: var(--font-display); font-weight: 800; font-size: 1.75rem; margin: 0 0 6px; }
+.games .lead { color: var(--muted); margin: 0 0 24px; }
+.cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+.card { min-width: 0; display: flex; flex-direction: column; gap: 12px; padding: 22px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; scroll-margin-top: 24px; }
+.chip { align-self: flex-start; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; }
+.chip.w { background: var(--primary); color: #fff; }
+.chip.z { background: var(--secondary); color: #fff; }
+.chip.g { background: var(--accent); color: var(--on-accent); }
+.chip.m { background: var(--primary-soft); color: var(--primary); }
+.card h3 { font-family: var(--font-display); font-weight: 600; font-size: 1.3rem; margin: 0; }
+.card p { margin: 0; color: var(--muted); font-size: 0.98rem; }
+.pic { height: 64px; display: flex; align-items: center; }
+.mini { display: flex; gap: 4px; }
+.mini b { width: 24px; height: 24px; border-radius: 5px; display: grid; place-items: center; font-size: 0.8rem; color: #fff; font-family: var(--font-display); }
+.lock b { width: 30px; height: 40px; border-radius: 6px; border: 2px solid var(--line); background: var(--bg); color: var(--fg); display: grid; place-items: center; font-family: var(--font-display); font-weight: 800; font-size: 1.2rem; font-variant-numeric: tabular-nums; }
+.lock b.ok { border-color: var(--secondary); color: var(--secondary); }
+.status { margin-top: auto; font-size: 0.85rem; font-weight: 700; color: var(--muted); padding-top: 10px; border-top: 1px dashed var(--line); }
+
+footer { border-top: 1px solid var(--line); }
+footer .wrap { padding-block: 24px; font-size: 0.9rem; color: var(--muted); }
+
+@media (max-width: 960px) { .cards { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 760px) {
+  .hero .wrap { grid-template-columns: 1fr; gap: 32px; padding-block: 16px 48px; }
+  .demo { justify-self: start; }
+}
+@media (max-width: 520px) { .cards { grid-template-columns: 1fr; } nav a { padding: 6px 10px; } }
+@media (prefers-reduced-motion: reduce) { .tile.flip { animation: none; } .cta { transition: none; } }
+
+/* ---------- Wort-Raten ---------- */
+:root { --key: #E7E2EF; --key-fg: #1E1B2E; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --key: #353049; --key-fg: #F2EFF9; } }
+:root[data-theme="dark"] { --key: #353049; --key-fg: #F2EFF9; }
+.card .play { align-self: flex-start; display: inline-flex; gap: 8px; align-items: center; background: var(--primary); color: #fff; text-decoration: none; font-weight: 700; padding: 10px 16px; border-radius: 10px; }
+.card .play:hover { filter: brightness(1.1); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .card .play { color: #15131F; } }
+:root[data-theme="dark"] .card .play { color: #15131F; }
+.game-wrap { display: flex; flex-direction: column; align-items: center; gap: 18px; padding-block: 8px 48px; }
+.game-head { width: 100%; max-width: 520px; display: grid; gap: 2px; }
+.back { justify-self: start; text-decoration: none; font-weight: 700; color: var(--primary); padding: 6px 0; }
+.game-title { font-family: var(--font-display); font-weight: 800; font-size: clamp(1.8rem, 5vw, 2.4rem); color: var(--primary); margin: 0; letter-spacing: -0.01em; }
+.game-sub { margin: 0; color: var(--muted); font-size: 0.95rem; }
+.board { display: grid; grid-template-rows: repeat(6, 1fr); gap: 7px; width: min(330px, 100%); }
+.board .row { gap: 7px; }
+.board .tile { width: 100%; font-size: clamp(1.4rem, 6vw, 1.9rem); }
+.board .tile.filled { border-color: var(--muted); animation: pop .1s ease; }
+@keyframes pop { 50% { transform: scale(1.08); } }
+.row.shake { animation: shake .4s ease; }
+@keyframes shake { 20%,60% { transform: translateX(-6px); } 40%,80% { transform: translateX(6px); } }
+.row.win .tile { animation: hop .4s ease; }
+@keyframes hop { 50% { transform: translateY(-10px); } }
+.toast { min-height: 1.6em; font-weight: 700; color: var(--fg); text-align: center; }
+.toast:not(:empty) { background: var(--fg); color: var(--bg); padding: 6px 14px; border-radius: 8px; }
+.kbd { display: grid; gap: 6px; width: min(520px, 100%); user-select: none; }
+.krow { display: flex; gap: 5px; justify-content: center; }
+.key { flex: 1 1 0; min-width: 0; height: 54px; border: 0; border-radius: 7px; background: var(--key); color: var(--key-fg); font-family: var(--font-body); font-weight: 700; font-size: 1.05rem; cursor: pointer; padding: 0; touch-action: manipulation; }
+.key.wide { flex: 1.6 1 0; font-size: 0.8rem; letter-spacing: 0.04em; }
+.key.correct { background: var(--secondary); color: #fff; }
+.key.present { background: var(--accent); color: var(--on-accent); }
+.key.absent { background: var(--tile-absent); color: #fff; opacity: 0.85; }
+.key:active { transform: translateY(1px); }
+.result { width: min(520px, 100%); background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 22px; display: grid; gap: 16px; }
+.result h2 { font-family: var(--font-display); font-weight: 800; font-size: 1.6rem; margin: 0; color: var(--primary); }
+.result .solution { margin: -8px 0 0; color: var(--muted); }
+.result .solution b { color: var(--secondary); letter-spacing: 0.1em; }
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; text-align: center; }
+.stats div { display: grid; }
+.stats strong { font-family: var(--font-display); font-size: 1.6rem; font-variant-numeric: tabular-nums; }
+.stats span { font-size: 0.75rem; color: var(--muted); }
+.dist { display: grid; gap: 4px; }
+.dist .bar { display: grid; grid-template-columns: 14px 1fr; gap: 8px; align-items: center; font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+.dist .fill { background: var(--tile-absent); color: #fff; text-align: right; padding: 1px 8px; border-radius: 4px; min-width: 26px; font-weight: 700; }
+.dist .fill.now { background: var(--secondary); }
+.result-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+.share { background: var(--accent); color: var(--on-accent); border: 0; font: inherit; font-weight: 700; padding: 12px 20px; border-radius: 10px; cursor: pointer; box-shadow: 0 3px 0 #B98A00; }
+.next { font-size: 0.9rem; color: var(--muted); }
+.next b { font-variant-numeric: tabular-nums; color: var(--fg); }
+.howto { width: min(520px, 100%); color: var(--muted); font-size: 0.95rem; }
+.howto summary { cursor: pointer; font-weight: 700; color: var(--fg); }
+.howto p { margin: 8px 0 0; }
+.copybox { width: 100%; font: inherit; font-size: 0.85rem; min-height: 6em; }
+@media (prefers-reduced-motion: reduce) { .row.shake, .row.win .tile, .board .tile.filled { animation: none; } }
+@media (max-width: 400px) { .key { height: 48px; font-size: 0.95rem; } .krow { gap: 4px; } }
+
+/* ---------- Zahlenschloss ---------- */
+.zboard { display: grid; gap: 6px; width: min(360px, 100%); }
+.zrow { display: grid; grid-template-columns: repeat(4, 1fr) 1.5fr; gap: 6px; align-items: center; }
+.dbox { aspect-ratio: 1.3; max-width: 100%; display: grid; place-items: center; border: 2px solid var(--line); border-radius: 8px; background: var(--tile-empty); font-family: var(--font-display); font-weight: 800; font-size: clamp(1.2rem, 5vw, 1.6rem); font-variant-numeric: tabular-nums; }
+.dbox.filled { border-color: var(--muted); }
+.zrow.done .dbox { background: var(--primary-soft); border-color: var(--primary-soft); color: var(--primary); }
+.zrow.win .dbox { background: var(--secondary); border-color: var(--secondary); color: #fff; }
+.fb { display: flex; flex-direction: column; gap: 2px; font-size: 0.8rem; color: var(--muted); padding-left: 4px; min-width: 0; }
+.fb span { display: flex; align-items: center; gap: 5px; white-space: nowrap; }
+.fb i { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+.fb .c i { background: var(--secondary); }
+.fb .p i { background: var(--accent); }
+.fb b { color: var(--fg); font-variant-numeric: tabular-nums; }
+.pad { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; width: min(420px, 100%); }
+.pad .key { height: 52px; font-size: 1.3rem; font-variant-numeric: tabular-nums; }
+.pad .key.wide { grid-column: span 2; font-size: 0.85rem; }
+.pad .key.go { background: var(--primary); color: #fff; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .pad .key.go { color: #15131F; } }
+:root[data-theme="dark"] .pad .key.go { color: #15131F; }
+.pad .key.ruled { text-decoration: line-through; opacity: 0.45; }
+.padnote { font-size: 0.85rem; color: var(--muted); margin: -8px 0 0; text-align: center; }
+
+/* ---------- Länder-Rätsel ---------- */
+.stage { width: min(300px, 80vw); aspect-ratio: 1; max-width: 100%; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 16px; }
+.stage svg { width: 100%; height: 100%; display: block; }
+.stage path { fill: var(--primary); stroke: var(--primary); stroke-width: 0.6; stroke-linejoin: round; }
+.ldform { display: flex; gap: 8px; width: min(420px, 100%); }
+.ldform input { flex: 1; min-width: 0; font: inherit; padding: 12px 14px; border: 2px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--fg); }
+.ldform input:focus { border-color: var(--primary); outline: none; }
+.ldform button { font: inherit; font-weight: 700; border: 0; border-radius: 10px; padding: 0 18px; background: var(--primary); color: #fff; cursor: pointer; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .ldform button { color: #15131F; } }
+:root[data-theme="dark"] .ldform button { color: #15131F; }
+.ldguesses { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; width: min(420px, 100%); }
+.ldguesses li { display: grid; grid-template-columns: 1fr auto auto auto; gap: 10px; align-items: center; min-height: 42px; padding: 0 12px; border-radius: 10px; border: 2px solid var(--line); font-variant-numeric: tabular-nums; }
+.ldguesses li.empty { border-style: dashed; }
+.ldguesses li.miss { background: var(--surface); }
+.ldguesses li.hit { background: var(--secondary); border-color: var(--secondary); color: #fff; }
+.ldguesses .nm { font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ldguesses .km, .ldguesses .pc { font-size: 0.9rem; color: var(--muted); }
+.ldguesses li.hit .km, .ldguesses li.hit .pc { color: #fff; }
+.ldguesses .dir { font-size: 1.2rem; width: 1.4em; text-align: center; color: var(--primary); font-weight: 700; }
+.hints { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; width: min(520px, 100%); }
+.hint { min-width: 0; display: grid; gap: 4px; align-content: start; padding: 10px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); font-size: 0.9rem; }
+.hint small { font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+.hint.locked { background: transparent; border-style: dashed; color: var(--muted); }
+.hint b { overflow-wrap: anywhere; }
+.hint svg { width: 100%; max-width: 64px; height: auto; border-radius: 3px; display: block; box-shadow: 0 0 0 1px var(--line); }
+.result .flagbig svg { width: 72px; height: auto; border-radius: 4px; box-shadow: 0 0 0 1px var(--line); }
+@media (max-width: 520px) { .hints { grid-template-columns: repeat(2, 1fr); } }
+</style>
+
+<header>
+  <div class="wrap">
+    <a class="logo" href="#top" aria-label="Rätselecke Startseite"><span class="logo-mark" aria-hidden="true"><span></span><span></span><span></span><span></span></span>Rätselecke</a>
+    <nav aria-label="Hauptnavigation">
+      <ul>
+        <li><a href="#woerter">Wörter</a></li>
+        <li><a href="#zahlen">Zahlen</a></li>
+        <li><a href="#geografie">Geografie</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+<div id="view-home">
+  <section class="hero">
+    <div class="wrap">
+      <div class="hero-text">
+        <p class="date" id="date">Rätsel des Tages</p>
+        <h1>Jeden Tag ein neues Rätsel</h1>
+        <p class="sub">Wörter, Zahlen und Geografie, kostenlos und ohne Anmeldung.</p>
+        <a class="cta" href="#wort-raten">Rätsel des Tages spielen <span aria-hidden="true">→</span></a>
+        <p class="hint">Um Mitternacht gibt es ein neues Rätsel.</p>
+      </div>
+      <div class="demo" aria-label="Beispiel: Wort-Raten mit drei Versuchen" role="img">
+        <div class="row" data-row="0"></div>
+        <div class="row" data-row="1"></div>
+        <div class="row" data-row="2"></div>
+        <div class="row" data-row="3"></div>
+        <div class="legend" aria-hidden="true">
+          <span><i style="background:var(--secondary)"></i>richtig</span>
+          <span><i style="background:var(--accent)"></i>falsche Stelle</span>
+          <span><i style="background:var(--tile-absent)"></i>nicht im Wort</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="games">
+    <div class="wrap">
+      <h2>Spiele</h2>
+      <p class="lead">Drei Rätsel, jeden Tag neu. Weitere kommen dazu.</p>
+      <div class="cards">
+        <article class="card" id="woerter">
+          <span class="chip w">Wörter</span>
+          <div class="pic"><div class="mini" aria-hidden="true">
+            <b style="background:var(--secondary)">W</b><b style="background:var(--tile-absent)">O</b><b style="background:var(--accent);color:var(--on-accent)">R</b><b style="background:var(--secondary)">T</b><b style="background:var(--tile-absent)">E</b>
+          </div></div>
+          <h3>Wort-Raten</h3>
+          <p>Finde das Wort mit 5 Buchstaben in 6 Versuchen. Die Farben zeigen dir, welche Buchstaben stimmen.</p>
+          <a class="play" id="wr-play" href="#wort-raten">Jetzt spielen <span aria-hidden="true">→</span></a>
+          <span class="status" id="wr-status">Neues Wort wartet auf dich</span>
+        </article>
+        <article class="card" id="zahlen">
+          <span class="chip z">Zahlen</span>
+          <div class="pic"><div class="mini lock" aria-hidden="true"><b class="ok">4</b><b>?</b><b class="ok">7</b><b>?</b></div></div>
+          <h3>Zahlenschloss</h3>
+          <p>Knacke den 4-stelligen Code. Nach jedem Versuch verraten Hinweise, wie viele Ziffern stimmen.</p>
+          <a class="play" id="zs-play" href="#zahlenschloss">Jetzt spielen <span aria-hidden="true">→</span></a>
+          <span class="status" id="zs-status">Neuer Code wartet auf dich</span>
+        </article>
+        <article class="card" id="geografie">
+          <span class="chip g">Geografie</span>
+          <div class="pic">
+            <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true">
+              <circle cx="32" cy="32" r="28" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="2"/>
+              <ellipse cx="32" cy="32" rx="12" ry="28" fill="none" stroke="var(--primary)" stroke-width="1.5"/>
+              <line x1="4" y1="32" x2="60" y2="32" stroke="var(--primary)" stroke-width="1.5"/>
+              <path d="M9 20 H55 M9 44 H55" stroke="var(--primary)" stroke-width="1.2" fill="none"/>
+              <path d="M36 14 l6 3 l-1 6 l5 4 l-3 6 l-6 -1 l-3 -5 l-4 -2 z" fill="var(--secondary)"/>
+            </svg>
+          </div>
+          <h3>Länder-Rätsel</h3>
+          <p>Erkenne ein Land an seinem Umriss. Flagge, Kontinent und Hauptstadt helfen dir als Hinweise.</p>
+          <a class="play" id="ld-play" href="#laender-raetsel">Jetzt spielen <span aria-hidden="true">→</span></a>
+          <span class="status" id="ld-status">Neues Land wartet auf dich</span>
+        </article>
+        <article class="card">
+          <span class="chip m">Bald</span>
+          <div class="pic"><div class="mini" aria-hidden="true">
+            <b style="background:var(--primary)">+</b><b style="background:var(--secondary)">−</b><b style="background:var(--accent);color:var(--on-accent)">×</b><b style="background:var(--tile-absent)">÷</b>
+          </div></div>
+          <h3>Mehr Rätsel</h3>
+          <p>Ideen für später: Zielzahl, Hauptstädte-Quiz, Vier Gruppen und Mini-Sudoku.</p>
+          <span class="status">Ideensammlung</span>
+        </article>
+      </div>
+    </div>
+  </section>
+</div>
+  <section id="view-wort" class="game" hidden aria-labelledby="wr-title">
+    <div class="wrap game-wrap">
+      <div class="game-head">
+        <a href="#woerter" class="back">← Alle Spiele</a>
+        <h1 id="wr-title" class="game-title">Wort-Raten</h1>
+        <p class="game-sub" id="wr-date">Wort des Tages</p>
+      </div>
+      <div class="board" id="wr-board" aria-label="Spielfeld"></div>
+      <div class="toast" id="wr-toast" role="status" aria-live="polite"></div>
+      <div class="result" id="wr-result" hidden>
+        <h2 id="wr-msg">Geschafft!</h2>
+        <p class="solution">Das Wort war <b id="wr-solution"></b></p>
+        <div class="stats">
+          <div><strong id="st-played">0</strong><span>Gespielt</span></div>
+          <div><strong id="st-pct">0</strong><span>% gewonnen</span></div>
+          <div><strong id="st-streak">0</strong><span>Serie</span></div>
+          <div><strong id="st-best">0</strong><span>Beste Serie</span></div>
+        </div>
+        <div class="dist" id="wr-dist" aria-label="Verteilung der Versuche"></div>
+        <div class="result-actions">
+          <button class="share" id="wr-share" type="button">Ergebnis kopieren</button>
+          <span class="next">Neues Wort in <b id="wr-count">--:--:--</b></span>
+        </div>
+        <textarea class="copybox" id="wr-copybox" readonly hidden aria-label="Ergebnis zum Kopieren"></textarea>
+      </div>
+      <div class="kbd" id="wr-kbd" aria-label="Tastatur"></div>
+      <details class="howto">
+        <summary>So wird gespielt</summary>
+        <p>Errate das Wort mit 5 Buchstaben in 6 Versuchen. Tippe ein Wort und drücke Enter.</p>
+        <p><b style="color:var(--secondary)">Petrol</b> heißt: Buchstabe richtig und an der richtigen Stelle. <b>Bernstein</b> heißt: Buchstabe kommt vor, aber an einer anderen Stelle. <b>Grau</b> heißt: Buchstabe kommt nicht vor.</p>
+        <p>Ä, Ö und Ü zählen als eigene Buchstaben. Jeden Tag um Mitternacht gibt es ein neues Wort.</p>
+      </details>
+    </div>
+  </section>
+  <section id="view-zahl" class="game" hidden aria-labelledby="zs-title">
+    <div class="wrap game-wrap">
+      <div class="game-head">
+        <a href="#zahlen" class="back">← Alle Spiele</a>
+        <h1 id="zs-title" class="game-title">Zahlenschloss</h1>
+        <p class="game-sub" id="zs-date">Code des Tages</p>
+      </div>
+      <div class="zboard" id="zs-board" aria-label="Versuche"></div>
+      <div class="toast" id="zs-toast" role="status" aria-live="polite"></div>
+      <div class="result" id="zs-result" hidden>
+        <h2 id="zs-msg">Geschafft!</h2>
+        <p class="solution" id="zs-solline"></p>
+        <div class="stats">
+          <div><strong id="zs-played">0</strong><span>Gespielt</span></div>
+          <div><strong id="zs-pct">0</strong><span>% gewonnen</span></div>
+          <div><strong id="zs-streak">0</strong><span>Serie</span></div>
+          <div><strong id="zs-best">0</strong><span>Beste Serie</span></div>
+        </div>
+        <div class="dist" id="zs-dist" aria-label="Verteilung der Versuche"></div>
+        <div class="result-actions">
+          <button class="share" id="zs-share" type="button">Ergebnis kopieren</button>
+          <span class="next">Neues Rätsel in <b class="countdown">--:--:--</b></span>
+        </div>
+        <textarea class="copybox" id="zs-copybox" readonly hidden aria-label="Ergebnis zum Kopieren"></textarea>
+      </div>
+      <div class="pad" id="zs-pad" aria-label="Ziffern"></div>
+      <p class="padnote" id="zs-note">Tipp: Halte eine Ziffer gedrückt oder klicke mit rechts, um sie für dich durchzustreichen.</p>
+      <details class="howto">
+        <summary>So wird gespielt</summary>
+        <p>Knacke den 4-stelligen Code in 8 Versuchen. Jede Ziffer kommt im Code nur einmal vor.</p>
+        <p>Nach jedem Versuch siehst du zwei Hinweise. <b style="color:var(--secondary)">Petrol</b> zählt die Ziffern an der richtigen Stelle. <b>Bernstein</b> zählt die Ziffern, die im Code vorkommen, aber an einer anderen Stelle stehen. Welche Ziffern gemeint sind, musst du selbst herausfinden.</p>
+      </details>
+    </div>
+  </section>
+  <section id="view-land" class="game" hidden aria-labelledby="ld-title">
+    <div class="wrap game-wrap">
+      <div class="game-head">
+        <a href="#geografie" class="back">← Alle Spiele</a>
+        <h1 id="ld-title" class="game-title">Länder-Rätsel</h1>
+        <p class="game-sub" id="ld-date">Land des Tages</p>
+      </div>
+      <div class="stage"><svg id="ld-shape" viewBox="0 0 200 200" role="img" aria-label="Umriss des gesuchten Landes"><path d=""/></svg></div>
+      <form class="ldform" id="ld-form" autocomplete="off">
+        <input id="ld-input" list="ld-list" placeholder="Land eingeben, z. B. Frankreich" aria-label="Land eingeben">
+        <button type="submit">Raten</button>
+        <datalist id="ld-list"></datalist>
+      </form>
+      <div class="toast" id="ld-toast" role="status" aria-live="polite"></div>
+      <div class="result" id="ld-result" hidden>
+        <h2 id="ld-msg">Geschafft!</h2>
+        <p class="solution" id="ld-solline"></p>
+        <div class="stats">
+          <div><strong id="ld-played">0</strong><span>Gespielt</span></div>
+          <div><strong id="ld-pct">0</strong><span>% gewonnen</span></div>
+          <div><strong id="ld-streak">0</strong><span>Serie</span></div>
+          <div><strong id="ld-best">0</strong><span>Beste Serie</span></div>
+        </div>
+        <div class="dist" id="ld-dist" aria-label="Verteilung der Versuche"></div>
+        <div class="result-actions">
+          <button class="share" id="ld-share" type="button">Ergebnis kopieren</button>
+          <span class="next">Neues Rätsel in <b class="countdown">--:--:--</b></span>
+        </div>
+        <textarea class="copybox" id="ld-copybox" readonly hidden aria-label="Ergebnis zum Kopieren"></textarea>
+      </div>
+      <ol class="ldguesses" id="ld-guesses" aria-label="Deine Versuche"></ol>
+      <div class="hints" id="ld-hints"></div>
+      <details class="howto">
+        <summary>So wird gespielt</summary>
+        <p>Erkenne das Land an seinem Umriss. Du hast 6 Versuche.</p>
+        <p>Nach jedem falschen Versuch siehst du, wie weit dein Land vom gesuchten entfernt ist und in welcher Richtung es liegt. Außerdem wird ein neuer Hinweis aufgedeckt: Kontinent, Flagge, Hauptstadt und Anfangsbuchstabe.</p>
+        <p>Kartendaten: Natural Earth, Flaggen: flag-icons.</p>
+      </details>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">Rätselecke · Dein Fortschritt wird nur in deinem Browser gespeichert.</div>
+</footer>
+
+<script>
+(function () {
+  // Datum auf Deutsch
+  try {
+    var d = new Date().toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" });
+    document.getElementById("date").textContent = "Rätsel des Tages · " + d;
+  } catch (e) {}
+
+  // Beispielrunde: Lösung STERN
+  var guesses = [
+    { w: "REGEN", r: ["present", "present", "absent", "absent", "correct"] },
+    { w: "STEIN", r: ["correct", "correct", "correct", "absent", "correct"] },
+    { w: "STERN", r: ["correct", "correct", "correct", "correct", "correct"] }
+  ];
+  var rows = document.querySelectorAll(".demo .row");
+  rows.forEach(function (row) {
+    for (var i = 0; i < 5; i++) { var t = document.createElement("div"); t.className = "tile"; row.appendChild(t); }
+  });
+  function fillFinal() {
+    guesses.forEach(function (g, ri) {
+      var tiles = rows[ri].children;
+      for (var i = 0; i < 5; i++) { tiles[i].textContent = g.w[i]; tiles[i].className = "tile " + g.r[i]; }
+    });
+  }
+  // Ruhezustand: fertige Runde sichtbar
+  fillFinal();
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduce) return;
+
+  function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  async function play() {
+    while (true) {
+      await wait(3500);
+      rows.forEach(function (row) { Array.prototype.forEach.call(row.children, function (t) { t.textContent = ""; t.className = "tile"; }); });
+      await wait(500);
+      for (var ri = 0; ri < guesses.length; ri++) {
+        var g = guesses[ri], tiles = rows[ri].children;
+        for (var i = 0; i < 5; i++) { tiles[i].textContent = g.w[i]; await wait(140); }
+        await wait(250);
+        for (var j = 0; j < 5; j++) {
+          (function (t, cls) {
+            t.classList.add("flip");
+            setTimeout(function () { t.className = "tile flip " + cls; }, 250);
+            setTimeout(function () { t.classList.remove("flip"); }, 520);
+          })(tiles[j], g.r[j]);
+          await wait(220);
+        }
+        await wait(600);
+      }
+    }
+  }
+  play();
+})();
+</script>
+
+<script>
+(function () {
+  var W = {"answers": ["küche", "tanne", "sport", "woche", "räder", "geige", "fisch", "augen", "stadt", "blitz", "gurke", "lanze", "tisch", "regal", "stein", "geist", "gasse", "bohne", "taube", "pirat", "löwen", "krake", "zähne", "käfer", "torte", "stern", "fluss", "beere", "biene", "raten", "segel", "boden", "eiche", "sagen", "monat", "sturm", "feuer", "feier", "wiese", "katze", "leise", "glück", "bauch", "seite", "tiger", "kerze", "malen", "kleid", "prinz", "linie", "nebel", "blatt", "linse", "zweig", "krähe", "blume", "hören", "könig", "zunge", "pause", "pizza", "kakao", "palme", "mühle", "schaf", "regen", "platz", "kamel", "mütze", "zebra", "weiss", "pfiff", "lampe", "perle", "birne", "schön", "reise", "essen", "motor", "müsli", "pfeil", "ernte", "kekse", "tafel", "brief", "küste", "nudel", "puppe", "motte", "hafen", "haare", "ruhig", "mango", "buche", "nacht", "schuh", "panda", "birke", "falke", "wagen", "zwerg", "boxen", "nelke", "mäuse", "rodel", "welle", "krone", "pferd", "kabel", "mücke", "ähren", "suppe", "tulpe", "jacke", "osten", "musik", "dosen", "vogel", "pokal", "mutig", "karte", "ziege", "klang", "insel", "anker", "hotel", "speck", "dachs", "salat", "kanne", "süden", "bluse", "apfel", "krank", "robbe", "frech", "lesen", "olive", "feige", "sehen", "harfe", "essig", "kreis", "hügel", "honig", "flöte", "gehen", "nüsse", "stuhl", "kiste", "stark", "tasse", "stift", "figur", "eisen", "tinte", "handy", "raupe", "spiel", "wolke", "decke", "bogen", "adler", "abend", "wurst", "liste", "punkt", "pixel", "liebe", "kante", "lauch", "riese", "hagel", "engel", "farbe", "orgel", "traum", "sonne", "schal", "otter", "krebs", "milch", "erbse", "bühne", "socke", "biber", "ruder", "koala", "gabel", "braun", "frage"], "allowed": ["aaaah", "aaaas", "aaahh", "aadin", "aagen", "aales", "aaren", "aares", "aarew", "aasch", "abans", "abatt", "abatz", "abbel", "abbis", "abbit", "abbog", "abder", "abein", "abeln", "abels", "abens", "abern", "abert", "abgab", "abian", "abibi", "abies", "abine", "abits", "ablet", "ablos", "abore", "abors", "abour", "about", "abrik", "abrio", "abtun", "abuki", "abula", "abuse", "abypo", "acapo", "acery", "achar", "achau", "achel", "achen", "acher", "aches", "achja", "achma", "achos", "achso", "achst", "achte", "achts", "acian", "aciej", "acing", "ackel", "acken", "acker", "acket", "ackie", "ackte", "ackup", "acobs", "acoma", "acqua", "acron", "acuto", "adame", "adano", "addam", "addel", "adden", "addys", "adeln", "adens", "adenz", "adeon", "adern", "adfux", "adges", "adget", "adies", "adieu", "adine", "adins", "adion", "adios", "adium", "adius", "adobe", "adrid", "adsch", "adung", "adweg", "adwig", "aella", "aemon", "aende", "aesar", "aesch", "afael", "afale", "afana", "afari", "afeln", "afens", "afety", "affee", "affen", "affer", "affig", "affin", "afieh", "afkas", "afner", "afran", "afrol", "aften", "aftig", "afuer", "afven", "afögs", "agage", "again", "agali", "agans", "agdad", "ageln", "agenr", "agens", "agent", "agere", "agern", "agers", "agger", "aggie", "aggon", "agier", "agile", "agina", "agios", "aglan", "agler", "aglio", "agmar", "agner", "agnet", "agnis", "agnum", "agnus", "agode", "agons", "agoon", "agore", "agout", "agreb", "agree", "aguar", "aguna", "agune", "agung", "ahaha", "ahane", "ahara", "ahbar", "ahead", "aheim", "ahesh", "ahezu", "ahiti", "ahlem", "ahlen", "ahler", "ahles", "ahlig", "ahmen", "ahmud", "ahnen", "ahner", "ahnst", "ahnte", "ahoos", "ahoot", "ahore", "ahost", "ahran", "ahray", "ahren", "ahrer", "ahres", "aible", "aider", "aiduk", "aight", "aigon", "aikon", "aikos", "ailan", "ailed", "ailer", "ailey", "ailie", "aille", "aimes", "ainer", "airer", "aires", "aiser", "aises", "aison", "aiten", "aites", "aiwan", "ajaks", "ajmak", "ajors", "ajüte", "akali", "akans", "akbar", "akeln", "akery", "akete", "akets", "akija", "aking", "akkos", "akler", "akral", "aksim", "akson", "akten", "aktik", "aktiv", "aktor", "aktra", "aktum", "akula", "akute", "akuum", "alaaf", "alaam", "alace", "alair", "alais", "alali", "alami", "alast", "alata", "alate", "alaur", "alawi", "alaxy", "alaya", "alben", "alder", "aldes", "aldle", "alent", "alern", "alers", "alert", "alfar", "algen", "alias", "alide", "alier", "alige", "align", "alike", "alimi", "alium", "alkan", "alken", "alker", "alkon", "alkül", "allah", "allas", "allee", "allem", "allen", "aller", "alles", "alley", "allin", "allis", "allon", "allup", "allus", "allye", "allys", "allzu", "alman", "almen", "almer", "almud", "almöl", "aloma", "alomo", "alone", "alons", "alopp", "alort", "aloux", "alpha", "alsam", "alsch", "alser", "alses", "altem", "alten", "alter", "altes", "alton", "altos", "alute", "alvin", "alzen", "alzer", "amael", "amage", "amaha", "amaki", "amals", "amana", "amara", "ambda", "amber", "ambus", "amden", "ameen", "amele", "amens", "amera", "amern", "amers", "amico", "amily", "aming", "amirs", "amlot", "ammel", "ammer", "ammle", "amour", "ampen", "amper", "ampir", "ample", "ampon", "ampos", "ampus", "amsch", "amsey", "amson", "amtam", "amuel", "amuks", "amwer", "anach", "anada", "anage", "anake", "anale", "anals", "anama", "anane", "anary", "anaya", "anban", "anbei", "anbli", "anbot", "anboy", "ancer", "anche", "ancho", "andat", "andel", "andem", "anden", "ander", "andes", "andex", "andhi", "andle", "andom", "andra", "andte", "andys", "andzu", "anege", "anele", "anels", "anföl", "angab", "angar", "angel", "angem", "angen", "anger", "anges", "anglo", "angon", "angos", "angry", "angst", "anhat", "anhob", "aniac", "aniel", "anier", "anina", "anini", "anita", "anitz", "ankaj", "ankam", "ankau", "anked", "ankel", "anken", "ankes", "ankow", "annah", "anned", "annen", "anner", "annes", "annic", "annie", "annik", "annst", "annte", "annum", "anone", "ansah", "ansas", "anseh", "ansen", "anser", "antat", "antel", "anten", "antes", "antke", "antom", "anton", "antos", "antra", "antry", "antue", "antun", "antut", "anual", "anuar", "anuel", "anvas", "anyas", "anyon", "anzel", "anzen", "anzer", "anzes", "anzig", "anzog", "anäle", "aobab", "aotse", "apano", "apers", "apete", "apfen", "apfer", "aphne", "apier", "apire", "apote", "appen", "apper", "appes", "appos", "aprio", "aprun", "apsch", "apsel", "apsus", "apsöl", "aptik", "aptop", "apuze", "arack", "arade", "arage", "arald", "arami", "arant", "arate", "arauf", "araus", "arbar", "arben", "arbie", "arbig", "arbon", "arbor", "arcel", "arcia", "arcks", "arcus", "arden", "ardio", "ardon", "ardur", "aredo", "areen", "areer", "arein", "arems", "arenz", "areto", "arett", "arfum", "arfüm", "argau", "argem", "argen", "arges", "arget", "argit", "argon", "argot", "arhol", "ariae", "ariam", "arias", "aribo", "aries", "arife", "arija", "arina", "arine", "aring", "arini", "arino", "arion", "arita", "arius", "arkel", "arken", "arker", "arket", "arkts", "arkup", "arkur", "arkus", "arlas", "arlef", "arley", "arlos", "arlow", "armas", "armen", "armer", "armes", "armin", "armor", "arnap", "arner", "arnes", "arney", "arnke", "arock", "arola", "arold", "arole", "aroni", "arper", "arple", "arque", "arrar", "array", "arren", "arrie", "arrio", "arris", "arros", "arrys", "arsch", "arsen", "arson", "arsus", "arted", "artei", "artek", "arten", "arter", "artes", "artet", "artha", "arthy", "artie", "artig", "artin", "artke", "arton", "artre", "artys", "aruki", "aruns", "arvel", "arven", "arvey", "arvin", "arvis", "arwan", "arwin", "arzan", "arzer", "asale", "asall", "asanz", "asard", "asars", "ascal", "ascha", "asche", "aschi", "asebe", "asein", "asend", "asens", "asern", "ashar", "ashed", "ashem", "ashim", "asics", "asien", "asino", "asist", "asken", "asket", "askia", "askow", "askub", "asler", "aslow", "asmin", "asmyn", "asons", "asoul", "aspar", "asper", "assan", "assat", "assau", "assel", "assen", "asser", "asses", "assig", "assim", "assin", "assir", "assiv", "assus", "astei", "astel", "asten", "aster", "astes", "astig", "astis", "astle", "astor", "astro", "asual", "aszlo", "atale", "atcha", "atein", "atent", "atenz", "atera", "aters", "atest", "athan", "athen", "athje", "athos", "atina", "ating", "ation", "atire", "atium", "ative", "atjes", "atlos", "atman", "atmen", "atmet", "atmos", "atoni", "atort", "atour", "atrik", "atrin", "atrix", "atron", "atsby", "atsch", "atson", "attan", "attel", "atten", "atteo", "atter", "attet", "attie", "attig", "attle", "atton", "attoo", "atums", "atura", "aturn", "atwww", "atzen", "atzer", "atzes", "atzke", "auamt", "auben", "auber", "aucen", "auche", "aucht", "aucks", "auder", "audio", "auern", "auers", "auert", "aufen", "aufer", "aufes", "aufet", "aught", "auken", "aulen", "aulle", "aulus", "auman", "aumen", "aumer", "aumes", "aunch", "aunen", "auner", "aunes", "aunus", "aupen", "auras", "aurel", "auren", "aurer", "aurin", "auros", "ausch", "ausen", "auses", "auten", "auter", "autes", "autor", "autos", "autou", "autöl", "auzon", "avala", "avard", "avera", "avids", "avier", "aviks", "avina", "avine", "aviva", "avlak", "avons", "awaii", "awash", "awine", "awker", "awkes", "awohl", "awoll", "awyer", "axime", "axims", "axter", "axxer", "ayano", "ayard", "ayern", "ayhan", "ayman", "aynes", "ayout", "ayram", "aythe", "ayton", "ayyip", "azala", "azdas", "azimo", "azlic", "azuba", "azuki", "azzda", "bacht", "backe", "backt", "baden", "badet", "bahne", "bahnt", "baits", "balle", "balls", "ballt", "bamas", "banal", "bange", "barmt", "basal", "based", "basis", "bassd", "baten", "bauen", "baust", "baute", "bbaus", "bbild", "bbott", "bckuj", "bdach", "bduls", "beamt", "bearb", "beats", "beben", "bebte", "bedda", "beeil", "beers", "beese", "begab", "began", "begeg", "begin", "beide", "beige", "being", "bekam", "beler", "belix", "belli", "bellt", "below", "belud", "bende", "bends", "benen", "benso", "bento", "beren", "beres", "berge", "berst", "berät", "besch", "beste", "beten", "betet", "beton", "bette", "betze", "beugt", "beult", "bevor", "beweg", "bezog", "bezug", "bfall", "bflug", "bgabe", "bgang", "bgase", "bhang", "bibel", "bidos", "biege", "biegt", "biete", "bifie", "biges", "bikon", "bilde", "binde", "binge", "binär", "birgt", "bissi", "bissl", "bitch", "bitly", "bitte", "bitur", "bject", "bjekt", "bkehr", "black", "blage", "blanc", "blank", "blass", "blaue", "blauf", "bleib", "blich", "blick", "blieb", "blies", "blind", "blond", "bloss", "bläst", "blöde", "blöse", "blüht", "bmann", "bmgev", "bnehm", "board", "bobby", "bockt", "bohrt", "bolus", "bombt", "books", "boomt", "boote", "boten", "boxte", "brach", "braid", "brams", "brand", "brate", "braut", "brave", "breit", "brick", "bring", "briss", "broad", "brote", "brown", "brrrt", "brrzz", "brumm", "brupt", "bsage", "bsatz", "bsaug", "bsenz", "bsurd", "bteil", "btörn", "bucht", "buela", "buhen", "build", "built", "bumms", "bunte", "buntu", "buona", "bwahl", "bwege", "bwehr", "bwohl", "bzwar", "bzüge", "bäckt", "bälle", "bänke", "bären", "bärig", "bösem", "bösen", "böser", "böses", "bücke", "bückt", "bürgt", "cabus", "cadam", "cadel", "calin", "carni", "carry", "carta", "catch", "ccent", "ccess", "ccupy", "cebox", "ceman", "chaar", "chach", "chade", "chafe", "chaff", "chaft", "chain", "chale", "chall", "chals", "chank", "chaos", "chare", "charf", "chart", "chats", "chatz", "chaue", "chauf", "chaum", "chaut", "check", "cheel", "cheer", "chein", "chell", "chelm", "chema", "cheme", "chenk", "chere", "cherz", "cheue", "cheut", "chick", "chiek", "chien", "chiff", "child", "chilf", "chill", "china", "chink", "chiri", "chirm", "chiss", "chlaf", "chlag", "chmeh", "chmid", "chmäh", "chnee", "chock", "choes", "choki", "choko", "choll", "cholt", "cholz", "chond", "chool", "chopf", "chopp", "chrei", "chrie", "chrot", "chräg", "chsen", "chten", "chter", "chtes", "chtet", "chuba", "chubs", "chuel", "chufa", "chuhe", "chuhs", "chuld", "chule", "chulz", "chund", "chupp", "chuss", "chutt", "chutz", "chwab", "chwan", "chwer", "chwul", "chwur", "chwyz", "chzen", "chöne", "chübe", "chütz", "ciffi", "circa", "civic", "civil", "ckard", "ckern", "ckert", "class", "clean", "click", "cloud", "coach", "color", "combo", "comic", "comix", "conda", "const", "cooby", "coole", "coops", "copop", "cores", "cosis", "could", "count", "coute", "cover", "craig", "crazy", "creen", "cript", "croll", "cross", "ction", "ctive", "culus", "cxiom", "cyber", "cycle", "dabei", "dacht", "dafuq", "dafür", "daher", "dahin", "daily", "damin", "damit", "damon", "danke", "dankt", "daran", "darfs", "darin", "darum", "dasss", "daten", "dathy", "dauer", "david", "davon", "davor", "dchen", "dding", "ddons", "deale", "deals", "deart", "debil", "deckt", "deepe", "dehnt", "deine", "deins", "deise", "della", "delle", "delon", "denen", "denke", "denkt", "denne", "dente", "derbe", "deren", "derer", "desto", "deute", "dicht", "dicke", "didas", "diene", "dient", "dieon", "diese", "dinge", "dings", "diode", "dipus", "dirty", "disco", "dison", "ditor", "dlern", "dlich", "dmins", "dmund", "docke", "dockt", "dofil", "dohen", "doing", "dolen", "dolfo", "dolle", "dolph", "doofe", "dorno", "dortt", "doubt", "doyer", "drama", "drame", "drang", "drauf", "draus", "dream", "drehe", "dreht", "drein", "dress", "drian", "dritt", "drive", "drohe", "droht", "druch", "druck", "drugs", "dröge", "drück", "dsinn", "duale", "duard", "duckt", "duden", "duein", "dufte", "dulde", "dumme", "dumpf", "duper", "durch", "durft", "duzen", "dvard", "dvent", "dvice", "dward", "dying", "dylle", "dzard", "dämme", "dämmt", "dünne", "dürfe", "dürft", "düsen", "düste", "eacup", "eader", "eagan", "eague", "ealen", "ealer", "eales", "eally", "ealth", "eamen", "eamer", "eamte", "eanne", "eapel", "earch", "earls", "early", "earth", "earts", "easer", "eason", "eatae", "eater", "eatox", "eauty", "eaven", "eaver", "eaves", "ebbie", "ebcam", "ebdos", "ebein", "ebell", "ebels", "ebend", "ebene", "ebens", "ebern", "ebeso", "ebete", "ebets", "ebiet", "ebige", "ebile", "ebiss", "eblen", "eblog", "eblst", "ebnen", "ebnet", "ebook", "eboot", "ebora", "ebote", "ebräu", "ebtag", "eburt", "ebäck", "ebälk", "ebühr", "ebüts", "ecall", "ecche", "echat", "echen", "echer", "eches", "echne", "echno", "echst", "echte", "echts", "echua", "ecife", "ecina", "eckel", "ecken", "ecker", "eclan", "econd", "ecord", "ecret", "ector", "ecure", "edarf", "eddin", "eddit", "edeih", "edens", "edern", "eders", "edial", "edias", "edien", "edina", "edium", "edlem", "edlen", "edles", "edner", "edoch", "edric", "eduld", "eduza", "edwig", "edöns", "eebok", "eedel", "eeder", "eeger", "eeint", "eekes", "eekuh", "eelen", "eeley", "eelig", "eenie", "eeren", "eerer", "eeres", "eetal", "eetup", "eeweg", "eezer", "efahr", "efehl", "efekt", "effen", "eflex", "eflon", "eform", "efrei", "eften", "efter", "eftes", "eftig", "efund", "efzen", "efüge", "efühl", "egacy", "egale", "egeln", "egels", "egend", "egens", "egent", "eggae", "eggay", "egged", "egger", "eggie", "eghan", "egida", "egime", "egine", "eginn", "egion", "egler", "egley", "eglun", "egnen", "egner", "egren", "egrün", "eguan", "egung", "ehabe", "ehalt", "ehege", "eheim", "ehend", "ehens", "eheul", "ehirn", "ehlen", "ehler", "ehlke", "ehlte", "ehmen", "ehmet", "ehmut", "ehnen", "ehner", "ehnig", "ehnst", "ehnte", "ehren", "ehrer", "ehrgä", "ehrke", "ehrte", "ehuda", "ehufe", "ehweg", "ehölz", "ehört", "ehüte", "eibel", "eiben", "eiber", "eibes", "eichs", "eicht", "eidel", "eidem", "eiden", "eider", "eides", "eidig", "eiend", "eiere", "eiern", "eiers", "eiest", "eifen", "eigen", "eiger", "eigne", "eigte", "eihen", "eilen", "eiler", "eiles", "eilig", "eilix", "eilly", "eilon", "eilst", "eilte", "eimal", "eimar", "eimat", "eimen", "eimer", "eimes", "eimon", "einde", "eindl", "einem", "einen", "einer", "eines", "einge", "einig", "einst", "einöl", "eirat", "eirut", "eisel", "eiser", "eishi", "eisig", "eisse", "eisst", "eiste", "eitan", "eitel", "eitem", "eiten", "eiter", "eitle", "eiung", "eizen", "eizer", "eizte", "eizöl", "ejhan", "ekade", "ekaue", "ekele", "ekeln", "ekelt", "ekers", "eking", "ekkes", "eklig", "ekord", "ekret", "ekrut", "eksen", "ekses", "ektal", "ektar", "ekten", "ektik", "ektor", "ektum", "ekyll", "elain", "elais", "elang", "elays", "elben", "elber", "elbes", "elbst", "elche", "elden", "elder", "eldes", "eldet", "eldin", "eldon", "eldur", "elect", "elege", "elegt", "elena", "elend", "elene", "elenk", "elens", "elete", "elfen", "elfer", "elfie", "elfin", "elgen", "elham", "elice", "elief", "elikt", "elina", "eling", "elios", "elipe", "elken", "elker", "elkos", "ellam", "ellen", "eller", "elles", "ellet", "elmen", "elmet", "elmig", "elmut", "eload", "elobt", "elord", "elpen", "elper", "elphi", "elsch", "elsen", "elser", "elson", "elten", "elter", "eltic", "eluga", "eluwe", "eluxe", "elvet", "eläge", "emahl", "email", "emain", "emake", "emals", "emand", "embed", "ember", "emden", "emedy", "emein", "emens", "ement", "emenz", "eming", "emkin", "emory", "emote", "emove", "empel", "empli", "empor", "emsey", "emsig", "emviz", "emäss", "emüse", "emüte", "emüts", "enaer", "enata", "enate", "enats", "enaud", "enaue", "encil", "endas", "endel", "enden", "ender", "endes", "endet", "eneca", "enese", "enfer", "engem", "engen", "enger", "enges", "engue", "enial", "enick", "enier", "enies", "enige", "enins", "enior", "enise", "enius", "enkel", "enken", "enker", "enkes", "enkst", "ennen", "enner", "ennie", "ennig", "ennis", "ennon", "ennst", "enorm", "enova", "enovo", "enrad", "enres", "enrik", "enryk", "ensch", "ensen", "enses", "ensor", "ensum", "ensur", "enten", "enter", "entes", "entig", "entil", "entin", "entis", "entor", "entre", "entro", "enuss", "enver", "enzel", "enzin", "enzol", "enöle", "enüge", "enügt", "eobia", "eocom", "eoman", "eonid", "eople", "eorge", "eouls", "epali", "epard", "epcat", "epeat", "epfel", "epler", "eplik", "eport", "eppen", "epter", "eptun", "eputy", "epäck", "equel", "equem", "erade", "erald", "erart", "eraus", "erbal", "erben", "erber", "erbie", "erbot", "erbst", "erbte", "erbum", "erbys", "ercas", "ercer", "erche", "erden", "erder", "erdet", "erede", "erein", "ereit", "eremy", "erena", "erenc", "erene", "eresa", "ereth", "erezk", "erfen", "erfer", "ergab", "ergei", "ergej", "ergen", "erger", "erges", "ergey", "erhob", "erhör", "erial", "erich", "erief", "erien", "eries", "ering", "erino", "erisi", "erkan", "erkel", "erken", "erker", "erkes", "erkte", "erkur", "erlag", "erlei", "erlen", "erlin", "erlot", "erman", "ermer", "ermes", "ermin", "ermir", "ernab", "ernau", "ernds", "ernen", "erner", "ernet", "ernie", "ernos", "ernot", "ernst", "erobe", "eroen", "eroes", "eroin", "erold", "erona", "erpen", "erpes", "erran", "errat", "erren", "errin", "erris", "errit", "error", "errys", "errät", "ersah", "ersen", "ersey", "ersia", "ersil", "erson", "ersta", "erste", "ertel", "erten", "ertes", "ertig", "eruch", "erufe", "erufs", "eruht", "erven", "erver", "ervex", "ervig", "ervus", "ervös", "erzen", "erzog", "erzug", "erälä", "eräte", "eräts", "eröll", "erüst", "esagt", "esaja", "esame", "esamt", "esang", "esare", "esart", "esben", "escha", "escue", "esens", "esern", "esers", "esert", "esetz", "eshem", "esign", "esire", "esist", "esitz", "esiuk", "eskel", "esken", "eslas", "esley", "eslie", "esoda", "esoro", "espas", "espen", "esper", "espot", "espür", "essai", "essas", "essel", "esser", "esses", "essie", "essin", "essis", "esson", "essos", "essow", "esten", "ester", "estes", "estie", "estik", "estov", "estus", "esuch", "esume", "esund", "esung", "esöff", "esüme", "etail", "etaio", "etall", "etens", "etern", "eters", "ethan", "ethod", "etica", "etier", "etina", "etker", "etkin", "etlef", "etlev", "etont", "etrag", "etreu", "etrik", "etris", "etrol", "etrov", "etrug", "etrus", "etski", "ettel", "etten", "etter", "ettes", "ettet", "ettig", "eturn", "etwas", "etzen", "etzer", "etzes", "etzte", "etöse", "eubau", "eucci", "eucht", "eudal", "euere", "euerm", "euern", "euers", "eufel", "eugen", "eugin", "euken", "eulen", "eunde", "euner", "eunte", "eural", "eurem", "euren", "eurer", "eures", "eusch", "euste", "eutel", "euten", "euter", "euvre", "evabd", "evada", "evapi", "evdan", "eveln", "evels", "evers", "every", "evhid", "evice", "evier", "eview", "evise", "evlin", "ewalt", "ewand", "ewbie", "ewcks", "ewebe", "ewegt", "ewehr", "eweis", "ewerk", "ewige", "ewinn", "ewirb", "ewirr", "ewiss", "ewohn", "ewton", "ewähr", "ewürz", "exakt", "exels", "exico", "exika", "exiko", "exist", "exmob", "exten", "exter", "extes", "extil", "extra", "extur", "exual", "eydel", "eylen", "eynes", "eyonc", "eyond", "ezent", "ezept", "ezieh", "ezirk", "ezugs", "ezüge", "facto", "facts", "faden", "fader", "fadis", "faffe", "faffn", "fahre", "fahrt", "fails", "faire", "faite", "falle", "falls", "fallt", "false", "famos", "fancy", "fands", "fange", "fangt", "fanne", "fante", "fargo", "fasse", "fasst", "fatal", "fatto", "fauen", "faule", "faven", "feels", "fefes", "feffi", "fegen", "fegte", "fehle", "fehlt", "feife", "feile", "feine", "ferde", "fermo", "ferne", "fesch", "feste", "fette", "ffect", "ffekt", "ffene", "ffent", "ffice", "ffnen", "ffner", "ffnet", "ffort", "ffäre", "fickt", "fidne", "fiele", "fiese", "fight", "files", "filme", "filmt", "final", "finde", "finds", "finge", "finie", "first", "fixed", "fixem", "fixen", "fixer", "fixes", "flach", "flash", "flege", "flegt", "flemm", "flies", "flinc", "flink", "floss", "flott", "flugs", "flute", "fläzt", "focus", "fokus", "folge", "folgt", "forma", "forme", "formt", "forte", "forum", "forwo", "foten", "fotos", "found", "fragt", "frank", "freie", "fremd", "fresh", "freue", "freut", "frika", "frohe", "fromm", "front", "frägt", "fräst", "frühe", "ftigt", "ftsfu", "fuell", "fuenf", "fuerg", "funky", "funzt", "fusch", "futur", "fyrir", "fähig", "fährt", "fällt", "fände", "fängt", "färbt", "fügen", "fügst", "fügte", "fühle", "fühlt", "führe", "führt", "fülle", "füllt", "fünft", "fütze", "gaben", "gabst", "galli", "gamer", "games", "ganda", "ganze", "garen", "garte", "gates", "gebar", "geben", "gebot", "geder", "geeee", "gegen", "gehet", "gehst", "gehts", "geile", "geizt", "geknu", "gelbe", "gelen", "gelit", "gelte", "gemes", "genau", "gency", "genda", "genug", "gepra", "gerne", "gerät", "gesät", "getan", "geübt", "ggers", "ggert", "ggfls", "ghabt", "ghanz", "ghost", "gibst", "gibts", "gilvy", "ginge", "gings", "gingt", "ginnt", "giphy", "glanz", "glatt", "glaub", "glich", "glitt", "glomm", "glüht", "gmail", "gmont", "gnade", "gnete", "gnite", "going", "goist", "golem", "goood", "gorie", "gotta", "goxft", "grace", "grade", "graue", "graut", "great", "greif", "grell", "griff", "grins", "grobe", "gross", "group", "grund", "gräbt", "grüne", "gsenz", "gucke", "guckt", "guide", "gurrl", "gutem", "guten", "guter", "gutes", "guyen", "gygia", "gypsy", "gyuen", "gzorn", "gäbst", "gähnt", "gären", "gäste", "gönne", "gönnt", "habat", "habby", "haben", "habos", "hackr", "hackt", "hades", "hafte", "hager", "haggy", "haken", "hakes", "hakra", "hakti", "halbe", "haled", "hales", "halia", "halid", "halil", "hallo", "hallt", "halom", "halte", "hance", "handi", "hanel", "hanen", "hange", "haped", "happy", "hared", "hares", "harge", "harim", "harit", "harma", "harme", "haron", "harre", "harrt", "harta", "harte", "harts", "hasen", "hasse", "hasst", "hasta", "haste", "hated", "haten", "hatib", "hatte", "hauen", "hause", "haust", "hazam", "heart", "heben", "hebst", "hecko", "hecks", "heckt", "heere", "heers", "heese", "heets", "hefin", "hefte", "hegen", "hehre", "heidi", "heila", "heile", "heilt", "heine", "heise", "heiss", "heizt", "heken", "helby", "helen", "helfe", "helle", "hello", "helme", "hemas", "hemen", "hemes", "hemie", "hemmt", "hende", "heory", "herab", "heran", "herbe", "heron", "herry", "hertz", "herum", "heryl", "herzu", "hesen", "hesis", "hetto", "hetze", "hetzt", "heuer", "heule", "heult", "heuma", "heute", "hexen", "hiara", "hiefs", "hielt", "hieme", "hiere", "hiesa", "hiess", "hievt", "highl", "hiles", "hilfe", "hilft", "hilip", "hilli", "himon", "himps", "himpu", "hinab", "hinas", "hiner", "hings", "hinkt", "hinto", "hinzu", "hippe", "hipsi", "hirts", "hisha", "hisky", "hisst", "hitze", "hlich", "hmtes", "hnger", "hnung", "hoben", "hobie", "hobos", "hocke", "hockt", "hodes", "hoffe", "hofft", "hohem", "hohen", "hoher", "hohes", "hohle", "hoice", "holen", "holst", "holte", "homas", "homer", "hones", "honet", "hooop", "hoose", "hords", "hores", "horns", "horts", "hosen", "hoton", "hotos", "hours", "houta", "hraib", "hrase", "hrash", "hread", "hreat", "hrend", "hrice", "hrine", "hrist", "hrmpf", "hrome", "hrons", "hrung", "https", "hucks", "hucky", "hukov", "hulam", "hulna", "hulud", "human", "humbu", "hunde", "hupen", "hupte", "hurch", "hurra", "hurso", "huste", "huwar", "huzpe", "hyani", "hygro", "hysik", "hysio", "hysis", "hälst", "hände", "hänge", "hängt", "hätte", "häuft", "hääää", "höhen", "höher", "höhle", "hömma", "hönix", "hörst", "hörte", "hüben", "hüfen", "hüllt", "hüpfe", "hüpft", "hüten", "hütet", "iablo", "ialer", "ialog", "iamat", "ianen", "ianet", "ianna", "ianni", "iantc", "ianum", "iaomi", "iasko", "iatus", "iawie", "iazza", "ibber", "ibbly", "ibbon", "ibbuz", "ibeln", "ibero", "ibert", "ibido", "ibley", "ibond", "ibran", "ibris", "ibudu", "ibyen", "icasa", "icero", "ichal", "ichel", "ichen", "icher", "ichte", "ichts", "ichys", "ickel", "icken", "icker", "icket", "ickle", "ickok", "icola", "icole", "icota", "icron", "ictim", "ictor", "ictum", "idden", "iddie", "iddim", "iddle", "ideal", "ideas", "idela", "idell", "ideon", "ideos", "iders", "idesz", "idier", "idman", "idmer", "idone", "iebel", "ieben", "ieber", "iebes", "iebke", "iebte", "iecht", "iedel", "ieden", "ieder", "iedes", "iedra", "iefen", "iefer", "iegel", "iegen", "ieger", "ieges", "iehen", "iehst", "ielen", "ieler", "ieles", "iemen", "iempp", "ienen", "iener", "ienna", "ienst", "iepen", "ieper", "ierau", "ierce", "ieren", "ierer", "ieres", "ierin", "ierli", "ierra", "ierre", "ierte", "ierzu", "iesel", "iesem", "iesen", "ieser", "ieses", "iesta", "ieten", "ieter", "ietet", "ietje", "ietro", "ietät", "ieuwe", "iewer", "iezen", "iezes", "iffel", "iffen", "iffer", "iften", "igali", "igant", "igaom", "igaud", "igelb", "igels", "igene", "igeri", "igers", "iggen", "igger", "igher", "ights", "igiri", "igits", "igmar", "ignal", "igner", "ignet", "igolo", "igros", "iguel", "ihadi", "ihihi", "ihlen", "ihnen", "ihrem", "ihren", "ihrer", "ihres", "iiime", "iikin", "ijelo", "ikach", "ikado", "ikari", "ikate", "ikern", "ikido", "ikini", "iklas", "ikrit", "ikros", "iktat", "iktiv", "iktor", "iktum", "ilaha", "ilanz", "ilbao", "ilben", "ilber", "ilden", "ilder", "ildes", "ildet", "ildli", "ildos", "ilent", "ilfen", "ilfer", "ilger", "ilian", "ilieu", "ilige", "ilius", "ilkat", "illar", "illau", "illen", "iller", "illes", "illie", "illig", "illis", "illon", "illst", "illys", "ilman", "ilmar", "ilmaz", "ilmen", "ilmes", "ilner", "iloli", "ilson", "ilter", "ilton", "ilvia", "ilvio", "ilwal", "ilzen", "ilzer", "image", "imbes", "imbic", "imbus", "imchi", "imern", "imers", "imimi", "iming", "imino", "imits", "immat", "immel", "immer", "immmr", "immst", "imone", "imora", "imore", "impel", "imper", "imple", "imply", "imrud", "imski", "inaaq", "inale", "inami", "inanz", "inbau", "indel", "indem", "inden", "inder", "indes", "indet", "index", "indie", "indle", "indus", "ineal", "inear", "ineha", "inern", "ineup", "ingen", "inger", "ingle", "inica", "inien", "inige", "ining", "inish", "injas", "inked", "inkel", "inken", "inker", "inkes", "inkin", "inmal", "inned", "innen", "inner", "innig", "innin", "innre", "insam", "insch", "insen", "inser", "insey", "intel", "inten", "inter", "intim", "intus", "inute", "inweg", "inzel", "inzer", "inzig", "inzug", "inäre", "inöde", "iocaf", "ioden", "iodes", "iogas", "iolag", "iolan", "iolos", "ionda", "ionik", "iotin", "iotop", "iouda", "ipapo", "ipers", "ipfel", "iphop", "iplom", "ippel", "ippen", "ippes", "ippie", "ipser", "iquid", "irade", "irard", "irbel", "irbis", "irbnb", "irbst", "ircea", "irche", "ircle", "ircus", "irdie", "irect", "irekt", "irgit", "irgwc", "irham", "irius", "irkel", "irken", "irkos", "irkus", "irmen", "irmes", "irmin", "irndl", "irnen", "irnis", "irnus", "irols", "irony", "irren", "irrer", "irres", "irror", "irrst", "irrte", "irsch", "irson", "irten", "irtin", "iräus", "isada", "isage", "isang", "isbär", "iscaf", "ische", "ischi", "isere", "ishen", "isher", "ishof", "ishra", "isier", "isiko", "ising", "ision", "isite", "isits", "islam", "isney", "isoka", "isput", "issan", "issen", "isser", "isses", "issis", "issue", "issys", "istee", "istel", "isten", "ister", "istro", "istum", "isual", "isums", "isvon", "itara", "itate", "itats", "itbit", "itcom", "iteln", "itels", "items", "itere", "itern", "itfor", "ithub", "ities", "itigo", "itkat", "itkom", "itler", "itman", "itrat", "itrix", "itsch", "ittag", "ittel", "itten", "itter", "ittet", "ittig", "ittle", "itual", "itups", "itwen", "itzel", "itzen", "itzer", "itzig", "iulio", "ivale", "iveau", "ivero", "iving", "ivita", "iweis", "ixdof", "ixeln", "ixels", "ixies", "ixins", "ixler", "ixtur", "ixtus", "izans", "izard", "izarr", "izenz", "iäson", "iäten", "jaden", "jagen", "jagst", "jagte", "jahha", "jahre", "jakpa", "james", "jango", "jarni", "jaule", "jecke", "jedem", "jeden", "jeder", "jedes", "jeher", "jenem", "jenen", "jener", "jenes", "jenje", "jesse", "jetze", "jetzt", "jogge", "joggt", "johlt", "joint", "jokes", "jorns", "josko", "jubel", "juble", "juckt", "junge", "jungs", "jäher", "kacke", "kahle", "kalen", "kalte", "kamai", "kamen", "kampf", "kamst", "kannn", "kanns", "kappe", "karma", "karus", "kasha", "katen", "kater", "kauen", "kaufe", "kaufm", "kauft", "kaust", "kaute", "kehre", "kehrt", "keimt", "keine", "keins", "kenne", "kennt", "kette", "keult", "kickt", "kills", "kinky", "kinny", "kiosk", "kippt", "kirre", "kittn", "kiwis", "kizze", "klack", "klagt", "klare", "klaue", "klaut", "klave", "klebe", "klebt", "klein", "klick", "klout", "kluge", "kläre", "klärt", "kmjan", "knapp", "knast", "knien", "kniet", "kniff", "knock", "knots", "known", "koche", "kocht", "komme", "kommt", "komnt", "konen", "konom", "kosen", "kosmo", "koste", "kotze", "kotzt", "kozak", "kraft", "krame", "kramt", "krass", "kress", "kreuz", "krieg", "kript", "krise", "kroch", "krude", "krumm", "kräht", "krönt", "kröte", "ktave", "kteur", "ktien", "ktion", "ktive", "kugel", "kunft", "kunna", "kunst", "kurze", "kylla", "kynet", "kypen", "kyrim", "kyten", "kzent", "kämen", "köder", "kölle", "könne", "könnt", "kühle", "kühlt", "kühne", "küren", "kürte", "kürzt", "küsst", "laben", "labil", "labla", "labte", "laces", "lache", "lacht", "lacks", "laden", "ladet", "ladin", "lafur", "lagen", "lagge", "lagst", "lague", "lahmt", "laims", "lakat", "lakon", "lalle", "lalom", "lamas", "lamme", "lanca", "lanck", "lancs", "lande", "lanen", "laner", "lanes", "lanet", "lange", "langt", "lanke", "lanko", "lanst", "lappe", "lappt", "laren", "larer", "lares", "large", "larme", "lasch", "lasen", "laser", "lases", "laska", "lasse", "lassn", "lasst", "laste", "latan", "later", "lateu", "latex", "latin", "laton", "latte", "latts", "latze", "laube", "laubt", "laude", "lauen", "lauer", "laues", "laufe", "lauft", "laune", "laute", "lauth", "lavia", "lavoj", "layer", "layin", "lbaih", "lbern", "lbers", "lbert", "lbino", "lbion", "lblag", "lboss", "lbums", "leady", "lease", "least", "leben", "leber", "lebst", "lebte", "leche", "lecke", "leckt", "lecky", "ledge", "ledig", "leece", "leere", "leert", "leeve", "legal", "legen", "legie", "legre", "legst", "legte", "lehen", "lehne", "lehnt", "lehre", "lehrt", "leibe", "leibt", "leich", "leide", "leiht", "leine", "leini", "leinz", "leiss", "leite", "lemme", "lends", "lenkt", "lenum", "lepej", "leppo", "lerch", "lercs", "lerne", "lernt", "lerta", "lerts", "lerus", "lesch", "lesew", "leske", "lesky", "lessa", "letzt", "leute", "level", "lever", "lexei", "lexey", "lexis", "leyer", "lford", "lfred", "licht", "licke", "lickr", "licks", "lickt", "lider", "lides", "liebt", "liefe", "liege", "liegt", "liens", "lient", "liese", "liess", "liest", "liffs", "light", "liked", "liken", "likes", "limas", "limit", "linch", "linda", "linde", "lines", "linge", "lingt", "linik", "linke", "links", "linte", "lippe", "lique", "lista", "liten", "litze", "liven", "liver", "livia", "livin", "lixir", "lkige", "llahu", "llein", "lliot", "llium", "llner", "llrad", "lltag", "lmans", "loats", "lobal", "loben", "lobox", "lobte", "lobus", "local", "locke", "locks", "lockt", "lockx", "lofen", "logan", "logen", "logge", "loggt", "login", "lohne", "lohnt", "lokal", "lomen", "londe", "loneg", "lonia", "loodr", "lopes", "loppy", "losen", "loser", "loses", "losse", "loszu", "loten", "lotte", "lotze", "louds", "loves", "lovoo", "lower", "lowly", "lowns", "loyal", "lrath", "lrich", "lrike", "lsace", "lsass", "lster", "ltere", "ltern", "lters", "lthea", "ltona", "ltras", "lucht", "ludds", "luden", "luego", "lueso", "lugen", "luges", "lugin", "lugte", "luhut", "lumen", "lumni", "luppe", "lural", "luren", "lusen", "lusse", "luten", "lutes", "lutig", "lways", "lyern", "lyers", "läche", "läden", "lädst", "läffd", "lägen", "läger", "lähmt", "länen", "länge", "längs", "lären", "lärmt", "läsel", "läsen", "läser", "lässt", "lätze", "läuft", "löcke", "löden", "löner", "lörre", "lösen", "lösse", "löste", "löten", "lötet", "lüche", "lücks", "lügel", "lügen", "lüger", "lühen", "lüsse", "lüten", "mache", "macho", "machs", "macht", "macro", "madeu", "madig", "mager", "mages", "magic", "magst", "mahle", "mahlt", "mahnt", "mails", "maker", "malte", "mamen", "manch", "manda", "mania", "marga", "marmt", "marte", "match", "mauen", "mault", "mauve", "maybe", "mazda", "mazon", "mbaus", "mbeds", "mbiss", "mblem", "mborn", "mbryo", "mbutu", "mcvie", "mdahl", "medes", "media", "meets", "mehrt", "meide", "meine", "meins", "meint", "meist", "melde", "melie", "melkt", "mells", "menge", "merke", "merkt", "meska", "messe", "mevme", "mfall", "mfang", "mfeld", "mfelt", "mgang", "mhang", "mhtml", "miaut", "micro", "midge", "miese", "miete", "migas", "mikro", "milde", "miley", "milia", "mimik", "minus", "misst", "miste", "miths", "mitry", "mitte", "mixed", "mixen", "mjamm", "mkehr", "mlage", "mland", "mlauf", "mlich", "mluft", "mmann", "mmaus", "mobbt", "mobil", "model", "mojis", "mokka", "mongo", "mooth", "mooti", "moral", "motes", "motto", "mpact", "mpeln", "mpera", "mpire", "mport", "mpros", "mpuls", "msatz", "mster", "mtern", "multi", "music", "musst", "muste", "mutet", "mwege", "mwelt", "mysha", "mzugs", "mzüge", "mäehn", "mähen", "määäh", "möben", "möcht", "mögen", "möööp", "müden", "müder", "müend", "mühen", "mühst", "mürbe", "müsse", "müsst", "naben", "nabha", "nacks", "nackt", "naden", "nadja", "nagen", "nahen", "naher", "nahes", "nahte", "nahum", "naive", "nallt", "nalog", "namen", "names", "nanas", "nanie", "nappe", "narre", "nasal", "nasse", "natic", "nativ", "natur", "nausg", "nazis", "nbaus", "nbill", "ncase", "nchez", "nchor", "ncien", "nciht", "ndere", "ndern", "nders", "ndert", "ndess", "ndian", "ndien", "ndies", "ndigo", "nding", "ndler", "ndnis", "ndoor", "ndrea", "ndrei", "ndrej", "ndrew", "ndrit", "ndrus", "ndung", "nduro", "nebem", "neben", "nebst", "necht", "neezy", "nehme", "nehmt", "neige", "neigt", "neipe", "neipp", "nenne", "nennt", "nergy", "nerie", "nerte", "nervt", "netta", "nette", "netto", "neuem", "neuen", "neuer", "neues", "never", "nfair", "nfall", "nfang", "nfant", "nfect", "nfekt", "nflug", "ngabe", "ngage", "ngang", "ngarn", "ngela", "ngele", "ngeln", "ngelo", "ngels", "ngiff", "ngige", "ngine", "nginx", "ngrid", "ngrys", "ngste", "ngwer", "nhalt", "nhand", "nhang", "nheil", "nhieb", "nhöhe", "nichs", "nicht", "nicke", "nickt", "nidad", "niffe", "night", "nikat", "nikum", "nilch", "nimal", "nimen", "nimmt", "nimus", "nings", "nions", "nippe", "nippt", "nique", "nisex", "nison", "nisse", "nitag", "nitch", "nited", "niver", "nkara", "nkeln", "nkels", "nkern", "nklam", "nklar", "nkler", "nlage", "nland", "nlass", "nlauf", "nlich", "nline", "nlitz", "nlock", "nlust", "nmuts", "nnere", "nnern", "nnert", "nnett", "nnika", "nnogy", "nnten", "nobel", "noble", "noerr", "nohhh", "noise", "nomad", "nomen", "nonym", "nooze", "nopes", "norma", "notch", "noten", "nough", "nower", "npuls", "nputs", "nrast", "nreal", "nrede", "nreiz", "nrico", "nrufe", "nrufs", "nruhe", "nsage", "nsatz", "nscht", "nsekt", "nseln", "nsere", "nsgar", "nsich", "nside", "nsinn", "nsitz", "nspru", "nteil", "ntent", "ntera", "ntere", "nterm", "ntern", "nther", "ntifa", "ntike", "ntime", "ntire", "ntote", "ntrag", "ntrec", "ntros", "ntzug", "nulla", "nunja", "nutze", "nutzt", "nveie", "nvert", "nvest", "nvite", "nwalt", "nweit", "nyder", "nzahl", "nzeit", "nzell", "nzian", "nzyme", "nzünd", "näher", "nähme", "nähre", "nährt", "nähte", "nämie", "näuel", "nöpfe", "nötig", "nüpft", "nützt", "nüwer", "oabit", "oader", "oanna", "oards", "oated", "oawia", "obach", "obago", "obain", "obald", "obane", "obbes", "obbit", "obbly", "obbys", "obere", "obern", "obert", "obias", "obics", "obige", "obile", "oblag", "obody", "oboko", "ocals", "occum", "ochen", "ocher", "oches", "ochis", "ochum", "ochöl", "ocial", "ockel", "ocken", "ocker", "ocket", "ockey", "ockup", "ocnik", "octor", "oczek", "odals", "odann", "odard", "odass", "odder", "odeli", "odell", "odeln", "odels", "odems", "odens", "odere", "odern", "odest", "odien", "odies", "oding", "odium", "odoin", "odons", "odrik", "odule", "odung", "odwin", "oeben", "oeckl", "oeder", "oeing", "oelle", "oenen", "oenji", "oerer", "oesie", "oeten", "oethe", "oetry", "ofern", "offee", "offen", "offer", "ofort", "ofrad", "often", "ofyan", "ogang", "ogans", "ogart", "ogels", "ogens", "ogers", "oggen", "ogger", "oggia", "ogler", "ogmas", "ogmen", "ogner", "ogurt", "ohani", "ohann", "ohbau", "oheit", "ohjeh", "ohlen", "ohler", "ohlig", "ohlis", "ohnen", "ohnes", "ohnny", "ohnte", "ohren", "ohrer", "oichi", "oieni", "oiler", "oilet", "oinos", "ointe", "oints", "oirot", "oison", "oitus", "ojito", "okain", "okale", "okaye", "okens", "okias", "okina", "okket", "okoko", "okons", "oktor", "olada", "oland", "olang", "olani", "olans", "olben", "olche", "oldat", "oldau", "olden", "older", "oldes", "oldup", "olens", "olert", "olfen", "olfer", "olgay", "olgen", "olger", "olgst", "olicy", "olide", "olien", "olkan", "olken", "olker", "olkes", "ollab", "ollar", "olleg", "ollen", "oller", "olles", "olley", "ollie", "ollis", "ollow", "ollte", "olmar", "olmas", "olmer", "olmes", "oloch", "oloss", "oltel", "olter", "olume", "olzer", "olzes", "olzin", "omade", "omads", "omain", "omana", "omane", "omano", "omans", "omate", "ombat", "omben", "omber", "ombie", "ombos", "ombre", "omedy", "oment", "omero", "omian", "omics", "omies", "omina", "oming", "ommas", "ommen", "ommer", "ommes", "ommis", "ommit", "ommst", "ommys", "omney", "omond", "ompaq", "omtom", "omäne", "onach", "onaka", "onald", "onami", "onate", "onats", "onbon", "onchi", "oncho", "onday", "onden", "onder", "ondes", "ondom", "ondon", "ondue", "onely", "onger", "ongle", "onica", "onics", "onika", "onine", "onino", "onjac", "onkey", "onlos", "onmot", "onnen", "onner", "onnex", "onnie", "onnor", "onnot", "onnte", "onrad", "onsol", "onsti", "onsul", "onsum", "ontag", "onten", "onter", "ontez", "ontra", "ontur", "onuts", "onway", "onzen", "onzil", "oodie", "oodle", "oodoo", "oofes", "oogle", "ooker", "ookie", "ooler", "ooles", "oomla", "oomph", "ooper", "oores", "ooten", "ooter", "ootes", "ootet", "oound", "ooyaa", "ooyer", "opcis", "opera", "opere", "opfen", "opfer", "opfes", "opher", "ophia", "ophie", "opics", "opien", "opies", "oping", "oppel", "oppen", "opper", "oppla", "oppli", "opups", "orabi", "orado", "orais", "orale", "orane", "orauf", "oraus", "orban", "orbei", "orbes", "orbin", "orbis", "orbit", "orced", "orces", "ordan", "ordel", "orden", "order", "ordes", "ordio", "ordne", "ordok", "ordon", "orean", "oreda", "oreen", "orenz", "orest", "orfer", "orfes", "organ", "orgen", "orger", "orghi", "orher", "orhin", "orhof", "oriah", "orian", "ories", "oriot", "oritz", "orken", "orker", "orlds", "ormal", "orman", "ormat", "ormel", "ormen", "ormex", "ormon", "orned", "ornes", "ornin", "ornos", "orort", "orosh", "orpus", "orras", "orrat", "orree", "orris", "orror", "orsch", "ortag", "ortal", "ortan", "orten", "orter", "ortes", "ortex", "orton", "ortur", "orums", "orway", "orweg", "orzug", "oräne", "osaik", "oschi", "osein", "oseph", "oshua", "osige", "osina", "osing", "osita", "oskau", "oslar", "oslem", "osmos", "osovo", "ospiz", "osque", "ossen", "ossis", "ossul", "ostal", "osted", "ostel", "osteo", "oster", "ostet", "ostie", "oston", "ostüm", "osuls", "osung", "otale", "otard", "otare", "otary", "otato", "otcha", "otchi", "otcom", "otdog", "otels", "otenz", "otham", "othar", "other", "othic", "oting", "otion", "otive", "otore", "otors", "otpol", "otruf", "otten", "ottes", "ottom", "otton", "ottos", "otura", "otzen", "ouble", "oumaa", "ounan", "ounds", "ounge", "ounty", "oupon", "ouque", "ouran", "ource", "ouren", "ourse", "ousin", "ousli", "outen", "outer", "outet", "outty", "ouvre", "ovale", "ovato", "ovela", "ovels", "overn", "overs", "oviel", "ovies", "oving", "owack", "owaja", "owald", "oward", "owboy", "owdys", "oweit", "owers", "owjet", "owlen", "owler", "owles", "owned", "owner", "owney", "owohl", "owski", "oxane", "oxine", "oxone", "oyale", "oyals", "oyles", "oyota", "oyote", "ozart", "ozent", "ozial", "paces", "packe", "packt", "pafft", "pagat", "palte", "pamme", "panne", "paper", "parat", "parei", "paren", "parer", "pares", "paris", "parke", "parks", "parkt", "parta", "parte", "passe", "passt", "passw", "paste", "pdate", "peace", "peake", "peech", "peere", "peise", "pende", "penke", "penny", "peras", "perie", "perlt", "perma", "peros", "perre", "perrt", "perso", "petto", "pfelb", "pfeln", "pfels", "pfern", "pfers", "pffff", "phane", "phase", "phinx", "phone", "photo", "phäre", "picke", "pider", "piekt", "piele", "piels", "pielt", "piept", "piess", "pigot", "pilog", "pilze", "pinat", "pinke", "pinne", "pione", "piper", "pirit", "pisch", "piske", "pisst", "pital", "pitze", "pixie", "plagt", "plane", "plant", "platt", "playa", "plift", "plits", "pload", "plopp", "plump", "pläne", "poche", "pocht", "poena", "poets", "pogee", "point", "polit", "pollo", "polls", "pooky", "poppt", "pored", "poren", "ports", "porös", "poste", "power", "ppell", "pples", "ppulo", "prach", "prall", "prawl", "praxi", "pread", "preis", "press", "price", "prich", "prima", "pring", "print", "probe", "profi", "pross", "prost", "pruch", "prung", "prägt", "pröde", "prüfe", "prüft", "pssst", "ptics", "ption", "pucke", "pumpt", "punks", "purem", "puren", "purer", "pures", "pusht", "pussy", "puste", "putzt", "puuuh", "pyder", "pytom", "pähre", "päter", "pätis", "püche", "pülen", "püren", "pürst", "quall", "quare", "quasi", "quats", "queer", "quick", "quodx", "quoll", "quäle", "quält", "rabbi", "rabec", "raben", "raber", "rabis", "rache", "rachs", "racht", "racia", "racks", "raded", "raden", "rader", "rades", "radio", "radle", "rafat", "rafik", "rafts", "ragan", "ragen", "rager", "raghi", "ragik", "ragon", "ragst", "ragte", "rague", "raham", "rahmt", "rahte", "raibz", "raids", "rains", "raise", "rakau", "rakel", "raken", "raker", "rakes", "ralte", "ramco", "ramen", "ramer", "rames", "ramme", "rammt", "rammy", "rampf", "ranca", "rance", "ranco", "rande", "randi", "rands", "randt", "raner", "range", "ranit", "ranke", "rankl", "ranko", "ranks", "rantl", "ranus", "ranzi", "rapen", "rapey", "rapez", "rappe", "rappt", "rares", "rasch", "rasen", "raser", "rashs", "rasin", "rasse", "raste", "rated", "rater", "ratet", "ratio", "ratis", "ratos", "raube", "raubt", "rauch", "rauen", "rauer", "raufe", "rauke", "rauma", "raume", "raums", "raune", "rauns", "raunt", "rause", "rauss", "ravel", "raven", "raxen", "raxis", "razer", "rbare", "rbaut", "rbeit", "rbgut", "rbsen", "rcade", "rcher", "rchiv", "rdedy", "rdens", "rdern", "rdgas", "rdnen", "rdner", "ready", "reaks", "reale", "reams", "reare", "reate", "reath", "reaty", "recht", "recke", "recko", "reckt", "redda", "reddy", "reden", "redet", "redit", "reell", "reene", "reens", "reese", "reets", "reeze", "reffe", "reffs", "refft", "regel", "reges", "regor", "regte", "rehen", "reibe", "reibt", "reich", "reide", "reien", "reier", "reies", "reife", "reift", "reiht", "reimt", "reine", "reist", "reite", "reizt", "rello", "remde", "remen", "remer", "remes", "remio", "remit", "remls", "remse", "rench", "rends", "rendt", "rendy", "renen", "renne", "rennt", "rente", "rents", "renze", "renzl", "reppe", "resch", "resen", "resno", "resor", "resse", "reten", "retet", "retro", "rette", "retty", "reude", "reuds", "reuen", "reuer", "reund", "reune", "reuze", "revel", "revor", "revue", "rewes", "rexit", "reyer", "rfeut", "rfolg", "rform", "rften", "rftig", "rfurt", "rgane", "rgend", "rgert", "rghhh", "rgibt", "rgota", "rhalt", "rhard", "rials", "riana", "riane", "rians", "ribes", "ribut", "richt", "ricke", "ricks", "riday", "ridge", "riebe", "riech", "riede", "riefe", "riefs", "riege", "riegs", "riegt", "riend", "rient", "riest", "riffe", "riffs", "rifft", "right", "rijns", "rikot", "rille", "rillo", "rills", "rilon", "rimal", "rimat", "rimis", "rimma", "rimme", "rimms", "rimus", "rimär", "rince", "ringe", "rings", "ringt", "rinks", "rinkt", "rinnt", "rinus", "ripen", "ripit", "riple", "rippe", "ripps", "rippy", "risch", "risen", "risis", "risks", "rison", "risst", "riste", "risur", "risör", "riten", "ritik", "ritte", "rivat", "river", "rives", "rixie", "rjuna", "rkham", "rklär", "rktis", "rland", "rlass", "rlaub", "rlebe", "rlebt", "rlich", "rllll", "rlöse", "rmada", "rmani", "rmeen", "rmeer", "rmeln", "rmere", "rmour", "rmste", "rnest", "rneut", "rnold", "rnott", "rnten", "roack", "roate", "roben", "robot", "rockt", "roden", "roder", "rofil", "rofis", "rofit", "rogan", "rogen", "rohem", "rohen", "roher", "rohes", "rohne", "roika", "rojet", "roker", "rolle", "rolls", "rollt", "rolog", "roman", "romas", "romen", "romis", "rompt", "ronda", "ronde", "ronen", "rones", "ronic", "ronie", "ronkh", "ronos", "ronze", "ronzo", "roots", "roove", "ropen", "rosch", "rosen", "roser", "rosig", "rosse", "rosty", "rotas", "roteg", "rotem", "roten", "roter", "rotes", "rotik", "rotta", "rotte", "round", "roups", "roust", "roven", "rowno", "rowth", "royal", "rozny", "rpska", "rrare", "rrrch", "rrrls", "rrrrr", "rrrrt", "rrslt", "rrtum", "rrung", "rrweg", "rsatz", "rschd", "rsche", "rscss", "rsten", "rster", "rstes", "rstis", "rsula", "rteil", "rthur", "rtist", "rtkel", "rtrag", "rubel", "ruber", "rucht", "rucke", "rucks", "ruckt", "ruell", "rufen", "ruffy", "rufst", "ruger", "ruhen", "ruhst", "ruhte", "ruits", "rules", "rulla", "rulli", "rullo", "ruman", "rumbo", "rumme", "rummi", "rumpe", "rumpf", "rumps", "runch", "runde", "runge", "ruppa", "ruppe", "rusel", "rusen", "ruski", "rusko", "ruste", "rutal", "rutto", "rutus", "rwald", "rwell", "rwerb", "rymen", "rypto", "rzeit", "rznei", "rzten", "rztes", "rztin", "rzähl", "räben", "räber", "rächt", "räfin", "räfte", "rägen", "räger", "rägst", "rähen", "rähte", "rämer", "rämie", "rände", "ränen", "rärie", "räser", "räses", "räter", "räuel", "räume", "räumt", "rödel", "röhes", "röhrt", "römme", "röpke", "rösse", "rüben", "rüber", "rüche", "rücke", "rückt", "rüder", "rüfen", "rüfer", "rügel", "rügen", "rüger", "rüher", "rühme", "rühmt", "rührt", "rümel", "ründe", "ründt", "rünen", "rüner", "rünes", "rüsse", "rüste", "rütze", "rützi", "sabel", "sable", "sache", "sacht", "sackt", "sagst", "sagte", "sahen", "sanas", "sande", "sanft", "santa", "satte", "sauce", "sauer", "saufe", "sauge", "saugt", "sauna", "saure", "saust", "sbest", "scape", "scare", "scars", "schad", "scham", "schau", "schem", "schen", "scher", "scheu", "schno", "schob", "schon", "schuf", "schul", "schwe", "schöh", "sdiwi", "sechs", "sedom", "seele", "seful", "segne", "sehne", "sehnt", "seien", "seine", "seins", "seint", "seist", "seits", "seitw", "selbe", "selig", "sells", "sende", "senkt", "sense", "sepia", "serie", "serin", "serum", "setze", "setzn", "setzt", "seudo", "seufz", "shice", "shift", "shock", "short", "shows", "siate", "sicht", "siebt", "siege", "siegt", "siehe", "siehn", "sieht", "siens", "simov", "since", "sinds", "singe", "singt", "sinke", "sinkt", "sinne", "sinnt", "sirak", "sirup", "sisal", "sitze", "sitzt", "skese", "skier", "slams", "sland", "slice", "slobo", "sloer", "small", "smart", "smirk", "snapt", "softe", "sogar", "solch", "solde", "solid", "solle", "solls", "sollt", "solut", "solve", "somit", "sonst", "sooft", "sorge", "sorgt", "sorry", "souce", "sound", "sowas", "sowie", "sozio", "space", "spach", "spamt", "spann", "spare", "spark", "spart", "spass", "spdde", "speed", "speit", "spekt", "spice", "spike", "spitz", "spray", "spree", "spukt", "spund", "späht", "späte", "spüle", "spült", "spüre", "spürt", "srael", "srung", "ssads", "ssays", "ssens", "ssenz", "ssets", "ssisi", "ssues", "stach", "stahl", "stand", "stank", "starb", "starr", "start", "state", "statn", "statt", "staub", "staut", "steal", "steck", "stehe", "steht", "steif", "steig", "steil", "stell", "stend", "steng", "stens", "stete", "stets", "steve", "sther", "stieg", "still", "stirb", "stler", "stock", "stoff", "stolz", "stopp", "store", "story", "straf", "stral", "strid", "strom", "stsee", "ststs", "stufe", "stuft", "stumm", "stung", "stuni", "sture", "style", "störe", "stört", "stück", "suche", "sucht", "sucks", "suess", "summt", "super", "suras", "surfe", "swald", "sweat", "sweep", "sweet", "swiss", "syche", "sycho", "sylen", "sylum", "szene", "sähen", "sähte", "sämig", "sänke", "säuft", "säure", "süsse", "taate", "taats", "tabak", "tabes", "table", "tacks", "taeck", "taffe", "tagen", "tages", "tails", "taken", "takes", "talia", "talin", "tamis", "tampa", "tande", "tange", "tanis", "tankt", "tanze", "tanzt", "tapel", "tapir", "tappe", "tappt", "taren", "tarke", "tarre", "tarte", "tarts", "taste", "taten", "tates", "tatic", "tativ", "tatsa", "tatue", "tatur", "tatus", "tauen", "tauft", "tauge", "taugt", "tavos", "tawag", "tcore", "teaks", "techl", "teckt", "teeck", "tefan", "teffi", "tehen", "tehst", "teien", "teige", "teigt", "teile", "teils", "teilt", "teine", "telle", "tells", "tellt", "tengo", "teppe", "tereo", "terne", "terup", "testa", "teste", "tetig", "teuer", "teure", "teven", "tevia", "texte", "thema", "thene", "thens", "there", "thiel", "thill", "thing", "think", "thlet", "thlon", "thnie", "three", "ticke", "ticks", "tickt", "tiefe", "tiege", "tiele", "tiere", "tifel", "tifte", "tigma", "tilen", "tille", "tills", "times", "timme", "timmt", "tippe", "tipps", "tippt", "tirne", "titel", "title", "tmung", "toben", "tobey", "tobte", "today", "toffe", "tolle", "tolpe", "tolze", "tomen", "tomic", "toner", "tones", "tonic", "tools", "topie", "topps", "toppt", "torch", "tores", "torie", "torta", "torys", "tosen", "total", "totem", "toten", "toter", "touch", "tough", "trabt", "trafe", "trage", "tragt", "trahl", "trand", "trang", "trank", "trapp", "trash", "trate", "traub", "traue", "traut", "tream", "treet", "trega", "treik", "treit", "trend", "treng", "tress", "trete", "treue", "trial", "trich", "trick", "trieb", "triff", "trike", "tring", "trink", "trist", "tritt", "trive", "troff", "trohm", "troke", "troll", "troms", "trotz", "troud", "trust", "truts", "träfe", "träge", "trägt", "trähl", "tröge", "tröme", "trübe", "trübt", "trüge", "trügt", "ttack", "ttila", "tuart", "tubby", "tuben", "tuden", "tudie", "tudio", "tudis", "tueck", "tufen", "tuhls", "tulle", "tumbe", "tumpf", "tunde", "tuned", "tunen", "tunes", "tunkt", "tupfe", "turbo", "turne", "turnt", "tuten", "tutet", "tutti", "tutum", "twals", "twara", "tweet", "twsrc", "tylen", "tyler", "tyles", "tyria", "tzlar", "tädte", "tägig", "täler", "tämme", "tände", "tärke", "tärkt", "täten", "tätig", "töcke", "tönen", "tönte", "tören", "törer", "törnt", "töten", "tötet", "töver", "tücke", "tücks", "tühle", "tünde", "türen", "türme", "türmt", "tütze", "uaida", "ualem", "ualen", "uales", "uance", "uanda", "uanxi", "uareg", "uarez", "uarks", "uartz", "uawei", "ubaru", "ubbla", "ubble", "ubeln", "ubels", "ubens", "ubern", "ubers", "ubert", "ubiak", "ubist", "ubitt", "ubkid", "ublic", "ublin", "ubmit", "ubrik", "ubrot", "ubtil", "uburn", "ucale", "ucane", "uchen", "ucher", "uches", "uchse", "uchst", "ucian", "ucies", "ucius", "uckel", "ucken", "ucker", "uckes", "ucket", "uckin", "uckup", "ucola", "ucuma", "uczak", "udder", "uddha", "uddis", "uddle", "udeln", "udger", "udget", "udios", "udith", "udits", "udley", "udoku", "udolf", "udrey", "udrun", "udwig", "uebec", "ueber", "ueens", "uegel", "uelle", "uerst", "uerte", "uerys", "uests", "ufall", "ufbau", "uffar", "uffer", "uffet", "uffin", "uffix", "ufour", "ufruf", "uftes", "uftig", "ufton", "ufuhr", "ufzug", "ugabe", "ugang", "ugeln", "ugend", "uggel", "ugmes", "ugner", "ugtür", "ugust", "uhdys", "uhler", "uhman", "uhmes", "uhnen", "uhuuu", "uiche", "uides", "uidos", "uigis", "uildo", "uincy", "uinea", "uinen", "uisas", "uisse", "uizid", "ujets", "ukauf", "ulage", "uland", "ulanz", "ulauf", "ulawa", "ulcan", "ulcha", "ulden", "ulfat", "ulffs", "ulgär", "ulian", "ulien", "ulius", "ulkan", "ulkig", "ullas", "ullen", "ullet", "ullia", "ullis", "ullsh", "ulmig", "ulses", "ulson", "ulten", "ultis", "ultra", "ultur", "ulver", "umago", "umami", "umane", "umans", "umbau", "umber", "umblr", "umbug", "umdie", "umher", "umhin", "umien", "ummel", "ummen", "ummer", "ummes", "ummie", "ummis", "ummit", "ummus", "umont", "umors", "umpan", "umpel", "umpen", "umper", "umsah", "umult", "umzog", "unali", "unchs", "uncom", "unden", "under", "undes", "undin", "undis", "undso", "undum", "undus", "ungen", "unger", "ungle", "ungry", "ungut", "unham", "unich", "uning", "union", "unior", "unius", "unjic", "unkel", "unken", "unker", "unkie", "unkle", "unkte", "unkto", "unlop", "unnar", "unnel", "unner", "unrad", "unrat", "unrau", "unsch", "unser", "unset", "unsre", "untas", "unten", "unter", "untes", "ununu", "unway", "unzel", "uonos", "uorum", "uoten", "uotes", "updos", "upert", "upfer", "uppan", "uppel", "uppen", "upper", "uppie", "uppin", "upply", "uppst", "urach", "urban", "urbel", "urche", "urcht", "urcke", "urden", "urdet", "ureau", "urfen", "urfer", "urgan", "urgel", "urgen", "urger", "urier", "uring", "urios", "urist", "urkas", "urken", "urkes", "urnau", "urnen", "urona", "uropa", "urope", "urore", "urpee", "urphy", "urple", "urpur", "urray", "urren", "urrey", "urrow", "urrys", "ursen", "urses", "ursor", "urtes", "urtis", "urufe", "urven", "urvey", "urzel", "urzem", "urzen", "urzer", "urzes", "urzum", "urück", "usage", "usatz", "usbau", "usbys", "usche", "uschl", "uschs", "uscle", "useen", "usels", "useum", "usion", "uskat", "uskel", "uslim", "uspra", "usruf", "ussel", "ussen", "usser", "usses", "ussia", "ussie", "ussis", "usste", "ustaf", "ustav", "usten", "uster", "ustig", "ustin", "ustiz", "ustom", "ustür", "usual", "usumu", "usweg", "uswir", "uszug", "utant", "utare", "utein", "utfit", "uther", "uthor", "utige", "uting", "utins", "utlet", "utmir", "utors", "utput", "utsch", "utten", "utter", "utton", "uture", "utzen", "utzer", "utzke", "uuhhh", "uvalu", "uviel", "uwait", "uyana", "uyers", "uying", "uzern", "uziki", "uzuki", "uzzel", "uzzle", "vadis", "vagen", "vager", "valon", "value", "vanov", "vatar", "vater", "vazek", "vegan", "velyn", "vents", "venue", "verdi", "versa", "vertz", "vibes", "video", "vidia", "viele", "viene", "vierl", "viert", "vimeo", "viral", "vista", "vital", "vited", "vogue", "voila", "volle", "volta", "volvo", "vonne", "voque", "vorab", "voran", "vorbe", "vorne", "votre", "vulgo", "vögel", "waage", "wache", "wachs", "wacht", "wadwo", "wagst", "wagte", "wahoo", "wahre", "walsh", "wange", "wankt", "wards", "waren", "warme", "warne", "warnt", "warst", "warte", "warum", "waser", "watch", "water", "wayne", "weaks", "weben", "wecke", "wecks", "weckt", "weden", "weder", "weets", "wegen", "weger", "weges", "wehen", "wehrt", "wehte", "wehum", "weich", "weien", "weier", "weige", "weiht", "weile", "weils", "weilt", "weint", "weird", "weise", "weist", "weite", "welch", "wende", "wenig", "wenns", "werbe", "werde", "weren", "werfe", "werft", "werge", "werte", "wesen", "wette", "wetzt", "wider", "widme", "width", "wiege", "wiegt", "wieso", "wigen", "wight", "wilde", "wille", "winge", "wings", "winke", "winkt", "wipen", "wipes", "wippt", "wirbt", "wirds", "wired", "wirft", "wirke", "wirkt", "wirre", "wirst", "wispy", "wisse", "wisst", "wists", "witch", "witze", "wobei", "wofür", "woher", "wohin", "wohne", "wohnt", "wolle", "wollt", "women", "womit", "woran", "words", "worin", "works", "world", "worst", "worte", "worum", "wosdz", "would", "wovon", "wovor", "wrong", "wuala", "wuchs", "wurde", "wurmt", "wusch", "wyers", "wägen", "wähle", "wählt", "wähne", "wähnt", "währe", "währt", "wälzt", "wände", "wänge", "wären", "wärmt", "wärst", "wölbe", "wölbt", "wühle", "wühlt", "würde", "würge", "würzt", "wüste", "wüten", "wütet", "xakte", "xchng", "xford", "xfrau", "xiome", "xkurs", "xodus", "xoten", "xotik", "xpert", "xport", "xtase", "xtern", "xtras", "xtrem", "xviii", "xzess", "yahoo", "ybart", "ybrid", "ybris", "ydney", "yfest", "yffel", "yjama", "yklen", "yklus", "ykwer", "ylori", "ylvia", "ymbol", "ynamo", "yntax", "ynthi", "ynths", "yodas", "yopie", "young", "youtu", "ypass", "ypern", "yrann", "yrern", "yrian", "yrien", "yrier", "yrons", "yself", "ysoin", "ystem", "ystic", "ystik", "ythen", "ython", "ythos", "yurcs", "yzeum", "yörgy", "zahle", "zahlt", "zahnt", "zappt", "zarte", "zeane", "zehne", "zehnt", "zehrt", "zeige", "zeigt", "zenen", "zerre", "zerrt", "zeuge", "zeugt", "ziehe", "ziehn", "zieht", "ziele", "zielt", "zieml", "ziemt", "ziept", "ziert", "zirka", "zivil", "zocke", "zockt", "zogen", "zolle", "zollt", "zones", "ztürk", "zubis", "zucke", "zuckt", "zudem", "zugig", "zumal", "zupft", "zurrt", "zusah", "zusam", "zutun", "zuvor", "zwang", "zweit", "zwölf", "zähen", "zäher", "zähle", "zählt", "zücke", "zügig", "zünde", "ächer", "ächle", "ächst", "ächte", "ächzt", "äcken", "äcker", "ädels", "ädern", "äfern", "äfige", "äfigs", "äfner", "äften", "ägden", "ägeln", "ägern", "ähens", "ähere", "ählen", "ähler", "ählst", "ähnen", "ährte", "ähten", "älder", "älern", "älfte", "älger", "ällen", "älliz", "älter", "ältst", "älzen", "älzer", "ämmen", "ämmer", "ämpfe", "ämpft", "änden", "änder", "ändle", "ängel", "ängen", "änger", "ängst", "änken", "änker", "änner", "änsel", "äntel", "äntis", "änzer", "äpste", "ärben", "ärche", "ärest", "äring", "ärkte", "ärles", "ärmen", "ärmer", "ärmin", "ärtel", "ärten", "ärter", "ärung", "äsche", "ässen", "ässte", "ästen", "ätern", "äters", "ätsel", "ätten", "ättet", "ätzen", "ätzte", "äuber", "äuche", "äufen", "äufer", "äufig", "äulen", "äuler", "äumen", "äunen", "äusen", "äuser", "äuste", "äuten", "äzene", "ääääh", "öbeln", "öbels", "öbler", "öchen", "öcher", "öchin", "öchst", "öchte", "öcker", "ödeli", "öders", "öffel", "öffne", "öfter", "ögeln", "ögern", "ögert", "ögner", "öhere", "öhlen", "öhler", "öhmes", "öhnen", "öhren", "öhrer", "ölfen", "ölker", "öllen", "öller", "öllig", "ölner", "ölsch", "ölten", "ölzer", "ömern", "önche", "önige", "önigs", "önnen", "önner", "önnst", "önnte", "öpfen", "öpfer", "örder", "örens", "örern", "örers", "örfer", "öritz", "örner", "örper", "örsen", "örtel", "örter", "örzer", "öschl", "öscht", "öster", "ösung", "öteln", "ötens", "öthke", "ötige", "ötter", "öttin", "ötung", "ötzen", "öösli", "übeck", "übers", "üblem", "üblen", "übler", "übner", "übrig", "übsch", "übten", "übung", "üchel", "üchen", "ücher", "üchse", "üchte", "ücken", "ücker", "üdens", "üders", "üdpol", "üfett", "üffel", "üften", "üfter", "ügeln", "ügels", "ügida", "ügler", "üglin", "ügner", "ügung", "ühlen", "ühler", "ühles", "ühlst", "ühnen", "ühner", "ührei", "ühren", "ührer", "ühsal", "ühsam", "üllen", "üller", "üllst", "ülmen", "ülsen", "ümmel", "ümmer", "ümpfe", "ümste", "ünast", "ündel", "ünden", "ünder", "ündin", "ünfen", "ünfer", "ünfte", "üngen", "ünger", "üngst", "üning", "ünjer", "ünkel", "ünner", "ünnes", "ünste", "ünter", "ünzen", "üpfen", "üpfer", "üppig", "ürbis", "ürden", "ürdet", "ürfel", "ürfen", "ürfte", "ürgen", "ürger", "ürher", "ürich", "ürkei", "ürken", "ürkis", "ürmen", "ürmer", "ürren", "ürste", "ürtel", "ürzel", "ürzen", "ürzer", "üsche", "üslis", "üssel", "üssen", "üsses", "üssli", "üsste", "üsten", "üster", "ütend", "ütern", "üthen", "üther", "ütten", "ütter", "ützen"]};
+  var ANS = W.answers;
+  var ALLOWED = new Set(W.answers.concat(W.allowed));
+  var ROWS = 6, LEN = 5;
+  var MSGS = ["Genial!", "Großartig!", "Stark!", "Gut gemacht!", "Knapp!", "Puh, geschafft!"];
+
+  // ---------- Speicher (darf fehlen) ----------
+  function load(k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
+  function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+
+  // ---------- Wort des Tages ----------
+  var now = new Date();
+  var y = now.getFullYear(), m = now.getMonth(), d = now.getDate();
+  var dayNo = Math.floor((Date.UTC(y, m, d) - Date.UTC(2026, 10, 26)) / 864e5);
+  var answer = ANS[((dayNo % ANS.length) + ANS.length) % ANS.length].toUpperCase();
+  var dateKey = y + "-" + String(m + 1).padStart(2, "0") + "-" + String(d).padStart(2, "0");
+  var SKEY = "raetselecke:wort:" + dateKey, STATS = "raetselecke:wort:stats";
+  var state = load(SKEY, { guesses: [], done: false, won: false, counted: false });
+  var stats = load(STATS, { played: 0, won: 0, streak: 0, best: 0, dist: [0, 0, 0, 0, 0, 0], last: null });
+  var current = "", busy = false;
+
+  var board = document.getElementById("wr-board");
+  var kbd = document.getElementById("wr-kbd");
+  var toastEl = document.getElementById("wr-toast");
+  try {
+    document.getElementById("wr-date").textContent = "Wort des Tages · " + now.toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" }) + " · Nr. " + (dayNo + 1);
+  } catch (e) {}
+
+  function evaluate(guess) {
+    var res = Array(LEN).fill("absent"), pool = {};
+    for (var i = 0; i < LEN; i++) {
+      if (guess[i] === answer[i]) res[i] = "correct";
+      else pool[answer[i]] = (pool[answer[i]] || 0) + 1;
+    }
+    for (var j = 0; j < LEN; j++) {
+      if (res[j] !== "correct" && pool[guess[j]] > 0) { res[j] = "present"; pool[guess[j]]--; }
+    }
+    return res;
+  }
+
+  // ---------- Spielfeld ----------
+  var tiles = [];
+  for (var r = 0; r < ROWS; r++) {
+    var row = document.createElement("div"); row.className = "row"; tiles.push([]);
+    for (var c = 0; c < LEN; c++) { var t = document.createElement("div"); t.className = "tile"; row.appendChild(t); tiles[r].push(t); }
+    board.appendChild(row);
+  }
+  function paintBoard() {
+    for (var r = 0; r < ROWS; r++) {
+      var g = state.guesses[r], ev = g ? evaluate(g) : null;
+      for (var c = 0; c < LEN; c++) {
+        var t = tiles[r][c];
+        if (g) { t.textContent = g[c]; t.className = "tile " + ev[c]; }
+        else if (r === state.guesses.length && !state.done) { t.textContent = current[c] || ""; t.className = "tile" + (current[c] ? " filled" : ""); }
+        else { t.textContent = ""; t.className = "tile"; }
+      }
+    }
+  }
+
+  // ---------- Tastatur ----------
+  var LAYOUT = ["QWERTZUIOPÜ", "ASDFGHJKLÖÄ", "+YXCVBNM-"];
+  var keyEls = {};
+  LAYOUT.forEach(function (line) {
+    var kr = document.createElement("div"); kr.className = "krow";
+    line.split("").forEach(function (ch) {
+      var b = document.createElement("button"); b.type = "button"; b.className = "key";
+      if (ch === "+") { b.textContent = "ENTER"; b.className += " wide"; b.dataset.k = "Enter"; }
+      else if (ch === "-") { b.textContent = "⌫"; b.className += " wide"; b.dataset.k = "Backspace"; b.setAttribute("aria-label", "Löschen"); }
+      else { b.textContent = ch; b.dataset.k = ch; keyEls[ch] = b; }
+      kr.appendChild(b);
+    });
+    kbd.appendChild(kr);
+  });
+  kbd.addEventListener("click", function (e) { var b = e.target.closest(".key"); if (b) { press(b.dataset.k); b.blur(); } });
+  var RANK = { absent: 1, present: 2, correct: 3 };
+  function paintKeys() {
+    var best = {};
+    state.guesses.forEach(function (g) {
+      var ev = evaluate(g);
+      for (var i = 0; i < LEN; i++) if (!best[g[i]] || RANK[ev[i]] > RANK[best[g[i]]]) best[g[i]] = ev[i];
+    });
+    Object.keys(keyEls).forEach(function (k) { keyEls[k].className = "key" + (best[k] ? " " + best[k] : ""); });
+  }
+
+  var toastTimer;
+  function toast(msg, ms) { toastEl.textContent = msg; clearTimeout(toastTimer); if (ms) toastTimer = setTimeout(function () { toastEl.textContent = ""; }, ms); }
+  function shake() { var row = board.children[state.guesses.length]; row.classList.remove("shake"); void row.offsetWidth; row.classList.add("shake"); }
+
+  function press(k) {
+    if (state.done || busy) return;
+    if (k === "Enter") return submit();
+    if (k === "Backspace") { current = current.slice(0, -1); return paintBoard(); }
+    if (/^[A-ZÄÖÜ]$/.test(k) && current.length < LEN) { current += k; paintBoard(); }
+  }
+
+  function submit() {
+    if (current.length < LEN) { toast("Zu wenig Buchstaben", 1400); return shake(); }
+    if (!ALLOWED.has(current.toLowerCase())) { toast("Dieses Wort kenne ich nicht", 1400); return shake(); }
+    var r = state.guesses.length, guess = current, ev = evaluate(guess);
+    busy = true; current = "";
+    state.guesses.push(guess);
+    var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var step = reduce ? 0 : 250;
+    for (var i = 0; i < LEN; i++) {
+      (function (t, cls, i) {
+        setTimeout(function () {
+          if (!reduce) t.classList.add("flip");
+          setTimeout(function () { t.textContent = guess[i]; t.className = "tile " + (reduce ? "" : "flip ") + cls; }, reduce ? 0 : 250);
+          setTimeout(function () { t.classList.remove("flip"); }, reduce ? 0 : 520);
+        }, i * step);
+      })(tiles[r][i], ev[i], i);
+    }
+    setTimeout(function () {
+      busy = false; paintKeys();
+      var won = guess === answer;
+      if (won || state.guesses.length === ROWS) finish(won); else save(SKEY, state);
+      if (won && !reduce) board.children[r].classList.add("win");
+    }, LEN * step + 300);
+  }
+
+  function finish(won) {
+    state.done = true; state.won = won;
+    if (!state.counted) {
+      state.counted = true;
+      stats.played++;
+      var yest = new Date(y, m, d - 1);
+      var yKey = yest.getFullYear() + "-" + String(yest.getMonth() + 1).padStart(2, "0") + "-" + String(yest.getDate()).padStart(2, "0");
+      if (won) {
+        stats.won++; stats.dist[state.guesses.length - 1]++;
+        stats.streak = stats.last === yKey ? stats.streak + 1 : 1;
+        stats.best = Math.max(stats.best, stats.streak);
+      } else stats.streak = 0;
+      stats.last = won ? dateKey : null;
+      save(STATS, stats);
+    }
+    save(SKEY, state);
+    toast(won ? MSGS[state.guesses.length - 1] : "Schade! Morgen gibt es ein neues Wort.", 2200);
+    setTimeout(showResult, 700);
+    updateCard();
+  }
+
+  function showResult() {
+    var box = document.getElementById("wr-result");
+    document.getElementById("wr-msg").textContent = state.won ? MSGS[state.guesses.length - 1] : "Leider nicht geschafft";
+    document.getElementById("wr-solution").textContent = answer;
+    document.getElementById("st-played").textContent = stats.played;
+    document.getElementById("st-pct").textContent = stats.played ? Math.round(stats.won / stats.played * 100) : 0;
+    document.getElementById("st-streak").textContent = stats.streak;
+    document.getElementById("st-best").textContent = stats.best;
+    var dist = document.getElementById("wr-dist"), max = Math.max.apply(null, stats.dist.concat([1]));
+    dist.innerHTML = "";
+    stats.dist.forEach(function (n, i) {
+      var b = document.createElement("div"); b.className = "bar";
+      var now = state.won && state.guesses.length === i + 1;
+      b.innerHTML = "<span>" + (i + 1) + "</span><span class=\"fill" + (now ? " now" : "") + "\" style=\"width:" + Math.max(8, n / max * 100) + "%\">" + n + "</span>";
+      dist.appendChild(b);
+    });
+    box.hidden = false;
+    kbd.hidden = true;
+  }
+
+  function shareText() {
+    var lines = state.guesses.map(function (g) {
+      return evaluate(g).map(function (e) { return e === "correct" ? "🟩" : e === "present" ? "🟨" : "⬜"; }).join("");
+    });
+    return "Rätselecke Wort-Raten Nr. " + (dayNo + 1) + " " + (state.won ? state.guesses.length : "X") + "/6\n\n" + lines.join("\n");
+  }
+  document.getElementById("wr-share").addEventListener("click", function () {
+    var text = shareText(), box = document.getElementById("wr-copybox");
+    function fallback() { box.value = text; box.hidden = false; box.focus(); box.select(); toast("Markiere den Text und kopiere ihn", 2500); }
+    try {
+      navigator.clipboard.writeText(text).then(function () { toast("Ergebnis kopiert", 1800); }, fallback);
+    } catch (e) { fallback(); }
+  });
+
+  function tick() {
+    var n = new Date(), next = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1);
+    var s = Math.max(0, Math.floor((next - n) / 1000));
+    document.getElementById("wr-count").textContent = [Math.floor(s / 3600), Math.floor(s / 60) % 60, s % 60].map(function (v) { return String(v).padStart(2, "0"); }).join(":");
+  }
+  setInterval(tick, 1000); tick();
+
+  // ---------- Startseiten-Karte ----------
+  function updateCard() {
+    var st = document.getElementById("wr-status"), link = document.getElementById("wr-play");
+    if (!st) return;
+    if (state.done) { st.textContent = state.won ? "Heute gelöst in " + state.guesses.length + " von 6 Versuchen" : "Heute nicht gelöst. Morgen neues Wort"; link.firstChild.textContent = "Ergebnis ansehen "; }
+    else if (state.guesses.length) { st.textContent = "Angefangen: " + state.guesses.length + " von 6 Versuchen"; link.firstChild.textContent = "Weiterspielen "; }
+    else st.textContent = "Neues Wort wartet auf dich";
+  }
+
+  // ---------- Ansichten ----------
+  var home = document.getElementById("view-home"), game = document.getElementById("view-wort");
+  function route() {
+    var inGame = location.hash === "#wort-raten";
+    home.hidden = inGame; game.hidden = !inGame;
+    if (inGame) window.scrollTo(0, 0);
+    else if (location.hash) { var el = document.getElementById(location.hash.slice(1)); if (el) el.scrollIntoView(); }
+  }
+  document.addEventListener("keydown", function (e) {
+    if (game.hidden || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
+    var k = e.key;
+    if (k === "Enter" || k === "Backspace") { e.preventDefault(); press(k); }
+    else if (k.length === 1) { var u = k.toUpperCase(); if (/^[A-ZÄÖÜ]$/.test(u)) press(u); }
+  });
+
+  paintBoard(); paintKeys(); updateCard();
+  if (state.done) showResult();
+})();
+</script>
+
+<script>
+(function () {
+  // ---------- Gemeinsame Helfer ----------
+  function load(k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
+  function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  var now = new Date(), y = now.getFullYear(), m = now.getMonth(), d = now.getDate();
+  var dayNo = Math.floor((Date.UTC(y, m, d) - Date.UTC(2026, 10, 26)) / 864e5);
+  function key(dt) { return dt.getFullYear() + "-" + String(dt.getMonth() + 1).padStart(2, "0") + "-" + String(dt.getDate()).padStart(2, "0"); }
+  var dateKey = key(now), yKey = key(new Date(y, m, d - 1));
+  var dateLabel = ""; try { dateLabel = now.toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" }); } catch (e) {}
+  function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function $(id) { return document.getElementById(id); }
+  function toaster(el) { var t; return function (msg, ms) { el.textContent = msg; clearTimeout(t); if (ms) t = setTimeout(function () { el.textContent = ""; }, ms); }; }
+  function newStats(n) { return { played: 0, won: 0, streak: 0, best: 0, dist: Array(n).fill(0), last: null }; }
+  function countGame(stats, won, tries) {
+    stats.played++;
+    if (won) { stats.won++; stats.dist[tries - 1]++; stats.streak = stats.last === yKey ? stats.streak + 1 : 1; stats.best = Math.max(stats.best, stats.streak); stats.last = dateKey; }
+    else { stats.streak = 0; stats.last = null; }
+  }
+  function showResult(p, stats, won, tries, msg, solHTML, share) {
+    $(p + "-msg").textContent = msg;
+    $(p + "-solline").innerHTML = solHTML;
+    $(p + "-played").textContent = stats.played;
+    $(p + "-pct").textContent = stats.played ? Math.round(stats.won / stats.played * 100) : 0;
+    $(p + "-streak").textContent = stats.streak;
+    $(p + "-best").textContent = stats.best;
+    var dist = $(p + "-dist"), max = Math.max.apply(null, stats.dist.concat([1])); dist.innerHTML = "";
+    stats.dist.forEach(function (n, i) {
+      var b = document.createElement("div"); b.className = "bar";
+      b.innerHTML = "<span>" + (i + 1) + "</span><span class=\"fill" + (won && tries === i + 1 ? " now" : "") + "\" style=\"width:" + Math.max(8, n / max * 100) + "%\">" + n + "</span>";
+      dist.appendChild(b);
+    });
+    var btn = $(p + "-share");
+    btn.onclick = function () {
+      var text = share(), box = $(p + "-copybox"), toast = toaster($(p === "zs" ? "zs-toast" : "ld-toast"));
+      function fb() { box.value = text; box.hidden = false; box.focus(); box.select(); toast("Markiere den Text und kopiere ihn", 2500); }
+      try { navigator.clipboard.writeText(text).then(function () { toast("Ergebnis kopiert", 1800); }, fb); } catch (e) { fb(); }
+    };
+    $(p + "-result").hidden = false;
+  }
+  function tick() {
+    var n = new Date(), next = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1), s = Math.max(0, Math.floor((next - n) / 1000));
+    var txt = [Math.floor(s / 3600), Math.floor(s / 60) % 60, s % 60].map(function (v) { return String(v).padStart(2, "0"); }).join(":");
+    document.querySelectorAll(".countdown").forEach(function (el) { el.textContent = txt; });
+  }
+  setInterval(tick, 1000); tick();
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+
+  // ---------- Zahlenschloss ----------
+  (function () {
+    var TRIES = 8, LEN = 4;
+    var r = rng(dayNo * 7919 + 13), digits = "0123456789".split("");
+    for (var i = digits.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)); var t = digits[i]; digits[i] = digits[j]; digits[j] = t; }
+    var code = digits.slice(0, LEN).join("");
+    var SK = "raetselecke:zahl:" + dateKey, STK = "raetselecke:zahl:stats";
+    var st = load(SK, { guesses: [], done: false, won: false, counted: false, ruled: [] });
+    var stats = load(STK, newStats(TRIES));
+    var cur = "", toast = toaster($("zs-toast"));
+    $("zs-date").textContent = "Code des Tages · " + dateLabel + " · Nr. " + (dayNo + 1);
+    function score(g) { var c = 0, p = 0; for (var i = 0; i < LEN; i++) { if (g[i] === code[i]) c++; else if (code.indexOf(g[i]) >= 0) p++; } return { c: c, p: p }; }
+    var board = $("zs-board"), rows = [];
+    for (var ri = 0; ri < TRIES; ri++) {
+      var row = document.createElement("div"); row.className = "zrow";
+      var boxes = [];
+      for (var k = 0; k < LEN; k++) { var b = document.createElement("div"); b.className = "dbox"; row.appendChild(b); boxes.push(b); }
+      var fb = document.createElement("div"); fb.className = "fb"; row.appendChild(fb);
+      board.appendChild(row); rows.push({ el: row, boxes: boxes, fb: fb });
+    }
+    function paint() {
+      rows.forEach(function (R, ri) {
+        var g = st.guesses[ri];
+        if (g) {
+          var s = score(g);
+          R.el.className = "zrow done" + (s.c === LEN ? " win" : "");
+          R.boxes.forEach(function (b, i) { b.textContent = g[i]; b.className = "dbox"; });
+          R.fb.innerHTML = "<span class=\"c\"><i></i><b>" + s.c + "</b> richtig</span><span class=\"p\"><i></i><b>" + s.p + "</b> andere Stelle</span>";
+        } else {
+          var active = ri === st.guesses.length && !st.done;
+          R.el.className = "zrow";
+          R.boxes.forEach(function (b, i) { b.textContent = active ? (cur[i] || "") : ""; b.className = "dbox" + (active && cur[i] ? " filled" : ""); });
+          R.fb.innerHTML = active ? "<span>Versuch " + (ri + 1) + " von " + TRIES + "</span>" : "";
+        }
+      });
+      Object.keys(padKeys).forEach(function (dg) { padKeys[dg].classList.toggle("ruled", st.ruled.indexOf(dg) >= 0); });
+    }
+    var pad = $("zs-pad"), padKeys = {};
+    "12345 67890 <>".split(" ").forEach(function (grp) {
+      grp.split("").forEach(function (ch) {
+        var b = document.createElement("button"); b.type = "button"; b.className = "key";
+        if (ch === "<") { b.textContent = "⌫ Löschen"; b.className += " wide"; b.dataset.k = "Backspace"; }
+        else if (ch === ">") { b.textContent = "Prüfen"; b.className += " wide go"; b.dataset.k = "Enter"; }
+        else { b.textContent = ch; b.dataset.k = ch; padKeys[ch] = b; }
+        pad.appendChild(b);
+      });
+    });
+    pad.lastChild.style.gridColumn = "span 3";
+    pad.addEventListener("click", function (e) { var b = e.target.closest(".key"); if (b) { press(b.dataset.k); b.blur(); } });
+    function rule(dg) { var i = st.ruled.indexOf(dg); if (i >= 0) st.ruled.splice(i, 1); else st.ruled.push(dg); save(SK, st); paint(); }
+    pad.addEventListener("contextmenu", function (e) { var b = e.target.closest(".key"); if (b && padKeys[b.dataset.k]) { e.preventDefault(); rule(b.dataset.k); } });
+    var holdT, held = false;
+    pad.addEventListener("pointerdown", function (e) { var b = e.target.closest(".key"); held = false; if (b && padKeys[b.dataset.k] && e.pointerType !== "mouse") holdT = setTimeout(function () { held = true; rule(b.dataset.k); }, 500); });
+    ["pointerup", "pointerleave", "pointercancel"].forEach(function (ev) { pad.addEventListener(ev, function () { clearTimeout(holdT); }); });
+    pad.addEventListener("click", function (e) { if (held) { e.stopImmediatePropagation(); held = false; } }, true);
+
+    function press(k) {
+      if (st.done) return;
+      if (k === "Backspace") { cur = cur.slice(0, -1); return paint(); }
+      if (k === "Enter") return submit();
+      if (/^\d$/.test(k) && cur.length < LEN) {
+        if (cur.indexOf(k) >= 0) return toast("Jede Ziffer kommt nur einmal vor", 1400);
+        cur += k; paint();
+      }
+    }
+    function submit() {
+      if (cur.length < LEN) return toast("Gib 4 Ziffern ein", 1400);
+      if (st.guesses.indexOf(cur) >= 0) return toast("Diesen Code hast du schon probiert", 1400);
+      st.guesses.push(cur); var won = cur === code; cur = "";
+      if (won || st.guesses.length === TRIES) {
+        st.done = true; st.won = won;
+        if (!st.counted) { st.counted = true; countGame(stats, won, st.guesses.length); save(STK, stats); }
+        toast(won ? "Geknackt!" : "Schade! Morgen gibt es einen neuen Code.", 2200);
+        setTimeout(result, 600);
+      }
+      save(SK, st); paint(); card();
+    }
+    function result() {
+      var n = st.guesses.length;
+      showResult("zs", stats, st.won, n, st.won ? (n <= 3 ? "Meisterhaft!" : n <= 5 ? "Geknackt!" : "Gerade noch geschafft!") : "Das Schloss bleibt zu",
+        "Der Code war <b>" + code + "</b>",
+        function () {
+          return "Rätselecke Zahlenschloss Nr. " + (dayNo + 1) + " " + (st.won ? n : "X") + "/" + TRIES + "\n\n" + st.guesses.map(function (g) { var s = score(g); return "🟩".repeat(s.c) + "🟨".repeat(s.p) + "⬜".repeat(LEN - s.c - s.p); }).join("\n");
+        });
+      pad.hidden = true; $("zs-note").hidden = true;
+    }
+    function card() {
+      var el = $("zs-status"), link = $("zs-play"); if (!el) return;
+      if (st.done) { el.textContent = st.won ? "Heute geknackt in " + st.guesses.length + " von " + TRIES + " Versuchen" : "Heute nicht geknackt. Morgen neuer Code"; link.firstChild.textContent = "Ergebnis ansehen "; }
+      else if (st.guesses.length) { el.textContent = "Angefangen: " + st.guesses.length + " von " + TRIES + " Versuchen"; link.firstChild.textContent = "Weiterspielen "; }
+      else el.textContent = "Neuer Code wartet auf dich";
+    }
+    document.addEventListener("keydown", function (e) {
+      if ($("view-zahl").hidden || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key === "Enter" || e.key === "Backspace") { e.preventDefault(); press(e.key); }
+      else if (/^\d$/.test(e.key)) press(e.key);
+    });
+    paint(); card(); if (st.done) result();
+  })();
+
+  // ---------- Länder-Rätsel ----------
+  (function () {
+    var TRIES = 6;
+    var SK = "raetselecke:land:" + dateKey, STK = "raetselecke:land:stats";
+    var st = load(SK, { guesses: [], done: false, won: false, counted: false });
+    var stats = load(STK, newStats(TRIES));
+    var toast = toaster($("ld-toast"));
+    var data = null, target = null, byName = {}, byCode = {};
+    $("ld-date").textContent = "Land des Tages · " + dateLabel + " · Nr. " + (dayNo + 1);
+    var HINTS = [["Kontinent", function () { return "<b>" + esc(target.cont) + "</b>"; }],
+                 ["Flagge", function () { return target.flag || "<b>Keine Flagge</b>"; }],
+                 ["Hauptstadt", function () { return "<b>" + esc(target.cap) + "</b>"; }],
+                 ["Anfang", function () { return "<b>" + esc(target.name[0]) + " …</b> (" + target.name.replace(/[^A-Za-zÄÖÜäöüßéèíáóú]/g, "").length + " Buchstaben)"; }]];
+    function norm(s) { return s.toLowerCase().replace(/ß/g, "ss").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z]/g, ""); }
+    function rad(x) { return x * Math.PI / 180; }
+    function dist(a, b) {
+      var dLat = rad(b[1] - a[1]), dLon = rad(b[0] - a[0]);
+      var h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a[1])) * Math.cos(rad(b[1])) * Math.sin(dLon / 2) ** 2;
+      return 6371 * 2 * Math.asin(Math.sqrt(h));
+    }
+    function bearing(a, b) {
+      var y1 = Math.sin(rad(b[0] - a[0])) * Math.cos(rad(b[1]));
+      var x1 = Math.cos(rad(a[1])) * Math.sin(rad(b[1])) - Math.sin(rad(a[1])) * Math.cos(rad(b[1])) * Math.cos(rad(b[0] - a[0]));
+      return (Math.atan2(y1, x1) * 180 / Math.PI + 360) % 360;
+    }
+    var ARROWS = ["↑", "↗", "→", "↘", "↓", "↙", "←", "↖"], EMO = ["⬆️", "↗️", "➡️", "↘️", "⬇️", "↙️", "⬅️", "↖️"];
+    var DIRN = ["Norden", "Nordosten", "Osten", "Südosten", "Süden", "Südwesten", "Westen", "Nordwesten"];
+    function info(c) {
+      var g = byCode[c], tg = byCode[target.c];
+      if (c === target.c) return { km: 0, pct: 100, dir: -1 };
+      var km = dist(g.ll, tg.ll);
+      return { km: Math.round(km), pct: Math.max(0, Math.round((1 - km / 20000) * 100)), dir: Math.round(bearing(g.ll, tg.ll) / 45) % 8 };
+    }
+    function paint() {
+      var ol = $("ld-guesses"); ol.innerHTML = "";
+      for (var i = 0; i < TRIES; i++) {
+        var li = document.createElement("li"), c = st.guesses[i];
+        if (c) {
+          var f = info(c);
+          li.className = c === target.c ? "hit" : "miss";
+          li.innerHTML = "<span class=\"nm\">" + esc(byCode[c].n[0]) + "</span><span class=\"km\">" + f.km.toLocaleString("de-DE") + " km</span>" +
+            "<span class=\"dir\" " + (f.dir >= 0 ? "title=\"Richtung " + DIRN[f.dir] + "\" aria-label=\"Richtung " + DIRN[f.dir] + "\">" + ARROWS[f.dir] : "aria-label=\"Richtig\">✓") + "</span><span class=\"pc\">" + f.pct + " %</span>";
+        } else { li.className = "empty"; li.innerHTML = "<span class=\"nm\" style=\"color:var(--muted);font-weight:400\">Versuch " + (i + 1) + "</span>"; }
+        ol.appendChild(li);
+      }
+      var wrong = st.guesses.filter(function (c) { return c !== target.c; }).length;
+      var hs = $("ld-hints"); hs.innerHTML = "";
+      HINTS.forEach(function (h, i) {
+        var open = st.done || wrong > i, div = document.createElement("div");
+        div.className = "hint" + (open ? "" : " locked");
+        div.innerHTML = "<small>" + h[0] + "</small>" + (open ? h[1]() : "Nach Versuch " + (i + 1));
+        hs.appendChild(div);
+      });
+      $("ld-form").hidden = st.done;
+    }
+    function submit(e) {
+      e.preventDefault();
+      if (!data || st.done) return;
+      var inp = $("ld-input"), c = byName[norm(inp.value)];
+      if (!inp.value.trim()) return;
+      if (!c) return toast("Dieses Land kenne ich nicht", 1600);
+      if (st.guesses.indexOf(c) >= 0) return toast("Dieses Land hast du schon geraten", 1600);
+      st.guesses.push(c); inp.value = "";
+      var won = c === target.c;
+      if (won || st.guesses.length === TRIES) {
+        st.done = true; st.won = won;
+        if (!st.counted) { st.counted = true; countGame(stats, won, st.guesses.length); save(STK, stats); }
+        toast(won ? "Richtig!" : "Schade! Morgen gibt es ein neues Land.", 2200);
+        setTimeout(result, 500);
+      } else toast("Nicht ganz. Ein neuer Hinweis ist offen.", 1600);
+      save(SK, st); paint(); card();
+    }
+    function result() {
+      var n = st.guesses.length;
+      showResult("ld", stats, st.won, n, st.won ? (n === 1 ? "Auf den ersten Blick!" : n <= 3 ? "Weltenbummler!" : "Gefunden!") : "Leider nicht erkannt",
+        "<span class=\"flagbig\" style=\"display:inline-block;vertical-align:middle;margin-right:10px\">" + (target.flag || "") + "</span>Gesucht war <b>" + esc(target.name) + "</b>, Hauptstadt " + esc(target.cap),
+        function () {
+          return "Rätselecke Länder-Rätsel Nr. " + (dayNo + 1) + " " + (st.won ? n : "X") + "/" + TRIES + "\n\n" + st.guesses.map(function (c) { var f = info(c); return f.dir < 0 ? "🟩 🎯" : "⬜ " + f.km.toLocaleString("de-DE") + " km " + EMO[f.dir]; }).join("\n");
+        });
+    }
+    function card() {
+      var el = $("ld-status"), link = $("ld-play"); if (!el) return;
+      if (st.done) { el.textContent = st.won ? "Heute erkannt in " + st.guesses.length + " von " + TRIES + " Versuchen" : "Heute nicht erkannt. Morgen neues Land"; link.firstChild.textContent = "Ergebnis ansehen "; }
+      else if (st.guesses.length) { el.textContent = "Angefangen: " + st.guesses.length + " von " + TRIES + " Versuchen"; link.firstChild.textContent = "Weiterspielen "; }
+      else el.textContent = "Neues Land wartet auf dich";
+    }
+    $("ld-form").addEventListener("submit", submit);
+    card();
+    fetch("laender.json").then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (j) {
+      data = j;
+      j.all.forEach(function (c) { byCode[c.c] = c; c.n.forEach(function (n) { byName[norm(n)] = c.c; }); });
+      var order = j.answers.slice(), rr = rng(424242);
+      for (var i = order.length - 1; i > 0; i--) { var k = Math.floor(rr() * (i + 1)); var t = order[i]; order[i] = order[k]; order[k] = t; }
+      target = order[((dayNo % order.length) + order.length) % order.length];
+      $("ld-shape").querySelector("path").setAttribute("d", target.d);
+      var dl = $("ld-list"), names = [];
+      j.all.forEach(function (c) { names.push(c.n[0]); });
+      names.sort(function (a, b) { return a.localeCompare(b, "de"); }).forEach(function (n) { var o = document.createElement("option"); o.value = n; dl.appendChild(o); });
+      paint(); if (st.done) result();
+    }).catch(function () { toast("Die Länderdaten konnten nicht geladen werden. Lade die Seite neu."); });
+  })();
+
+  // ---------- Ansichten ----------
+  var VIEWS = { "#wort-raten": "view-wort", "#zahlenschloss": "view-zahl", "#laender-raetsel": "view-land" };
+  function route() {
+    var v = VIEWS[location.hash];
+    $("view-home").hidden = !!v;
+    Object.keys(VIEWS).forEach(function (h) { $(VIEWS[h]).hidden = VIEWS[h] !== v; });
+    if (v) window.scrollTo(0, 0);
+    else if (location.hash) { var el = document.getElementById(location.hash.slice(1)); if (el) el.scrollIntoView(); }
+  }
+  window.addEventListener("hashchange", route);
+  route();
+})();
+</script>
