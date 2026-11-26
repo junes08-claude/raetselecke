@@ -797,7 +797,7 @@ header .wrap { flex-wrap: nowrap; }
     }
     function submit() {
       if (cur.length < LEN) { toast("Zu wenig Buchstaben", 1400); return shake(); }
-      if (!ALLOWED.has(cur.toLowerCase())) { toast("Dieses Wort kenne ich nicht", 1400); return shake(); }
+      if (!ALLOWED.has(cur.toLowerCase()) && (!/[AEIOUÄÖÜY]/.test(cur) || /(.)\1\1/.test(cur))) { toast("Das sieht nicht nach einem Wort aus", 1400); return shake(); }
       if (cfg.hard) { var h = hardCheck(cur); if (h) { toast("Schwer-Regel: " + h, 2000); return shake(); } }
       var r = st.guesses.length, guess = cur, ev = evaluate(guess);
       busy = true; cur = ""; st.guesses.push(guess);
