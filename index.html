@@ -1,6 +1,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Rätselecke</title>
+<meta name="description" content="Jeden Tag ein neues Rätsel: Wort-Raten, Vier Gruppen, Zahlenschloss, Zielzahl, Länder-, Hauptstädte- und Flaggen-Quiz. Kostenlos und ohne Anmeldung.">
+<meta name="theme-color" content="#FAF7F2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#15131F" media="(prefers-color-scheme: dark)">
+<meta property="og:title" content="Rätselecke">
+<meta property="og:description" content="Jeden Tag ein neues Rätsel. Wörter, Zahlen und Geografie, kostenlos und ohne Anmeldung.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://junes08-claude.github.io/raetselecke/vorschau.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Rätselecke">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -507,6 +520,9 @@ body.intro-in > main { animation-delay: .12s; } body.intro-in > footer { animati
 .zz-log li { padding: 4px 10px; border-radius: 999px; background: var(--primary-soft); color: var(--primary); font-weight: 700; font-size: 0.9rem; animation: popIn .3s ease; }
 .zz-log li.sol { background: var(--key); color: var(--fg); }
 @media (max-width: 400px) { .zz-op { width: 52px; height: 48px; } }
+
+/* Handy: kein Doppeltipp-Zoom, kein grauer Tipp-Blitz */
+button, a, .key, .vg-word, .zz-tile, .qz-opt { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 </style>
 
 <script>
@@ -989,6 +1005,7 @@ body.intro-in > main { animation-delay: .12s; } body.intro-in > footer { animati
   async function play() {
     while (true) {
       await wait(3500);
+      while (document.hidden || document.getElementById("view-home").hidden) await wait(1000);
       rows.forEach(function (row) { Array.prototype.forEach.call(row.children, function (t) { t.textContent = ""; t.className = "tile"; }); });
       await wait(500);
       for (var ri = 0; ri < guesses.length; ri++) {
@@ -1481,7 +1498,10 @@ body.intro-in > main { animation-delay: .12s; } body.intro-in > footer { animati
     $("ld-form").addEventListener("submit", submit);
     var bar = ModeBar($("ld-modes"), "land", start);
     card();
-    fetch("laender.json").then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (j) {
+    var loading = false;
+    function ensure() {
+      if (data || loading) return; loading = true;
+      loadLand().then(function (j) {
       data = j;
       j.all.forEach(function (c) { byCode[c.c] = c; c.n.forEach(function (n) { byName[norm(n)] = c.c; }); });
       j.answers.forEach(function (a) { byAnswer[a.c] = a; });
@@ -1489,8 +1509,9 @@ body.intro-in > main { animation-delay: .12s; } body.intro-in > footer { animati
       var dl = $("ld-list");
       j.all.map(function (c) { return c.n[0]; }).sort(function (a, b) { return a.localeCompare(b, "de"); }).forEach(function (n) { var o = document.createElement("option"); o.value = n; dl.appendChild(o); });
       var p = bar.get(); start(p.mode, p.diff);
-    }).catch(function () { toast("Die Länderdaten konnten nicht geladen werden. Lade die Seite neu."); });
-    return { view: "view-land", key: function () {} };
+    }).catch(function () { loading = false; LANDDATA = null; toast("Die Länderdaten konnten nicht geladen werden. Lade die Seite neu."); });
+    }
+    return { view: "view-land", key: function () {}, enter: ensure };
   })();
 
   // ================= Vier Gruppen =================
@@ -1964,4 +1985,9 @@ body.intro-in > main { animation-delay: .12s; } body.intro-in > footer { animati
     }
   }
 })();
+</script>
+<script>
+if ("serviceWorker" in navigator && /github\.io$/.test(location.hostname)) {
+  window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
+}
 </script>
