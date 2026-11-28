@@ -1,7 +1,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Rätselecke</title>
-<meta name="description" content="Jeden Tag ein neues Rätsel: Wort-Raten, Vier Gruppen, Zahlenschloss, Zielzahl, Länder-, Hauptstädte- und Flaggen-Quiz. Kostenlos und ohne Anmeldung.">
+<meta name="description" content="Jeden Tag ein neues Rätsel: Wort-Raten, Vier Gruppen, Zahlenschloss, Zielzahl, Mini-Sudoku, Einzelstück, Länder-, Hauptstädte- und Flaggen-Quiz. Kostenlos und ohne Anmeldung.">
 <meta name="theme-color" content="#FAF7F2" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#15131F" media="(prefers-color-scheme: dark)">
 <meta property="og:title" content="Rätselecke">
@@ -411,7 +411,8 @@ body.intro-in > main { animation-delay: .12s; } body.intro-in > footer { animati
 .cards { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
 @media (max-width: 520px) { .cards { grid-template-columns: 1fr; } .vg-grid { gap: 5px; } .vg-btn { padding: 9px 14px; font-size: 0.9rem; } }
 @media (prefers-reduced-motion: reduce) { .vg-word.hop, .vg-word.shake, .vg-solved { animation: none; } }
-.dist.lab .bar { grid-template-columns: 4.8em 1fr; }
+.dist.lab .bar { grid-template-columns: 7em 1fr; }
+.dist .bar > span:first-child { white-space: nowrap; }
 
 /* ---------- Ordner (Startseite) ---------- */
 .folders { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
@@ -498,6 +499,13 @@ body.intro-in > main { animation-delay: .12s; } body.intro-in > footer { animati
 .qz-dots i.y { background: var(--secondary); }
 @media (max-width: 400px) { .qz-options { gap: 6px; } .qz-opt { min-height: 50px; font-size: 0.92rem; } }
 
+.qz-card .qflag.loading { width: min(220px, 60vw); aspect-ratio: 4 / 3; border-radius: 6px; background: linear-gradient(90deg, var(--key) 30%, var(--bg) 50%, var(--key) 70%); background-size: 300% 100%; animation: shimmer 1.1s linear infinite; }
+.qz-card .qflag svg { animation: flagIn .35s ease; }
+@keyframes shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
+@keyframes flagIn { from { opacity: 0; transform: scale(.94) rotate(-1deg); } to { opacity: 1; transform: none; } }
+.qflag-off { margin: 0; padding: 30px 12px; color: var(--muted); font-size: 0.9rem; }
+@media (prefers-reduced-motion: reduce) { .qz-card .qflag.loading, .qz-card .qflag svg { animation: none; } }
+
 /* ---------- Zielzahl ---------- */
 .zz-target { display: grid; justify-items: center; gap: 2px; padding: 12px 28px; border-radius: 18px; background: var(--secondary); color: #fff; box-shadow: 0 14px 28px -20px rgba(15,118,110,.9); }
 .zz-target small { font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 700; opacity: .85; }
@@ -521,8 +529,312 @@ body.intro-in > main { animation-delay: .12s; } body.intro-in > footer { animati
 .zz-log li.sol { background: var(--key); color: var(--fg); }
 @media (max-width: 400px) { .zz-op { width: 52px; height: 48px; } }
 
+/* ---------- Overlay (Ergebnis, Statistik) ---------- */
+html.modal-open { overflow: hidden; }
+.rmodal { position: fixed; inset: 0; z-index: 55; display: grid; place-items: center; padding: 16px; }
+.rm-back { position: absolute; inset: 0; background: rgba(21,19,31,.55); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); opacity: 0; transition: opacity .25s ease; }
+.rm-sheet { position: relative; width: min(500px, 100%); max-height: calc(100dvh - 32px); overflow: auto; overscroll-behavior: contain; background: var(--surface); border-radius: 22px; box-shadow: 0 30px 70px -20px rgba(0,0,0,.55); opacity: 0; transform: translateY(24px) scale(.96); transition: transform .35s cubic-bezier(.2,1.2,.4,1), opacity .2s ease; }
+.rmodal.open .rm-back { opacity: 1; }
+.rmodal.open .rm-sheet { opacity: 1; transform: none; }
+.rmodal.closing .rm-sheet { transition-duration: .22s; transition-timing-function: ease-in; }
+.rm-grip { display: none; }
+.rm-close { position: absolute; top: 10px; right: 10px; z-index: 2; width: 40px; height: 40px; border-radius: 50%; border: 0; background: var(--key); color: var(--fg); font-size: 1.5rem; line-height: 1; cursor: pointer; transition: transform .2s ease, background .2s ease; }
+.rm-close:hover { transform: rotate(90deg); background: var(--primary-soft); color: var(--primary); }
+.rm-body { padding: 26px 22px 22px; }
+.rm-body.result { width: 100%; border: 0; border-radius: 0; background: none; text-align: left; }
+.rm-body.result h2 { padding-right: 40px; }
+.r-badge { width: 64px; height: 64px; border-radius: 18px; display: grid; place-items: center; font-size: 2rem; font-weight: 800; color: #fff; background: var(--secondary); box-shadow: 0 10px 24px -12px rgba(15,118,110,.9); }
+.result.lost .r-badge { background: var(--tile-absent); box-shadow: none; }
+.result.lost h2 { color: var(--fg); }
+.rmodal.open .r-badge { animation: badgeIn .6s cubic-bezier(.3,1.6,.5,1) .1s both; }
+.rmodal.open .rm-body > *:not(.r-badge) { animation: rise2 .45s ease both; }
+.rmodal.open .rm-body > :nth-child(2) { animation-delay: .12s; } .rmodal.open .rm-body > :nth-child(3) { animation-delay: .17s; }
+.rmodal.open .rm-body > :nth-child(4) { animation-delay: .22s; } .rmodal.open .rm-body > :nth-child(5) { animation-delay: .27s; }
+.rmodal.open .rm-body > :nth-child(6) { animation-delay: .32s; } .rmodal.open .rm-body > :nth-child(7) { animation-delay: .37s; }
+@keyframes badgeIn { from { transform: scale(.2) rotate(-25deg); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes rise2 { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.result.cheer .r-badge { animation: badgeIn .6s cubic-bezier(.3,1.6,.5,1) .1s both, wiggle .6s ease .75s; }
+@keyframes wiggle { 25% { transform: rotate(-10deg) scale(1.08); } 75% { transform: rotate(8deg) scale(1.04); } }
+.stats > div { background: var(--bg); border-radius: 12px; padding: 8px 4px; }
+.dist .fill { transition: width .6s cubic-bezier(.2,.9,.3,1); }
+.dist .fill.now { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--secondary); }
+.rm-body .result-actions .btns { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+.rm-body .result-actions .btns button { padding: 13px 10px; }
+@media (max-width: 430px) { .rm-body .result-actions .btns { grid-template-columns: 1fr; } }
+.r-inline { width: min(520px, 100%); display: flex; align-items: center; gap: 12px; padding: 12px 12px 12px 14px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); animation: viewIn .4s ease; }
+.ri-icon { flex: none; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--secondary); color: #fff; font-weight: 800; font-size: 1.2rem; }
+.r-inline.lost .ri-icon { background: var(--tile-absent); }
+.ri-text { flex: 1; min-width: 0; display: grid; line-height: 1.25; }
+.ri-text b { font-family: var(--font-display); font-weight: 800; }
+.ri-text small { color: var(--muted); font-size: 0.82rem; }
+.ri-text small b { font-family: var(--font-body); font-variant-numeric: tabular-nums; font-weight: 700; color: var(--fg); }
+.ri-open { flex: none; font: inherit; font-weight: 700; font-size: 0.92rem; border: 0; border-radius: 10px; padding: 10px 14px; background: var(--primary); color: #fff; cursor: pointer; position: relative; overflow: hidden; transition: transform .12s ease; }
+.ri-open:active { transform: scale(.95); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .ri-open { color: #15131F; } }
+:root[data-theme="dark"] .ri-open { color: #15131F; }
+@media (max-width: 560px) {
+  .rmodal { place-items: end center; padding: 0; }
+  .rm-sheet { width: 100%; max-height: 92dvh; border-radius: 22px 22px 0 0; transform: translateY(100%); opacity: 1; padding-bottom: env(safe-area-inset-bottom, 0px); }
+  .rm-grip { display: block; width: 42px; height: 5px; border-radius: 9px; background: var(--line); margin: 10px auto 0; }
+  .rm-body { padding-top: 14px; }
+  .rmodal.closing .rm-sheet { opacity: 1; }
+  .ri-text small { font-size: 0.78rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rm-back, .rm-sheet { transition: none; }
+  .rmodal.open .r-badge, .rmodal.open .rm-body > *, .result.cheer .r-badge, .r-inline { animation: none; }
+}
+
+/* ---------- Mini-Sudoku ---------- */
+:root { --su-thin: #CFC8BD; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --su-thin: #4A4562; } }
+:root[data-theme="dark"] { --su-thin: #4A4562; }
+.su-info { width: min(400px, 100%); display: flex; justify-content: space-between; align-items: center; font-size: 0.92rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.su-time { font-weight: 700; color: var(--fg); padding: 4px 12px; border-radius: 999px; background: var(--key); }
+.su-time::before { content: "⏱ "; }
+.su-grid { --n: 6; width: min(400px, 100%, calc(100dvh - 360px)); min-width: 240px; aspect-ratio: 1; display: grid; grid-template-columns: repeat(var(--n), 1fr); grid-template-rows: repeat(var(--n), 1fr); border: 3px solid var(--fg); border-radius: 14px; overflow: hidden; background: var(--surface); }
+.su-cell { position: relative; border: 0; box-shadow: inset -1px -1px 0 var(--su-thin); background: var(--surface); color: var(--primary); font-family: var(--font-display); font-weight: 600; font-size: clamp(1.3rem, 6.5vw, 2rem); font-variant-numeric: tabular-nums; padding: 0; cursor: pointer; display: grid; place-items: center; transition: background .15s ease, color .15s ease; }
+.n4 .su-cell { font-size: clamp(1.6rem, 9vw, 2.6rem); }
+.su-cell.lc { box-shadow: inset 0 -1px 0 var(--su-thin); } .su-cell.lr { box-shadow: inset -1px 0 0 var(--su-thin); } .su-cell.lc.lr { box-shadow: none; }
+.su-cell.bR.lr, .su-cell.bB.lc { box-shadow: none; } .su-cell.bR:not(.bB):not(.lr) { box-shadow: inset 0 -1px 0 var(--su-thin); } .su-cell.bB:not(.bR):not(.lc) { box-shadow: inset -1px 0 0 var(--su-thin); } .su-cell.bR.bB { box-shadow: none; }
+.su-cell.bR { border-right: 3px solid var(--fg); }
+.su-cell.bB { border-bottom: 3px solid var(--fg); }
+.su-cell.given { color: var(--fg); font-weight: 800; cursor: default; }
+.su-cell.peer { background: var(--primary-soft); }
+.su-cell.same { background: color-mix(in srgb, var(--accent) 35%, var(--surface)); }
+.su-cell.sel { background: var(--accent); color: var(--on-accent); }
+.su-cell.bad { color: #C62828; background: color-mix(in srgb, #E53935 16%, var(--surface)); }
+.su-cell.bad.sel { background: #E53935; color: #fff; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .su-cell.bad { color: #FF8A80; } }
+:root[data-theme="dark"] .su-cell.bad { color: #FF8A80; }
+.su-cell.reveal { color: var(--secondary); }
+.su-cell.pop { animation: suPop .3s cubic-bezier(.3,1.6,.5,1); }
+@keyframes suPop { 0% { transform: scale(.4); } 100% { transform: none; } }
+.su-cell.flash { animation: suFlash .55s ease; }
+@keyframes suFlash { 40% { background: var(--secondary); color: #fff; transform: scale(.92); } }
+.su-grid.won .su-cell { animation: suWin .7s ease var(--d) backwards; background: color-mix(in srgb, var(--secondary) 18%, var(--surface)); }
+@keyframes suWin { 0% { transform: none; } 35% { transform: translateY(-6px) scale(1.06); background: var(--secondary); color: #fff; } 100% { background: color-mix(in srgb, var(--secondary) 18%, var(--surface)); } }
+.su-grid.enter .su-cell { animation: suIn .4s ease var(--d) backwards; }
+@keyframes suIn { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
+.su-notes { display: grid; grid-template-columns: repeat(var(--n), 1fr); width: 100%; height: 100%; padding: 2px; }
+.su-notes i { font-style: normal; font-family: var(--font-body); font-size: clamp(0.5rem, 2.2vw, 0.72rem); font-weight: 700; color: var(--muted); display: grid; place-items: center; line-height: 1; }
+.su-pad { width: min(400px, 100%); display: grid; grid-template-columns: repeat(var(--k, 7), 1fr); gap: 6px; }
+.su-key { height: 56px; font-size: 1.4rem; font-family: var(--font-display); display: grid; place-items: center; align-content: center; gap: 0; line-height: 1; }
+.su-key small { font-family: var(--font-body); font-size: 0.62rem; color: var(--muted); font-weight: 700; margin-top: 2px; }
+.su-key.full { opacity: .45; }
+.su-key.del { font-size: 1.2rem; }
+.su-mini { display: grid; grid-template-columns: repeat(3, 20px); gap: 2px; }
+.su-mini b { width: 20px; height: 20px; font-size: .72rem; border-radius: 4px; background: var(--bg); color: var(--fg); border: 1px solid var(--line); }
+.su-mini b.on { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.card:hover .su-mini b.on { animation: bob .5s ease; }
+@media (max-height: 760px) and (max-width: 560px) { .su-key { height: 48px; } .su-grid { width: min(400px, 100%, calc(100dvh - 330px)); } }
+@media (prefers-reduced-motion: reduce) { .su-cell.pop, .su-cell.flash, .su-grid.won .su-cell, .su-grid.enter .su-cell { animation: none; } }
+
+/* ---------- Statistik ---------- */
+.stats-btn { width: 38px; height: 38px; border-radius: 50%; border: 0; background: var(--primary-soft); color: var(--primary); display: grid; place-items: center; cursor: pointer; transition: transform .2s ease; }
+.stats-btn svg { width: 18px; height: 18px; fill: currentColor; }
+.stats-btn:hover { transform: translateY(-2px); }
+.stats-btn:hover rect { animation: barUp .5s ease; transform-origin: bottom; transform-box: fill-box; }
+.stats-btn:hover rect:nth-child(2) { animation-delay: .07s; } .stats-btn:hover rect:nth-child(3) { animation-delay: .14s; }
+@keyframes barUp { 50% { transform: scaleY(.4); } }
+nav ul { align-items: center; }
+.today { margin-top: 18px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font: inherit; text-align: left; color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px; cursor: pointer; max-width: 100%; transition: transform .2s ease, box-shadow .2s ease; }
+.today:hover { transform: translateY(-2px); box-shadow: 0 12px 24px -18px rgba(30,27,46,.6); }
+.td-dots { display: flex; gap: 4px; }
+.td-dots i { width: 12px; height: 12px; border-radius: 4px; background: var(--key); transition: background .3s ease; }
+.td-dots i.on.w { background: var(--primary); } .td-dots i.on.z { background: var(--secondary); } .td-dots i.on.g { background: var(--accent); }
+.td-text { font-size: 0.92rem; color: var(--muted); }
+.td-text b { color: var(--fg); }
+.td-more { font-weight: 700; color: var(--primary); font-size: 0.9rem; }
+.st-title { font-family: var(--font-display); font-weight: 800; font-size: 1.6rem; color: var(--primary); margin: 0 40px 16px 0; }
+.st-top { display: flex; gap: 18px; align-items: center; }
+.st-ring { position: relative; flex: none; width: 96px; height: 96px; display: grid; place-items: center; align-content: center; }
+.st-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.st-ring circle { fill: none; stroke: var(--key); stroke-width: 8; }
+.st-ring circle.pr { stroke: var(--secondary); stroke-linecap: round; transition: stroke-dashoffset 1s cubic-bezier(.3,.9,.3,1); }
+.st-ring b { position: relative; font-family: var(--font-display); font-size: 1.7rem; line-height: 1; }
+.st-ring b small { font-size: 0.9rem; color: var(--muted); }
+.st-ring > span { position: relative; font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; font-weight: 700; }
+.st-streak { display: flex; gap: 10px; align-items: center; line-height: 1.25; }
+.st-streak b { font-family: var(--font-display); font-size: 2rem; color: var(--fg); }
+.st-streak small { display: block; color: var(--muted); font-size: 0.85rem; }
+.st-flame { font-size: 2.2rem; transform-origin: 50% 90%; }
+.rmodal.open .st-flame { animation: flame 1.6s ease-in-out infinite; }
+.st-flame.off { filter: grayscale(1); opacity: .4; animation: none !important; }
+@keyframes flame { 0%, 100% { transform: rotate(-4deg) scale(1); } 50% { transform: rotate(4deg) scale(1.1); } }
+.st-week { list-style: none; margin: 18px 0 0; padding: 0; display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; text-align: center; font-size: 0.75rem; color: var(--muted); }
+.st-week i { display: block; height: 30px; border-radius: 9px; background: var(--key); margin-bottom: 3px; }
+.st-week li.on i { background: var(--accent); }
+.st-week li.now span { color: var(--fg); font-weight: 700; }
+.st-week li.now i { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--primary); }
+.rmodal.open .st-week li.on i { animation: popIn .4s cubic-bezier(.3,1.6,.5,1) calc(.3s + var(--i) * .06s) both; }
+.st-hint { margin: 12px 0 4px; font-size: 0.92rem; color: var(--muted); }
+.st-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.st-table th, .st-table td { padding: 7px 4px; border-bottom: 1px solid var(--line); }
+.st-table th { text-align: left; font-weight: 700; }
+.st-table td { text-align: center; color: var(--muted); }
+.st-table thead td, .st-table thead th { font-size: 0.72rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.st-table a { display: flex; align-items: center; gap: 8px; text-decoration: none; }
+.st-table a:hover { color: var(--primary); }
+.rmodal.open .st-table tbody tr { animation: rise2 .4s ease calc(.25s + var(--i) * .04s) both; }
+.st-dot { flex: none; width: 20px; height: 20px; border-radius: 6px; display: grid; place-items: center; font-size: 0.72rem; font-weight: 800; color: #fff; border: 2px solid var(--line); }
+.st-dot.won { border: 0; background: var(--secondary); } .st-dot.lost { border: 0; background: var(--tile-absent); }
+.r-all { justify-self: start; font: inherit; font-weight: 700; font-size: 0.92rem; color: var(--primary); background: none; border: 0; padding: 4px 0; cursor: pointer; }
+.r-all:hover { text-decoration: underline; }
+@media (max-width: 380px) { header .logo-text { display: none; } }
+@media (max-width: 430px) {
+  .st-table thead td:nth-child(5), .st-table tbody td:nth-child(5) { display: none; }
+  .st-top { gap: 12px; } .st-ring { width: 84px; height: 84px; }
+  header .wrap { flex-wrap: nowrap; gap: 8px; } header .logo { font-size: 1.1rem; gap: 7px; } .logo-mark { grid-template-columns: repeat(2, 11px); gap: 2px; } .logo-mark span { width: 11px; height: 11px; }
+  nav ul { gap: 0; flex-wrap: nowrap; } nav a { padding: 6px 7px; font-size: 0.92rem; }
+  .stats-btn { width: 34px; height: 34px; }
+}
+@media (prefers-reduced-motion: reduce) { .rmodal.open .st-flame, .rmodal.open .st-week li.on i, .rmodal.open .st-table tbody tr { animation: none; } .st-ring circle.pr { transition: none; } }
+
+/* ---------- Mehr Bewegung ---------- */
+.toast.show { animation: toastIn .3s cubic-bezier(.3,1.5,.5,1); }
+.toast.bye { animation: toastOut .18s ease forwards; }
+@keyframes toastIn { from { opacity: 0; transform: translate(-50%, -10px) scale(.9); } to { opacity: 1; transform: translate(-50%, 0); } }
+@keyframes toastOut { to { opacity: 0; transform: translate(-50%, -6px) scale(.96); } }
+/* Seitenwechsel: tiefer rein von rechts, zurück von links */
+.nav-fwd .game:not([hidden]) .game-wrap, .nav-fwd .cat:not([hidden]) .cat-head { animation: fromRight .4s cubic-bezier(.2,.9,.3,1) both; }
+.nav-back .cat:not([hidden]) .cat-head, .nav-back #view-home:not([hidden]) { animation: fromLeft .4s cubic-bezier(.2,.9,.3,1) both; }
+@keyframes fromRight { from { opacity: 0; transform: translateX(36px); } to { opacity: 1; transform: none; } }
+@keyframes fromLeft { from { opacity: 0; transform: translateX(-36px); } to { opacity: 1; transform: none; } }
+.cat:not([hidden]) .cat-head h1 { animation: titleIn .55s cubic-bezier(.3,1.4,.5,1) .05s both; }
+@keyframes titleIn { from { opacity: 0; transform: translateY(16px) scale(.96); letter-spacing: .04em; } to { opacity: 1; transform: none; } }
+.cat:not([hidden]) .card:nth-child(5) { animation-delay: .32s; }
+/* Startseite: Ordner fliegen gestaffelt rein */
+#view-home:not([hidden]) .folder { animation: folderIn .55s cubic-bezier(.3,1.3,.5,1) both; }
+#view-home:not([hidden]) .folder:nth-child(2) { animation-delay: .08s; } #view-home:not([hidden]) .folder:nth-child(3) { animation-delay: .16s; }
+@keyframes folderIn { from { opacity: 0; transform: translateY(24px) rotate(-2deg); } to { opacity: 1; transform: none; } }
+#view-home:not([hidden]) .today { animation: rise2 .5s ease .2s both; }
+/* Knöpfe: kleiner Federeffekt */
+.seg button:active, .vg-btn:not(:disabled):active, .zz-op:active, .su-key:active, .stats-btn:active { transform: scale(.92); }
+.seg button { position: relative; overflow: hidden; }
+.cta { transition: transform .2s cubic-bezier(.3,1.5,.5,1), box-shadow .12s ease; }
+.cta span[aria-hidden] { display: inline-block; transition: transform .2s ease; }
+.cta:hover span[aria-hidden], .play:hover span[aria-hidden], .r-all:hover { transform: translateX(4px); }
+.play span[aria-hidden] { display: inline-block; transition: transform .2s ease; }
+.r-all { transition: transform .2s ease; }
+@media (prefers-reduced-motion: reduce) {
+  .toast.show, .toast.bye, .nav-fwd .game:not([hidden]) .game-wrap, .nav-fwd .cat:not([hidden]) .cat-head, .nav-back .cat:not([hidden]) .cat-head, .nav-back #view-home:not([hidden]),
+  .cat:not([hidden]) .cat-head h1, #view-home:not([hidden]) .folder, #view-home:not([hidden]) .today { animation: none; }
+}
+
+/* ---------- Einzelstück ---------- */
+.folders { grid-template-columns: repeat(4, 1fr); }
+@media (max-width: 960px) { .folders { grid-template-columns: repeat(2, 1fr); gap: 26px 18px; } }
+@media (max-width: 760px) { .folders { grid-template-columns: 1fr; } }
+.folder.f-m { background: linear-gradient(160deg, #0B6E99, #08426B); }
+.folder-icon.gem b { width: 44px; height: 44px; font-size: 1.5rem; background: rgba(255,255,255,.18); animation: gemBob 3s ease-in-out infinite; }
+@keyframes gemBob { 50% { transform: translateY(-5px) rotate(8deg); } }
+#view-home:not([hidden]) .folder:nth-child(4) { animation-delay: .24s; }
+.td-dots i.on.m { background: #0B6E99; }
+.es-modebar .diff { display: none !important; }
+.es-cats { width: min(560px, 100%); display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.es-cats button { font: inherit; display: grid; justify-items: center; gap: 0; padding: 10px 6px; border-radius: 14px; border: 2px solid var(--line); background: var(--surface); color: var(--fg); cursor: pointer; transition: transform .2s cubic-bezier(.3,1.5,.5,1), border-color .2s ease, background .2s ease; position: relative; overflow: hidden; }
+.es-cats button span { font-size: 1.5rem; line-height: 1.2; transition: transform .3s cubic-bezier(.3,1.6,.5,1); }
+.es-cats button b { font-family: var(--font-display); font-size: 0.98rem; }
+.es-cats button small { font-size: 0.7rem; color: var(--muted); line-height: 1.2; text-align: center; min-height: 2.4em; }
+.es-cats button:hover { transform: translateY(-2px); }
+.es-cats button:hover span { transform: scale(1.2) rotate(-8deg); }
+.es-cats button[aria-pressed="true"] { border-color: var(--primary); background: var(--primary-soft); }
+.es-cats button[aria-pressed="true"] span { transform: scale(1.15); }
+.es-stage { --sky1: #0B6E99; --sky2: #052F4D; position: relative; width: min(560px, 100%); min-height: 430px; border-radius: 22px; overflow: hidden; display: grid; place-items: center; padding: 18px 14px 26px; background: linear-gradient(180deg, var(--sky1), var(--sky2)); box-shadow: 0 24px 50px -30px rgba(5,47,77,.9); transition: background .4s ease; }
+.es-stage[data-cat="geo"] { --sky1: #E9C46A; --sky2: #C2873A; }
+.es-stage[data-cat="mc"] { --sky1: #7EC8F2; --sky2: #B8E2FA; }
+.es-stage.swap .es-card { animation: cardSwap .5s cubic-bezier(.3,1.3,.5,1); }
+@keyframes cardSwap { from { opacity: 0; transform: translateY(30px) scale(.94); } to { opacity: 1; transform: none; } }
+.es-scene { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.es-scene > * { position: absolute; }
+/* Meer */
+.es-scene .ray { top: -20%; width: 70px; height: 140%; background: linear-gradient(180deg, rgba(255,255,255,.22), transparent 70%); transform-origin: top; animation: ray 7s ease-in-out infinite; }
+.es-scene .r1 { left: 12%; transform: rotate(14deg); } .es-scene .r2 { left: 46%; width: 40px; transform: rotate(8deg); animation-delay: -2s; } .es-scene .r3 { left: 76%; transform: rotate(18deg); animation-delay: -4s; }
+@keyframes ray { 50% { opacity: .35; } }
+.es-scene .bubble { bottom: -30px; width: var(--s); height: var(--s); border-radius: 50%; border: 2px solid rgba(255,255,255,.55); background: radial-gradient(circle at 30% 30%, rgba(255,255,255,.6), rgba(255,255,255,.05) 60%); animation: bubble linear infinite; }
+@keyframes bubble { from { transform: translate(0, 0); opacity: 0; } 10% { opacity: 1; } 50% { transform: translate(12px, -240px); } to { transform: translate(-6px, -500px); opacity: 0; } }
+.es-scene .fish { width: 46px; left: -60px; animation: swim linear infinite; }
+.es-scene .fish.rev { left: auto; right: -60px; transform: scaleX(-1); animation-name: swimRev; }
+@keyframes swim { from { translate: 0 0; } 50% { translate: calc(320px + 20vw) 14px; } to { translate: calc(640px + 40vw) 0; } }
+@keyframes swimRev { from { translate: 0 0; } 50% { translate: calc(-320px - 20vw) -12px; } to { translate: calc(-640px - 40vw) 0; } }
+.es-scene .weed { bottom: 10px; width: 10px; border-radius: 10px 10px 0 0; background: linear-gradient(#2AD4A0, #0F766E); transform-origin: bottom; animation: sway 3.2s ease-in-out infinite alternate; }
+@keyframes sway { from { transform: rotate(-9deg); } to { transform: rotate(9deg); } }
+.es-scene .sandbed { left: 0; right: 0; bottom: 0; height: 22px; background: #E7C98A; border-radius: 50% 50% 0 0 / 14px 14px 0 0; }
+/* Geografie */
+.es-scene .grid { inset: 0; background-image: linear-gradient(rgba(255,255,255,.22) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.22) 1px, transparent 1px); background-size: 36px 36px; animation: gridMove 20s linear infinite; }
+@keyframes gridMove { to { background-position: 36px 36px; } }
+.es-scene .globe { right: -30px; bottom: -30px; width: 190px; height: 190px; opacity: .55; }
+.es-scene .globe circle, .es-scene .globe ellipse, .es-scene .globe line { fill: none; stroke: #5A3E12; stroke-width: 2; }
+.es-scene .globe .m { transform-origin: 60px 60px; animation: meridian 6s linear infinite; } .es-scene .globe .m2 { animation-delay: -3s; }
+.es-scene .plane { width: 34px; top: 12%; left: -40px; animation: fly 12s linear infinite; }
+@keyframes fly { from { transform: translate(0, 40px) rotate(8deg); } to { transform: translate(calc(560px + 40px), -20px) rotate(-6deg); } }
+.es-scene .gpin { width: 16px; height: 16px; border-radius: 50% 50% 50% 0; background: #B3261E; transform: rotate(-45deg); animation: pinDrop 5s ease-in-out infinite; }
+/* Minecraft */
+.es-scene .sun { top: 22px; right: 30px; width: 46px; height: 46px; background: #FFE066; box-shadow: 0 0 0 6px rgba(255,224,102,.35); animation: sunPulse 4s ease-in-out infinite; }
+@keyframes sunPulse { 50% { box-shadow: 0 0 0 12px rgba(255,224,102,.2); } }
+.es-scene .cloud { left: -140px; width: var(--w); height: 22px; background: #fff; box-shadow: 18px -14px 0 -2px #fff, 40px 0 0 0 #fff; opacity: .9; animation: cloud linear infinite; }
+@keyframes cloud { to { transform: translateX(calc(560px + 300px)); } }
+.es-scene .ground { left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(16, 1fr); }
+.es-scene .blk { aspect-ratio: 1; background: linear-gradient(#5DBB46 0 28%, #3F8F2E 28% 36%, #8B5A2B 36%); box-shadow: inset 0 0 0 2px rgba(0,0,0,.12); }
+.es-scene .blk.stone { background: linear-gradient(#5DBB46 0 28%, #3F8F2E 28% 36%, #8E8E8E 36%); }
+.es-scene .float { width: 34px; height: 34px; box-shadow: inset 0 0 0 3px rgba(0,0,0,.18); animation: blockBob 3.4s ease-in-out infinite; }
+.es-scene .float.dia { background: repeating-linear-gradient(45deg, #8E8E8E 0 6px, #5FE3D6 6px 10px); }
+.es-scene .float.gold { background: #F5C542; }
+.es-scene .float.grass { background: linear-gradient(#5DBB46 0 30%, #8B5A2B 30%); }
+.es-scene .float.tnt { background: linear-gradient(#D93A2B 0 35%, #F2EFE6 35% 65%, #D93A2B 65%); }
+@keyframes blockBob { 50% { transform: translateY(-12px) rotate(8deg); } }
+/* Karte */
+.es-card { position: relative; z-index: 2; width: 100%; max-width: 470px; display: grid; gap: 14px; padding: 18px; border-radius: 18px; background: color-mix(in srgb, var(--surface) 90%, transparent); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); box-shadow: 0 18px 40px -20px rgba(0,0,0,.5); animation: cardSwap .45s cubic-bezier(.3,1.3,.5,1); }
+.es-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 0.82rem; color: var(--muted); font-weight: 700; }
+.es-dots { display: flex; gap: 4px; }
+.es-dots i { width: 12px; height: 12px; border-radius: 50%; background: var(--key); transition: background .3s ease, transform .3s ease; }
+.es-dots i.cur { box-shadow: 0 0 0 2px var(--primary); }
+.es-dots i.t1 { background: #B9B4C7; } .es-dots i.t2 { background: #3B8BD9; } .es-dots i.t3 { background: #8A5CF6; } .es-dots i.t4 { background: linear-gradient(135deg, #5FE3D6, #B4A8F7, #F2B705); transform: scale(1.2); }
+.es-total { font-variant-numeric: tabular-nums; color: var(--fg); white-space: nowrap; }
+.es-total b { font-family: var(--font-display); color: var(--secondary); }
+.es-total.up b { display: inline-block; animation: totalUp .6s cubic-bezier(.3,1.6,.5,1); }
+@keyframes totalUp { 40% { transform: scale(1.25); color: var(--accent); } }
+.es-q { margin: 0; font-family: var(--font-display); font-weight: 800; font-size: clamp(1.3rem, 5vw, 1.65rem); line-height: 1.2; color: var(--primary); text-wrap: balance; }
+.es-tip { margin: -6px 0 0; font-size: 0.88rem; color: var(--muted); }
+.es-form { width: 100%; }
+.es-form input.shake { animation: shake .4s ease; border-color: #E53935; }
+.es-skip { justify-self: start; font: inherit; font-size: 0.85rem; color: var(--muted); background: none; border: 0; padding: 2px 0; cursor: pointer; text-decoration: underline; }
+.es-reveal { position: relative; display: grid; gap: 8px; padding: 14px; border-radius: 14px; background: var(--bg); animation: popIn .45s cubic-bezier(.3,1.5,.5,1); }
+.es-ans { font-family: var(--font-display); font-weight: 800; font-size: 1.7rem; line-height: 1.1; }
+.es-ans.skip { color: var(--muted); font-size: 1.3rem; }
+.es-rar { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.es-rar b { font-family: var(--font-display); font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+.es-rar span { font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; padding: 3px 9px; border-radius: 999px; background: var(--key); }
+.es-reveal.t2 .es-rar span { background: #3B8BD9; color: #fff; } .es-reveal.t3 .es-rar span { background: #8A5CF6; color: #fff; }
+.es-reveal.t4 .es-rar span { background: linear-gradient(90deg, #0F766E, #8A5CF6, #F2B705); color: #fff; animation: shine 1.4s ease-in-out infinite alternate; }
+.es-reveal.t4 { box-shadow: 0 0 0 2px #B4A8F7, 0 12px 30px -16px #8A5CF6; }
+@keyframes shine { to { filter: brightness(1.25) saturate(1.2); } }
+.es-meter { position: relative; height: 12px; border-radius: 99px; background: linear-gradient(90deg, #D8D3E4, #3B8BD9, #8A5CF6, #F2B705); margin: 4px 0 18px; }
+.es-meter i { position: absolute; top: 50%; left: 0; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; background: var(--surface); border: 4px solid var(--fg); animation: meter 1s cubic-bezier(.2,1.2,.4,1) .15s forwards; }
+@keyframes meter { to { left: var(--p); } }
+.es-meter span { position: absolute; top: 15px; font-size: 0.7rem; color: var(--muted); } .es-meter span:last-child { right: 0; }
+.es-top { margin: 0; font-size: 0.85rem; color: var(--muted); }
+.es-top small { font-variant-numeric: tabular-nums; }
+.es-next { justify-self: end; }
+.es-spark { position: absolute; left: 50%; top: 30%; width: 8px; height: 8px; border-radius: 2px; background: #F2B705; pointer-events: none; animation: esSpark .9s cubic-bezier(.2,.8,.4,1) forwards; }
+.es-spark:nth-child(3n) { background: #B4A8F7; } .es-spark:nth-child(3n+1) { background: #5FE3D6; }
+@keyframes esSpark { from { transform: translate(-50%, -50%) scale(1); opacity: 1; } to { transform: translate(var(--x), var(--y)) rotate(200deg) scale(.3); opacity: 0; } }
+.es-end p { margin: 0 0 6px; font-weight: 700; }
+.es-end ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.es-end li { display: grid; grid-template-columns: 1fr auto; gap: 0 10px; padding: 8px 10px; border-radius: 10px; background: var(--bg); border-left: 5px solid #B9B4C7; animation: rise2 .4s ease both; }
+.es-end li:nth-child(2) { animation-delay: .05s; } .es-end li:nth-child(3) { animation-delay: .1s; } .es-end li:nth-child(4) { animation-delay: .15s; } .es-end li:nth-child(5) { animation-delay: .2s; } .es-end li:nth-child(6) { animation-delay: .25s; } .es-end li:nth-child(7) { animation-delay: .3s; }
+.es-end li.t2 { border-color: #3B8BD9; } .es-end li.t3 { border-color: #8A5CF6; } .es-end li.t4 { border-color: #F2B705; }
+.es-end li span { grid-column: 1 / -1; font-size: 0.75rem; color: var(--muted); }
+.es-end li em { font-style: normal; font-size: 0.85rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+@media (max-width: 430px) { .es-stage { min-height: 400px; padding: 12px 10px 22px; border-radius: 18px; } .es-card { padding: 14px; } .es-cats button small { display: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .es-scene *, .es-card, .es-reveal, .es-stage.swap .es-card, .es-total.up b, .es-end li, .folder-icon.gem b, .es-reveal.t4 .es-rar span { animation: none !important; }
+  .es-meter i { left: var(--p); animation: none; }
+}
+
 /* Handy: kein Doppeltipp-Zoom, kein grauer Tipp-Blitz */
-button, a, .key, .vg-word, .zz-tile, .qz-opt { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+button, a, .key, .vg-word, .zz-tile, .qz-opt, .su-cell { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 </style>
 
 <script>
@@ -546,7 +858,7 @@ button, a, .key, .vg-word, .zz-tile, .qz-opt { touch-action: manipulation; -webk
   // Welle beim Anklicken
   document.addEventListener("pointerdown", function (e) {
     if (reduce) return;
-    var el = e.target.closest(".cta, .play, .key, .share, .ldform button, nav a, .back");
+    var el = e.target.closest(".cta, .play, .key, .share, .ldform button, .es-cats button, nav a, .back, .ri-open, .newbtn, .vg-btn, .zz-op, .qz-opt, .stats-btn, .today, .seg button");
     if (!el) return;
     var r = el.getBoundingClientRect(), s = Math.max(r.width, r.height) * 2.2, rp = document.createElement("span");
     rp.className = "ripple"; rp.style.width = rp.style.height = s + "px";
@@ -555,7 +867,9 @@ button, a, .key, .vg-word, .zz-tile, .qz-opt { touch-action: manipulation; -webk
     if (el.classList.contains("key")) { el.classList.remove("tap"); void el.offsetWidth; el.classList.add("tap"); }
   });
   // Intro einmal pro Besuch
-  var seen = false; try { seen = sessionStorage.getItem("raetselecke:intro") === "1"; sessionStorage.setItem("raetselecke:intro", "1"); } catch (e) {}
+  var seen = false, today = new Date().toDateString();
+  // Intro nur beim ersten Besuch am Tag (und nicht, wenn man direkt in ein Spiel springt)
+  try { seen = sessionStorage.getItem("raetselecke:intro") === "1" || localStorage.getItem("raetselecke:intro-tag") === today || /^#(?!top$|start$)./.test(location.hash); sessionStorage.setItem("raetselecke:intro", "1"); localStorage.setItem("raetselecke:intro-tag", today); } catch (e) {}
   if (reduce || seen) return;
   var o = document.createElement("div"); o.className = "intro"; o.setAttribute("aria-hidden", "true");
   var COLS = ["var(--secondary)", "var(--accent)", "var(--tile-absent)", "var(--primary)", "var(--secondary)", "var(--accent)", "var(--tile-absent)", "var(--secondary)", "var(--accent)", "var(--secondary)"];
@@ -614,12 +928,13 @@ button, a, .key, .vg-word, .zz-tile, .qz-opt { touch-action: manipulation; -webk
 
 <header>
   <div class="wrap">
-    <a class="logo" href="#top" aria-label="Rätselecke Startseite"><span class="logo-mark" aria-hidden="true"><span></span><span></span><span></span><span></span></span>Rätselecke</a>
+    <a class="logo" href="#top" aria-label="Rätselecke Startseite"><span class="logo-mark" aria-hidden="true"><span></span><span></span><span></span><span></span></span><span class="logo-text">Rätselecke</span></a>
     <nav aria-label="Hauptnavigation">
       <ul>
         <li><a href="#woerter">Wörter</a></li>
         <li><a href="#zahlen">Zahlen</a></li>
         <li><a href="#geografie">Geografie</a></li>
+        <li><button type="button" class="stats-btn" data-stats aria-label="Statistik"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="12" width="4" height="9" rx="1.5"/><rect x="10" y="6" width="4" height="15" rx="1.5"/><rect x="17" y="3" width="4" height="18" rx="1.5"/></svg></button></li>
       </ul>
     </nav>
   </div>
@@ -635,6 +950,7 @@ button, a, .key, .vg-word, .zz-tile, .qz-opt { touch-action: manipulation; -webk
         <p class="sub">Wörter, Zahlen und Geografie, kostenlos und ohne Anmeldung.</p>
         <a class="cta" href="#wort-raten">Rätsel des Tages spielen <span aria-hidden="true">→</span></a>
         <p class="cta-note">Um Mitternacht gibt es ein neues Rätsel.</p>
+        <button type="button" class="today" id="today" data-stats><span class="td-dots" aria-hidden="true"></span><span class="td-text"></span><span class="td-more">Statistik <span aria-hidden="true">→</span></span></button>
       </div>
       <div class="demo" aria-label="Beispiel: Wort-Raten mit drei Versuchen" role="img">
         <div class="row" data-row="0"></div>
@@ -665,13 +981,19 @@ button, a, .key, .vg-word, .zz-tile, .qz-opt { touch-action: manipulation; -webk
           <span class="folder-tab" aria-hidden="true"></span>
           <span class="folder-icon" aria-hidden="true"><b>1</b><b>2</b><b>3</b></span>
           <strong>Zahlen</strong>
-          <span class="folder-count">2 Spiele · Zahlenschloss, Zielzahl</span>
+          <span class="folder-count">3 Spiele · Zahlenschloss, Zielzahl, Mini-Sudoku</span>
         </a>
         <a class="folder f-g" href="#geografie">
           <span class="folder-tab" aria-hidden="true"></span>
           <span class="folder-icon globe" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17"/><ellipse class="spin" cx="20" cy="20" rx="7" ry="17"/><line x1="3" y1="20" x2="37" y2="20"/></svg></span>
           <strong>Geografie</strong>
           <span class="folder-count">3 Spiele · Länder, Hauptstädte, Flaggen</span>
+        </a>
+        <a class="folder f-m" href="#einzelstueck">
+          <span class="folder-tab" aria-hidden="true"></span>
+          <span class="folder-icon gem" aria-hidden="true"><b>💎</b></span>
+          <strong>Einzelstück</strong>
+          <span class="folder-count" id="es-status">Neu · Meer, Geografie, Minecraft</span>
         </a>
       </div>
     </div>
@@ -831,13 +1153,12 @@ button, a, .key, .vg-word, .zz-tile, .qz-opt { touch-action: manipulation; -webk
           <span class="status" id="zz-status">Neue Zielzahl wartet auf dich</span>
         </article>
         <article class="card">
-          <span class="chip m">Bald</span>
-          <div class="pic"><div class="mini" aria-hidden="true">
-            <b style="background:var(--primary)">+</b><b style="background:var(--secondary)">−</b><b style="background:var(--accent);color:var(--on-accent)">×</b><b style="background:var(--tile-absent)">÷</b>
-          </div></div>
-          <h3>Bald mehr</h3>
-          <p>Als Nächstes geplant: Mini-Sudoku.</p>
-          <span class="status">Ideensammlung</span>
+          <span class="chip z">Zahlen</span>
+          <div class="pic"><div class="mini su-mini" aria-hidden="true"><b>1</b><b></b><b>3</b><b></b><b class="on">2</b><b>4</b><b>4</b><b></b><b>1</b></div></div>
+          <h3>Mini-Sudoku</h3>
+          <p>Sudoku zum Zwischendurch: 4×4 oder 6×6, jede Zahl einmal pro Zeile, Spalte und Kasten.</p>
+          <a class="play" id="su-play" href="#sudoku">Jetzt spielen <span aria-hidden="true">→</span></a>
+          <span class="status" id="su-status">Neues Sudoku wartet auf dich</span>
         </article>
       </div></div>
   </section>
@@ -966,6 +1287,61 @@ button, a, .key, .vg-word, .zz-tile, .qz-opt { touch-action: manipulation; -webk
       </details>
     </div>
   </section>
+  <section id="view-sudoku" class="game" hidden aria-labelledby="su-title">
+    <div class="wrap game-wrap">
+      <div class="game-head">
+        <a href="#zahlen" class="back">← Zahlen</a>
+        <h1 id="su-title" class="game-title">Mini-Sudoku</h1>
+        <p class="game-sub" id="su-sub"></p>
+      </div>
+      <div class="modebar" id="su-modes"></div>
+      <div class="su-info"><span class="su-time" id="su-time" aria-label="Zeit">0:00</span><span class="su-left" id="su-left"></span></div>
+      <div class="su-grid" id="su-grid" role="grid" aria-label="Sudoku-Feld"></div>
+      <div class="su-pad" id="su-pad" aria-label="Zahlen"></div>
+      <div class="vg-actions" id="su-actions">
+        <button type="button" class="vg-btn" id="su-notes" aria-pressed="false">✎ Notizen</button>
+        <button type="button" class="vg-btn" id="su-hint">Tipp</button>
+        <button type="button" class="vg-btn" id="su-give">Aufgeben</button>
+      </div>
+      <div class="toast" id="su-toast" role="status" aria-live="polite"></div>
+      <div class="result" id="su-result" hidden></div>
+      <details class="howto">
+        <summary>So wird gespielt</summary>
+        <p>Fülle das Feld so, dass in jeder Zeile, jeder Spalte und jedem dick umrandeten Kasten jede Zahl genau einmal vorkommt. Tippe ein Feld an und dann eine Zahl.</p>
+        <p>Mit <b>Notizen</b> kannst du kleine Merkzahlen eintragen. Zahlen, die sich widersprechen, werden rot. Jedes Rätsel hat genau eine Lösung.</p>
+        <p><b>Täglich:</b> ein 6×6-Rätsel pro Tag. <b>Endlos:</b> Leicht ist 4×4, Mittel ist 6×6, Schwer ist 6×6 mit weniger Startzahlen.</p>
+        <p>Tastatur: Pfeiltasten bewegen, Ziffern tragen ein, Rücktaste löscht, N schaltet Notizen um.</p>
+      </details>
+    </div>
+  </section>
+  <section id="view-selten" class="game" hidden aria-labelledby="es-title">
+    <div class="wrap game-wrap">
+      <div class="game-head">
+        <a href="#start" class="back">← Startseite</a>
+        <h1 id="es-title" class="game-title">Einzelstück</h1>
+        <p class="game-sub" id="es-sub"></p>
+      </div>
+      <div class="modebar es-modebar" id="es-modes"></div>
+      <div class="es-cats" id="es-cats" role="group" aria-label="Welt wählen">
+        <button type="button" data-cat="meer"><span aria-hidden="true">🐠</span><b>Meer</b><small></small></button>
+        <button type="button" data-cat="geo"><span aria-hidden="true">🌍</span><b>Geografie</b><small></small></button>
+        <button type="button" data-cat="mc"><span aria-hidden="true">⛏️</span><b>Minecraft</b><small></small></button>
+      </div>
+      <div class="es-stage" id="es-stage">
+        <div class="es-scene" id="es-scene" aria-hidden="true"></div>
+        <div class="es-card" id="es-card" aria-live="polite"></div>
+      </div>
+      <div class="toast" id="es-toast" role="status" aria-live="polite"></div>
+      <div class="result" id="es-result" hidden></div>
+      <details class="howto">
+        <summary>So wird gespielt</summary>
+        <p>Du bekommst 7 Fragen. Tippe zu jeder eine Antwort ein, die stimmt, aber die möglichst wenige andere geben würden. „Hai“ ist richtig, aber langweilig. „Pfeilschwanzkrebs“ ist ein echtes Einzelstück!</p>
+        <p>Zu jeder Antwort siehst du, wie selten sie ist, zum Beispiel „1 zu 40“. Am Ende wird alles malgenommen. Je größer die Zahl, desto besser.</p>
+        <p>Wie selten eine Antwort ist, schätzt die Rätselecke aus einer festen Liste. Echte Antworten anderer Spieler werden nicht gezählt. Antworten, die nicht auf der Liste stehen, werden nicht angenommen.</p>
+        <p><b>Täglich:</b> pro Welt eine Runde am Tag. <b>Endlos:</b> so viele Runden du willst.</p>
+      </details>
+    </div>
+  </section>
 </main>
 
 <footer>
@@ -1041,7 +1417,7 @@ button, a, .key, .vg-word, .zz-tile, .qz-opt { touch-action: manipulation; -webk
   var dateLabel = ""; try { dateLabel = now.toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" }); } catch (e) {}
   function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
   function shuffle(a, r) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
-  function toaster(el) { var t; return function (msg, ms) { el.textContent = msg; clearTimeout(t); if (ms) t = setTimeout(function () { el.textContent = ""; }, ms); }; }
+  function toaster(el) { var t; return function (msg, ms) { el.textContent = msg; el.classList.remove("show"); void el.offsetWidth; el.classList.add("show"); clearTimeout(t); if (ms) t = setTimeout(function () { el.classList.add("bye"); setTimeout(function () { el.textContent = ""; el.classList.remove("bye", "show"); }, 180); }, ms); }; }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   var DIFFNAME = { 1: "Leicht", 2: "Mittel", 3: "Schwer" };
   var flagN = 0;
@@ -1051,7 +1427,7 @@ button, a, .key, .vg-word, .zz-tile, .qz-opt { touch-action: manipulation; -webk
 
   function dailyStats(g, n) { return load("raetselecke:" + g + ":stats", { played: 0, won: 0, streak: 0, best: 0, dist: Array(n).fill(0), last: null }); }
   function countDaily(g, stats, won, tries) {
-    stats.played++;
+    stats.played++; if (typeof logDay === "function") logDay();
     if (won) { stats.won++; stats.dist[tries - 1] = (stats.dist[tries - 1] || 0) + 1; stats.streak = stats.last === yKey ? stats.streak + 1 : 1; stats.best = Math.max(stats.best, stats.streak); stats.last = dateKey; }
     else { stats.streak = 0; stats.last = null; }
     save("raetselecke:" + g + ":stats", stats);
@@ -1062,40 +1438,118 @@ button, a, .key, .vg-word, .zz-tile, .qz-opt { touch-action: manipulation; -webk
     save("raetselecke:" + g + ":endlos-stats", s); return s;
   }
 
-  // Ergebnis-Panel
+  // ================= Overlay (Dialog) =================
+  var openModals = [];
+  window.RE_modalOpen = function () { return openModals.length > 0; };
+  function Modal(cls, label) {
+    var wrap = document.createElement("div"); wrap.className = "rmodal " + (cls || ""); wrap.hidden = true;
+    wrap.innerHTML = '<div class="rm-back"></div><div class="rm-sheet" role="dialog" aria-modal="true"' + (label ? ' aria-label="' + esc(label) + '"' : "") + '><span class="rm-grip" aria-hidden="true"></span><button type="button" class="rm-close" aria-label="Schließen">×</button><div class="rm-body"></div></div>';
+    document.body.appendChild(wrap);
+    var sheet = wrap.querySelector(".rm-sheet"), body = wrap.querySelector(".rm-body"), lastFocus = null, closeT, onClose = null;
+    function close() {
+      if (wrap.hidden || !wrap.classList.contains("open")) return;
+      wrap.classList.remove("open"); wrap.classList.add("closing");
+      var i = openModals.indexOf(api); if (i >= 0) openModals.splice(i, 1);
+      if (!openModals.length) document.documentElement.classList.remove("modal-open");
+      closeT = setTimeout(function () { wrap.hidden = true; wrap.classList.remove("closing"); }, reduce ? 0 : 260);
+      if (lastFocus && lastFocus.focus) try { lastFocus.focus({ preventScroll: true }); } catch (e) {}
+      if (onClose) onClose();
+    }
+    function open() {
+      clearTimeout(closeT); wrap.classList.remove("closing");
+      if (wrap.classList.contains("open")) return;
+      lastFocus = document.activeElement;
+      wrap.hidden = false; void wrap.offsetWidth; wrap.classList.add("open");
+      openModals.push(api); document.documentElement.classList.add("modal-open");
+      setTimeout(function () { try { wrap.querySelector(".rm-close").focus({ preventScroll: true }); } catch (e) {} }, 60);
+    }
+    wrap.querySelector(".rm-back").addEventListener("click", close);
+    wrap.querySelector(".rm-close").addEventListener("click", close);
+    // Nach unten wischen schließt (Handy)
+    var y0 = null, dy = 0;
+    sheet.addEventListener("touchstart", function (e) { if (sheet.scrollTop > 0) { y0 = null; return; } y0 = e.touches[0].clientY; dy = 0; }, { passive: true });
+    sheet.addEventListener("touchmove", function (e) { if (y0 === null) return; dy = Math.max(0, e.touches[0].clientY - y0); sheet.style.transform = dy ? "translateY(" + dy + "px)" : ""; sheet.style.transition = "none"; }, { passive: true });
+    sheet.addEventListener("touchend", function () { if (y0 === null) return; sheet.style.transition = ""; sheet.style.transform = ""; if (dy > 90) close(); y0 = null; });
+    var api = { el: wrap, sheet: sheet, body: body, open: open, close: close, isOpen: function () { return wrap.classList.contains("open"); }, onClose: function (fn) { onClose = fn; } };
+    return api;
+  }
+  document.addEventListener("keydown", function (e) {
+    if (!openModals.length) return;
+    var m = openModals[openModals.length - 1];
+    if (e.key === "Escape") { e.preventDefault(); m.close(); return; }
+    if (e.key === "Tab") { // Fokus im Dialog halten
+      var f = Array.prototype.filter.call(m.sheet.querySelectorAll("button, [href], textarea, input"), function (x) { return !x.hidden && x.offsetParent !== null; });
+      if (!f.length) return;
+      if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+      else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+    }
+  }, true);
+  function countUp(el, v, delay) {
+    if (reduce) { el.textContent = v; return; }
+    el.textContent = "0";
+    setTimeout(function () {
+      var t0 = null;
+      function step(ts) { if (!t0) t0 = ts; var k = Math.min(1, (ts - t0) / 650); el.textContent = Math.round(v * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); }
+      requestAnimationFrame(step);
+    }, delay || 0);
+  }
+
+  // Ergebnis: kleine Leiste im Spiel + großes Overlay
   function Result(el, toast) {
-    el.innerHTML = '<h2 class="r-msg"></h2><p class="solution r-sol"></p>' +
+    var m = Modal("is-result", "Ergebnis");
+    var box = m.body; box.className = "rm-body result";
+    box.innerHTML = '<div class="r-badge" aria-hidden="true"></div><h2 class="r-msg"></h2><p class="solution r-sol"></p>' +
       '<div class="stats r-stats"><div><strong class="r-played">0</strong><span>Gespielt</span></div><div><strong class="r-pct">0</strong><span>% gewonnen</span></div><div><strong class="r-streak">0</strong><span>Serie</span></div><div><strong class="r-best">0</strong><span>Beste Serie</span></div></div>' +
       '<div class="dist r-dist" aria-label="Verteilung der Versuche"></div>' +
-      '<div class="result-actions"><div class="btns"><button class="newbtn r-new" type="button"></button><button class="share r-share" type="button">Ergebnis kopieren</button></div><span class="next r-next">Neues Tagesrätsel in <b class="countdown">--:--:--</b></span></div>' +
+      '<div class="result-actions"><div class="btns"><button class="newbtn r-new" type="button"></button><button class="share r-share" type="button">Ergebnis teilen</button></div><span class="next r-next">Neues Tagesrätsel in <b class="countdown">--:--:--</b></span></div>' +
+      '<button type="button" class="r-all" data-stats>Alle Statistiken ansehen →</button>' +
       '<textarea class="copybox r-copy" readonly hidden aria-label="Ergebnis zum Kopieren"></textarea>';
-    function q(c) { return el.querySelector("." + c); }
-    var shareFn = null, newFn = null;
+    el.className = "r-inline";
+    el.innerHTML = '<span class="ri-icon" aria-hidden="true"></span><span class="ri-text"><b class="ri-title"></b><small class="ri-sub"></small></span><button type="button" class="ri-open">Ergebnis ansehen</button>';
+    function q(c) { return box.querySelector("." + c); }
+    var shareFn = null, newFn = null, last = null;
     q("r-share").addEventListener("click", function () {
-      var text = shareFn(), box = q("r-copy");
-      function fb() { box.value = text; box.hidden = false; box.focus(); box.select(); toast("Markiere den Text und kopiere ihn", 2500); }
-      try { navigator.clipboard.writeText(text).then(function () { toast("Ergebnis kopiert", 1800); }, fb); } catch (e) { fb(); }
+      var text = shareFn(), cb = q("r-copy");
+      function fb() { cb.value = text; cb.hidden = false; cb.focus(); cb.select(); toast("Markiere den Text und kopiere ihn", 2500); }
+      function copy() { try { navigator.clipboard.writeText(text).then(function () { toast("Ergebnis kopiert", 1800); }, fb); } catch (e) { fb(); } }
+      if (navigator.share && matchMedia("(pointer: coarse)").matches) navigator.share({ text: text }).catch(function (e) { if (e && e.name !== "AbortError") copy(); });
+      else copy();
     });
-    q("r-new").addEventListener("click", function () { if (newFn) newFn(); });
+    q("r-new").addEventListener("click", function () { m.close(); if (newFn) setTimeout(newFn, reduce ? 0 : 200); });
+    el.querySelector(".ri-open").addEventListener("click", function () { if (last) paint(last, true); });
+    function paint(o, animate) {
+      var s = o.stats;
+      q("r-badge").textContent = o.won ? "★" : "✕";
+      box.classList.toggle("lost", !o.won);
+      q("r-msg").textContent = o.title; q("r-sol").innerHTML = o.sol;
+      q("r-copy").hidden = true;
+      var vals = [s.played, s.played ? Math.round(s.won / s.played * 100) : 0, s.streak, s.best];
+      ["r-played", "r-pct", "r-streak", "r-best"].forEach(function (c, i) { if (animate) countUp(q(c), vals[i], 200 + i * 70); else q(c).textContent = vals[i]; });
+      box.querySelectorAll(".r-stats span")[2].textContent = o.daily ? "Serie" : "Serie (Endlos)";
+      var dist = q("r-dist"); dist.innerHTML = ""; dist.classList.toggle("lab", !!o.labels); dist.hidden = !o.daily; q("r-next").hidden = !o.daily;
+      if (o.daily) {
+        var max = Math.max.apply(null, s.dist.concat([1]));
+        s.dist.forEach(function (n, i) {
+          var b = document.createElement("div"); b.className = "bar";
+          var w = Math.max(8, n / max * 100);
+          b.innerHTML = "<span>" + (o.labels ? o.labels[i] : (i + 1)) + "</span><span class=\"fill" + (o.won && o.tries === i + 1 ? " now" : "") + "\" style=\"width:" + (animate && !reduce ? 8 : w) + "%\">" + n + "</span>";
+          dist.appendChild(b);
+          if (animate && !reduce) setTimeout(function (f) { f.style.width = w + "%"; }.bind(null, b.lastChild), 350 + i * 60);
+        });
+      }
+      m.open();
+      if (animate && o.won && !reduce) { box.classList.remove("cheer"); void box.offsetWidth; box.classList.add("cheer"); }
+    }
     return {
-      hide: function () { el.hidden = true; q("r-copy").hidden = true; },
+      hide: function () { el.hidden = true; m.close(); },
       show: function (o) {
-        q("r-msg").textContent = o.title; q("r-sol").innerHTML = o.sol;
-        shareFn = o.share; newFn = o.onNew; q("r-new").textContent = o.newLabel;
-        var s = o.stats;
-        q("r-played").textContent = s.played; q("r-pct").textContent = s.played ? Math.round(s.won / s.played * 100) : 0;
-        q("r-streak").textContent = s.streak; q("r-best").textContent = s.best;
-        el.querySelectorAll(".r-stats span")[2].textContent = o.daily ? "Serie" : "Serie (Endlos)";
-        var dist = q("r-dist"); dist.innerHTML = ""; dist.classList.toggle("lab", !!o.labels); dist.hidden = !o.daily; q("r-next").hidden = !o.daily;
-        if (o.daily) {
-          var max = Math.max.apply(null, s.dist.concat([1]));
-          s.dist.forEach(function (n, i) {
-            var b = document.createElement("div"); b.className = "bar";
-            b.innerHTML = "<span>" + (o.labels ? o.labels[i] : (i + 1)) + "</span><span class=\"fill" + (o.won && o.tries === i + 1 ? " now" : "") + "\" style=\"width:" + Math.max(8, n / max * 100) + "%\">" + n + "</span>";
-            dist.appendChild(b);
-          });
-        }
+        last = o; shareFn = o.share; newFn = o.onNew; q("r-new").textContent = o.newLabel;
+        el.querySelector(".ri-icon").textContent = o.won ? "★" : "✕"; el.classList.toggle("lost", !o.won);
+        el.querySelector(".ri-title").textContent = o.title;
+        el.querySelector(".ri-sub").textContent = o.daily ? "Tagesrätsel erledigt · neues in " : "Endlos-Runde beendet";
+        if (o.daily) { var cd = document.createElement("b"); cd.className = "countdown"; el.querySelector(".ri-sub").appendChild(cd); tick(); }
         el.hidden = false;
+        if (!o.quiet) paint(o, true);
       }
     };
   }
@@ -1235,9 +1689,9 @@ button, a, .key, .vg-word, .zz-tile, .qz-opt { touch-action: manipulation; -webk
       toast(won ? MSGS[st.guesses.length - 1] : "Schade!", 2000);
       setTimeout(showResult, 700); card();
     }
-    function showResult() {
+    function showResult(quiet) {
       var n = st.guesses.length;
-      result.show({
+      result.show({ quiet: quiet,
         daily: mode === "daily", won: st.won, tries: n,
         title: st.won ? MSGS[n - 1] : "Leider nicht geschafft",
         sol: "Das Wort war <b>" + answer + "</b>",
@@ -1270,7 +1724,7 @@ button, a, .key, .vg-word, .zz-tile, .qz-opt { touch-action: manipulation; -webk
       $("wr-sub").textContent = mode === "daily" ? "Wort des Tages · " + dateLabel + " · Nr. " + (dayNo + 1) : "Endlos · " + DIFFNAME[diff] + " · " + cfg.tries + " Versuche";
       var tip = $("wr-tip"); tip.hidden = !cfg.tip; if (cfg.tip) tip.innerHTML = "Tipp: Das Wort beginnt mit <b>" + answer[0] + "</b>";
       buildBoard(); paint(); result.hide(); kbd.hidden = false;
-      if (st.done) showResult();
+      if (st.done) showResult(true);
     }
     function card() { cardStatus("wr-status", "wr-play", load(DKEY, null), 6, ["Heute gelöst", "Heute nicht gelöst. Morgen neues Wort", "Neues Wort wartet auf dich"]); }
     var bar = ModeBar($("wr-modes"), "wort", start);
@@ -1353,9 +1807,9 @@ button, a, .key, .vg-word, .zz-tile, .qz-opt { touch-action: manipulation; -webk
       }
       persist(); paint(); card();
     }
-    function showResult() {
+    function showResult(quiet) {
       var n = st.guesses.length;
-      result.show({
+      result.show({ quiet: quiet,
         daily: mode === "daily", won: st.won, tries: n,
         title: st.won ? (n <= 3 ? "Meisterhaft!" : n <= 5 ? "Geknackt!" : "Gerade noch geschafft!") : "Das Schloss bleibt zu",
         sol: "Der Code war <b>" + code + "</b>",
@@ -1384,7 +1838,7 @@ button, a, .key, .vg-word, .zz-tile, .qz-opt { touch-action: manipulation; -webk
       st.ruled = st.ruled || []; LEN = code.length; cur = "";
       $("zs-sub").textContent = mode === "daily" ? "Code des Tages · " + dateLabel + " · Nr. " + (dayNo + 1) : "Endlos · " + DIFFNAME[diff] + " · " + LEN + "-stelliger Code";
       build(); paint(); result.hide(); pad.hidden = false; $("zs-note").hidden = false;
-      if (st.done) showResult();
+      if (st.done) showResult(true);
     }
     function card() { cardStatus("zs-status", "zs-play", load(DKEY, null), TRIES, ["Heute geknackt", "Heute nicht geknackt. Morgen neuer Code", "Neuer Code wartet auf dich"]); }
     var bar = ModeBar($("zs-modes"), "zahl", start);
@@ -1458,9 +1912,9 @@ button, a, .key, .vg-word, .zz-tile, .qz-opt { touch-action: manipulation; -webk
       } else toast(cfg.hints ? "Nicht ganz. Schau dir die Hinweise an." : "Nicht ganz. Achte auf Richtung und Entfernung.", 1600);
       persist(); paint(); card();
     }
-    function showResult() {
+    function showResult(quiet) {
       var n = st.guesses.length;
-      result.show({
+      result.show({ quiet: quiet,
         daily: mode === "daily", won: st.won, tries: n,
         title: st.won ? (n === 1 ? "Auf den ersten Blick!" : n <= 3 ? "Weltenbummler!" : "Gefunden!") : "Leider nicht erkannt",
         sol: "<span class=\"flagbig\" style=\"display:inline-block;vertical-align:middle;margin-right:10px\">" + uniqFlag(target.flag) + "</span>Gesucht war <b>" + esc(target.name) + "</b>, Hauptstadt " + esc(target.cap),
@@ -1492,7 +1946,7 @@ button, a, .key, .vg-word, .zz-tile, .qz-opt { touch-action: manipulation; -webk
       $("ld-sub").textContent = mode === "daily" ? "Land des Tages · " + dateLabel + " · Nr. " + (dayNo + 1) : "Endlos · " + DIFFNAME[diff] + " · " + cfg.tries + " Versuche";
       $("ld-shape").querySelector("path").setAttribute("d", target.d);
       $("ld-input").value = ""; result.hide(); paint();
-      if (st.done) showResult();
+      if (st.done) showResult(true);
     }
     function card() { cardStatus("ld-status", "ld-play", load(DKEY, null), 6, ["Heute erkannt", "Heute nicht erkannt. Morgen neues Land", "Neues Land wartet auf dich"]); }
     $("ld-form").addEventListener("submit", submit);
@@ -1605,9 +2059,9 @@ button, a, .key, .vg-word, .zz-tile, .qz-opt { touch-action: manipulation; -webk
       persist(); paint(); if (won) party(); card();
       setTimeout(showResult, 500);
     }
-    function showResult() {
+    function showResult(quiet) {
       var m = st.mistakes;
-      result.show({
+      result.show({ quiet: quiet,
         daily: mode === "daily", won: st.won, tries: m + 1, labels: ["0 Fehler", "1 Fehler", "2 Fehler", "3 Fehler", "4 Fehler"],
         title: st.won ? (m === 0 ? "Perfekt, ohne Fehler!" : m === 1 ? "Super!" : "Geschafft!") : "Diesmal nicht",
         sol: st.won ? "Alle vier Gruppen gefunden, mit " + m + (m === 1 ? " Fehler" : " Fehlern") + "." : "Oben siehst du die Lösung.",
@@ -1630,7 +2084,7 @@ button, a, .key, .vg-word, .zz-tile, .qz-opt { touch-action: manipulation; -webk
       $("vg-sub").textContent = mode === "daily" ? "Rätsel des Tages · " + dateLabel + " · Nr. " + (dayNo + 1) : "Endlos · " + DIFFNAME[diff] + " · " + cfg.lives + " Fehler erlaubt";
       var tip = $("vg-tip"); tip.hidden = !cfg.tip || st.done;
       if (cfg.tip) { var easiest = st.groups.reduce(function (a, gi, i) { return G[gi][0] < G[st.groups[a]][0] ? i : a; }, 0); tip.innerHTML = "Tipp: Eine Gruppe heißt <b>" + esc(G[st.groups[easiest]][2]) + "</b>"; }
-      result.hide(); paint(); if (st.done) showResult();
+      result.hide(); paint(); if (st.done) showResult(true);
     }
     function card() {
       var el = $("vg-status"), link = $("vg-play"), s = load(DKEY, null); if (!el) return;
@@ -1663,7 +2117,7 @@ button, a, .key, .vg-word, .zz-tile, .qz-opt { touch-action: manipulation; -webk
       paintProgress(); fb.textContent = ""; fb.className = "qz-feedback";
       if (st.done) { $(p + "-card").hidden = true; opts.hidden = true; form.hidden = true; return; }
       var q = st.qs[st.answers.length], card = $(p + "-card");
-      card.hidden = false; card.innerHTML = o.prompt(q, data); card.style.animation = "none"; void card.offsetWidth; card.style.animation = "";
+      card.hidden = false; card.innerHTML = o.prompt(q, data, st); card.style.animation = "none"; void card.offsetWidth; card.style.animation = "";
       if (q.opts) {
         form.hidden = true; opts.hidden = false; opts.innerHTML = "";
         q.opts.forEach(function (c) {
@@ -1698,9 +2152,9 @@ button, a, .key, .vg-word, .zz-tile, .qz-opt { touch-action: manipulation; -webk
       e.preventDefault(); if (busy || st.done || !input.value.trim()) return;
       answer(o.check(st.qs[st.answers.length], input.value, data), null);
     });
-    function showResult() {
+    function showResult(quiet) {
       var s = score();
-      result.show({
+      result.show({ quiet: quiet,
         daily: mode === "daily", won: s >= 5, tries: bucket(s), labels: LABELS,
         title: s === 10 ? "Perfekt!" : s >= 8 ? "Klasse!" : s >= 5 ? "Gut gemacht!" : "Weiter üben!",
         sol: "Du hast <b>" + s + " von " + N + "</b> richtig.<div class=\"qz-dots\" style=\"margin-top:8px\">" + st.answers.map(function (a) { return "<i class=\"" + (a ? "y" : "") + "\"></i>"; }).join("") + "</div>",
@@ -1719,7 +2173,7 @@ button, a, .key, .vg-word, .zz-tile, .qz-opt { touch-action: manipulation; -webk
     }
     function render() {
       $(p + "-sub").textContent = mode === "daily" ? o.dailyName + " · " + dateLabel + " · Nr. " + (dayNo + 1) : "Endlos · " + DIFFNAME[diff] + " · " + o.diffText[diff];
-      result.hide(); show(); if (st.done) showResult();
+      result.hide(); show(); if (st.done) showResult(true);
     }
     function card() {
       var el = $(p + "-status"), link = $(p + "-play"), s = load(DKEY, null); if (!el) return;
@@ -1769,6 +2223,13 @@ button, a, .key, .vg-word, .zz-tile, .qz-opt { touch-action: manipulation; -webk
   var ALTCAP = { CL: ["Santiago"], LK: ["Kotte", "Colombo"], MX: ["Mexiko", "Mexiko Stadt", "Mexico"], IN: ["Delhi", "Neu Delhi"], MN: ["Ulan Bator", "Ulan-Bator"], KZ: ["Nur-Sultan"], UA: ["Kyjiw", "Kyiv"], ET: ["Addis Abeba"], ZA: ["Pretoria", "Tshwane"], BO: ["La Paz"], IL: ["Tel Aviv"] };
   function normA(s) { return String(s).toLowerCase().replace(/ß/g, "ss").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z]/g, ""); }
 
+  // Flaggen liegen einzeln in flaggen/xx.svg und werden erst bei Bedarf geladen
+  var FLAGS = {}, FLAGREQ = {};
+  function getFlag(c) {
+    if (!FLAGREQ[c]) FLAGREQ[c] = fetch("flaggen/" + c.toLowerCase() + ".svg").then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+      .then(function (t) { FLAGS[c] = t; return t; }, function () { delete FLAGREQ[c]; return ""; });
+    return FLAGREQ[c];
+  }
   var FLAG = Quiz({
     g: "flaggen", prefix: "fq", view: "view-flaggen", title: "Flaggen-Quiz", dailyName: "Runde des Tages", seed: 23, cardIdle: "Neue Flaggen warten auf dich",
     diffText: { 1: "bekannte Flaggen", 2: "65 Länder", 3: "über 200 Flaggen" },
@@ -1782,11 +2243,17 @@ button, a, .key, .vg-word, .zz-tile, .qz-opt { touch-action: manipulation; -webk
     make: function (r, d, D) {
       var pool = d === 1 ? D.easy : d === 2 ? D.mid : D.all;
       return shuffle(pool, r).slice(0, 10).map(function (c) {
+        getFlag(c);
         if (d === 1) return { c: c, opts: pickOpts(r, D.easy, c, 4) };
         return { c: c, opts: pickOpts(r, d === 2 ? D.mid : D.all, c, d === 3 ? 6 : 4, true, function (x) { return D.by[x].k; }) };
       });
     },
-    prompt: function (q, D) { return "<div class=\"qflag\">" + uniqFlag(D.by[q.c].f) + "</div><h2>Zu welchem Land gehört diese Flagge?</h2>"; },
+    prompt: function (q, D, st) {
+      if (st && st.qs) st.qs.forEach(function (x) { getFlag(x.c); }); // ganze Runde vorladen
+      var svg = FLAGS[q.c];
+      if (!svg) getFlag(q.c).then(function (t) { var el = document.querySelector('#fq-card .qflag[data-c="' + q.c + '"]'); if (el) { el.innerHTML = t ? uniqFlag(t) : "<p class=\"qflag-off\">Flagge offline nicht verfügbar</p>"; el.classList.remove("loading"); } });
+      return "<div class=\"qflag" + (svg ? "" : " loading") + "\" data-c=\"" + q.c + "\">" + (svg ? uniqFlag(svg) : "") + "</div><h2>Zu welchem Land gehört diese Flagge?</h2>";
+    },
     label: function (c, D) { return D.by[c].n; },
     check: function () { return false; }
   });
@@ -1876,9 +2343,9 @@ button, a, .key, .vg-word, .zz-tile, .qz-opt { touch-action: manipulation; -webk
       if (st.won) { party(); var t = document.querySelector(".zz-target"); t.classList.remove("hit"); void t.offsetWidth; t.classList.add("hit"); toast("Ziel erreicht!", 1800); }
       card(); setTimeout(showResult, st.won ? 800 : 200);
     }
-    function showResult() {
+    function showResult(quiet) {
       var n = st.log.length;
-      result.show({
+      result.show({ quiet: quiet,
         daily: mode === "daily", won: st.won, tries: Math.min(4, Math.max(1, n - 1)), labels: ["1–2 Schritte", "3 Schritte", "4 Schritte", "5+ Schritte"],
         title: st.won ? (n <= 2 ? "Rechen-Profi!" : n <= 4 ? "Ziel erreicht!" : "Geschafft!") : "Aufgegeben",
         sol: st.won ? "Du hast <b>" + st.target + "</b> in " + n + (n === 1 ? " Schritt" : " Schritten") + " erreicht." : "Ein möglicher Weg steht oben in Grau.",
@@ -1903,7 +2370,7 @@ button, a, .key, .vg-word, .zz-tile, .qz-opt { touch-action: manipulation; -webk
     }
     function render() {
       $("zz-sub").textContent = mode === "daily" ? "Zahl des Tages · " + dateLabel + " · Nr. " + (dayNo + 1) : "Endlos · " + DIFFNAME[diff] + " · Ziel " + cfg.min + " bis " + cfg.max;
-      animateTarget(st.target); result.hide(); paint(); if (st.done) showResult();
+      animateTarget(st.target); result.hide(); paint(); if (st.done) showResult(true);
     }
     function card() {
       var el = $("zz-status"), link = $("zz-play"), s = load(DKEY, null); if (!el) return;
@@ -1920,21 +2387,582 @@ button, a, .key, .vg-word, .zz-tile, .qz-opt { touch-action: manipulation; -webk
     } };
   })();
 
+  // ================= Mini-Sudoku =================
+  var SUDO = (function () {
+    var DIFF = { 1: { n: 4, br: 2, bc: 2, keep: 6 }, 2: { n: 6, br: 2, bc: 3, keep: 14 }, 3: { n: 6, br: 2, bc: 3, keep: 10 } };
+    var LABELS = ["unter 2 Min", "2–4 Min", "4–8 Min", "8+ Min"];
+    var toast = toaster($("su-toast")), result = Result($("su-result"), toast);
+    var grid = $("su-grid"), pad = $("su-pad"), cells = [], padBtns = [];
+    var mode, diff, cfg, st, sel = -1, notes = false, timer = null;
+    var DKEY = "raetselecke:sudoku:" + dateKey, FKEY = "raetselecke:sudoku:endlos";
+    function rc(i) { return [Math.floor(i / st.n), i % st.n]; }
+    function boxOf(i) { var p = rc(i); return Math.floor(p[0] / st.br) * (st.n / st.bc) + Math.floor(p[1] / st.bc); }
+    function peers(i, n, br, bc) {
+      var r = Math.floor(i / n), c = i % n, out = [];
+      for (var k = 0; k < n * n; k++) {
+        if (k === i) continue;
+        var r2 = Math.floor(k / n), c2 = k % n;
+        if (r2 === r || c2 === c || (Math.floor(r2 / br) === Math.floor(r / br) && Math.floor(c2 / bc) === Math.floor(c / bc))) out.push(k);
+      }
+      return out;
+    }
+    function count(g, n, br, bc, limit) {
+      var i = g.indexOf(0); if (i < 0) return 1;
+      var used = {}, P = peers(i, n, br, bc), tot = 0;
+      P.forEach(function (k) { used[g[k]] = 1; });
+      for (var v = 1; v <= n; v++) {
+        if (used[v]) continue;
+        g[i] = v; tot += count(g, n, br, bc, limit - tot); g[i] = 0;
+        if (tot >= limit) break;
+      }
+      return tot;
+    }
+    function make(r, c) {
+      var n = c.n, br = c.br, bc = c.bc, sol = [];
+      // Grundmuster, dann Bänder, Zeilen, Stapel, Spalten und Ziffern mischen
+      var bands = shuffle(range(n / br), r), rows = [];
+      bands.forEach(function (b) { shuffle(range(br), r).forEach(function (x) { rows.push(b * br + x); }); });
+      var stacks = shuffle(range(n / bc), r), cols = [];
+      stacks.forEach(function (b) { shuffle(range(bc), r).forEach(function (x) { cols.push(b * bc + x); }); });
+      var dig = shuffle(range(n), r);
+      for (var y = 0; y < n; y++) for (var x = 0; x < n; x++) {
+        var R = rows[y], C = cols[x];
+        sol.push(dig[(bc * (R % br) + Math.floor(R / br) + C) % n] + 1);
+      }
+      var g = sol.slice(), order = shuffle(range(n * n), r), filled = n * n;
+      for (var k = 0; k < order.length && filled > c.keep; k++) {
+        var i = order[k], v = g[i]; g[i] = 0;
+        if (count(g.slice(), n, br, bc, 2) !== 1) g[i] = v; else filled--;
+      }
+      return { sol: sol, givens: g };
+    }
+    function range(n) { var a = []; for (var i = 0; i < n; i++) a.push(i); return a; }
+    function fresh(p, c) { return { n: c.n, br: c.br, bc: c.bc, sol: p.sol, givens: p.givens, cur: p.givens.slice(), notes: p.givens.map(function () { return 0; }), time: 0, hints: 0, done: false, won: false, counted: false, gaveUp: false }; }
+    function persist() { save(mode === "daily" ? DKEY : FKEY, st); }
+    function conflicts() {
+      var bad = {};
+      for (var i = 0; i < st.cur.length; i++) {
+        if (!st.cur[i]) continue;
+        peers(i, st.n, st.br, st.bc).forEach(function (k) { if (st.cur[k] === st.cur[i]) { bad[i] = 1; bad[k] = 1; } });
+      }
+      return bad;
+    }
+    function fmt(t) { return Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0"); }
+    function build() {
+      grid.innerHTML = ""; cells = [];
+      grid.style.setProperty("--n", st.n);
+      grid.className = "su-grid n" + st.n;
+      for (var i = 0; i < st.n * st.n; i++) {
+        var b = document.createElement("button"); b.type = "button"; b.className = "su-cell"; b.dataset.i = i; b.setAttribute("role", "gridcell");
+        var p = rc(i);
+        var base = "su-cell";
+        if (p[1] % st.bc === st.bc - 1 && p[1] < st.n - 1) base += " bR"; else if (p[1] === st.n - 1) base += " lc";
+        if (p[0] % st.br === st.br - 1 && p[0] < st.n - 1) base += " bB"; else if (p[0] === st.n - 1) base += " lr";
+        b.className = base; b.dataset.base = base;
+        b.style.setProperty("--d", ((p[0] + p[1]) * 0.045).toFixed(3) + "s");
+        grid.appendChild(b); cells.push(b);
+      }
+      pad.innerHTML = ""; padBtns = [];
+      for (var v = 1; v <= st.n; v++) {
+        var k = document.createElement("button"); k.type = "button"; k.className = "key su-key"; k.dataset.v = v; k.innerHTML = v + "<small></small>";
+        pad.appendChild(k); padBtns.push(k);
+      }
+      var del = document.createElement("button"); del.type = "button"; del.className = "key su-key del"; del.dataset.v = 0; del.textContent = "⌫"; del.setAttribute("aria-label", "Löschen");
+      pad.appendChild(del);
+      pad.style.setProperty("--k", st.n + 1);
+    }
+    function paint() {
+      var bad = conflicts(), sv = sel >= 0 ? st.cur[sel] : 0, sp = sel >= 0 ? rc(sel) : null, sb = sel >= 0 ? boxOf(sel) : -1;
+      cells.forEach(function (b, i) {
+        var v = st.cur[i], p = rc(i), given = !!st.givens[i];
+        var cls = b.dataset.base;
+        if (given) cls += " given";
+        if (i === sel) cls += " sel";
+        else if (sp && (p[0] === sp[0] || p[1] === sp[1] || boxOf(i) === sb)) cls += " peer";
+        if (v && sv && v === sv && i !== sel) cls += " same";
+        if (bad[i] && !given) cls += " bad";
+        if (st.gaveUp && !given && st.cur[i] !== st.sol[i]) cls += " reveal";
+        b.className = cls;
+        if (v) { b.textContent = v; }
+        else if (st.notes[i]) {
+          var h = "<span class=\"su-notes\" style=\"--n:" + (st.n === 4 ? 2 : 3) + "\">";
+          for (var k = 1; k <= st.n; k++) h += "<i>" + ((st.notes[i] >> k) & 1 ? k : "") + "</i>";
+          b.innerHTML = h + "</span>";
+        } else b.textContent = "";
+        b.setAttribute("aria-label", "Zeile " + (p[0] + 1) + ", Spalte " + (p[1] + 1) + ": " + (v || "leer") + (given ? ", vorgegeben" : ""));
+      });
+      var left = st.cur.filter(function (v) { return !v; }).length;
+      $("su-left").textContent = st.done ? "" : left + (left === 1 ? " Feld frei" : " Felder frei");
+      padBtns.forEach(function (k, j) {
+        var c = st.cur.filter(function (v) { return v === j + 1; }).length;
+        k.classList.toggle("full", c >= st.n); k.querySelector("small").textContent = st.n - c > 0 ? st.n - c : "✓";
+        k.disabled = st.done;
+      });
+      pad.lastChild.disabled = st.done;
+      $("su-notes").setAttribute("aria-pressed", String(notes)); $("su-notes").classList.toggle("go", notes);
+      $("su-actions").hidden = st.done; pad.hidden = st.done;
+      $("su-time").textContent = fmt(st.time);
+    }
+    function flashUnits(i) {
+      if (reduce) return;
+      var p = rc(i), b = boxOf(i), groups = [[], [], []];
+      for (var k = 0; k < st.cur.length; k++) { var q = rc(k); if (q[0] === p[0]) groups[0].push(k); if (q[1] === p[1]) groups[1].push(k); if (boxOf(k) === b) groups[2].push(k); }
+      groups.forEach(function (gr) {
+        if (gr.every(function (k) { return st.cur[k] === st.sol[k]; })) gr.forEach(function (k, j) {
+          var c = cells[k]; setTimeout(function () { c.classList.remove("flash"); void c.offsetWidth; c.classList.add("flash"); }, j * 45);
+        });
+      });
+    }
+    function put(v) {
+      if (!st || st.done) return;
+      if (sel < 0) return toast("Tippe zuerst ein Feld an", 1200);
+      if (st.givens[sel]) return toast("Dieses Feld ist vorgegeben", 1200);
+      if (notes && v) {
+        if (st.cur[sel]) return toast("Lösche erst die Zahl", 1200);
+        st.notes[sel] ^= (1 << v);
+      } else {
+        st.cur[sel] = st.cur[sel] === v ? 0 : v;
+        if (v) {
+          // Notizen in Zeile, Spalte und Kasten aufräumen
+          peers(sel, st.n, st.br, st.bc).forEach(function (k) { st.notes[k] &= ~(1 << v); });
+          st.notes[sel] = 0;
+        }
+      }
+      persist(); paint();
+      if (v && !notes && st.cur[sel] === v) {
+        var c = cells[sel]; c.classList.remove("pop"); void c.offsetWidth; c.classList.add("pop");
+        flashUnits(sel);
+      }
+      check();
+    }
+    function check() {
+      if (st.cur.some(function (v) { return !v; })) return;
+      if (Object.keys(conflicts()).length) return toast("Fast! Irgendwo steckt noch ein Fehler", 1800);
+      st.won = true; finish();
+    }
+    function bucket() { var m = st.time / 60; return m < 2 ? 1 : m < 4 ? 2 : m < 8 ? 3 : 4; }
+    function finish() {
+      st.done = true; sel = -1; stopTimer();
+      if (!st.counted) { st.counted = true; if (mode === "daily") countDaily("sudoku", dailyStats("sudoku", 4), st.won, bucket()); else countFree("sudoku", st.won); }
+      persist(); paint(); card();
+      if (st.won) { grid.classList.remove("won"); void grid.offsetWidth; grid.classList.add("won"); party(); toast("Gelöst!", 1600); }
+      setTimeout(showResult, st.won ? 1100 : 300);
+    }
+    function showResult(quiet) {
+      result.show({ quiet: quiet,
+        daily: mode === "daily", won: st.won, tries: bucket(), labels: LABELS,
+        title: st.won ? (st.hints ? "Gelöst!" : st.time < 120 ? "Blitzschnell!" : "Sauber gelöst!") : "Aufgegeben",
+        sol: st.won ? "Zeit: <b>" + fmt(st.time) + "</b>" + (st.hints ? " · " + st.hints + (st.hints === 1 ? " Tipp" : " Tipps") : " · ohne Tipp") : "Die fehlenden Zahlen sind jetzt im Feld eingetragen.",
+        stats: mode === "daily" ? dailyStats("sudoku", 4) : freeStats("sudoku"),
+        newLabel: mode === "daily" ? "Endlos weiterspielen →" : "Neues Sudoku →",
+        onNew: function () { if (mode === "daily") bar.set("free"); else newFree(); },
+        share: function () {
+          var line = ""; for (var r = 0; r < st.n; r++) { for (var c = 0; c < st.n; c++) { var i = r * st.n + c; line += st.givens[i] ? "⬛" : st.won ? "🟩" : "⬜"; } line += "\n"; }
+          return "Rätselecke Mini-Sudoku " + (mode === "daily" ? "Nr. " + (dayNo + 1) : "Endlos (" + DIFFNAME[diff] + ")") + (st.won ? " ⏱ " + fmt(st.time) + (st.hints ? " 💡" + st.hints : "") : " aufgegeben") + "\n\n" + line.trim();
+        }
+      });
+    }
+    function startTimer() {
+      stopTimer();
+      timer = setInterval(function () {
+        if (!st || st.done || document.hidden || $("view-sudoku").hidden || window.RE_modalOpen()) return;
+        st.time++; $("su-time").textContent = fmt(st.time);
+        if (st.time % 5 === 0) persist();
+      }, 1000);
+    }
+    function stopTimer() { clearInterval(timer); timer = null; }
+    grid.addEventListener("click", function (e) {
+      var b = e.target.closest(".su-cell"); if (!b || st.done) return;
+      sel = +b.dataset.i; paint();
+    });
+    pad.addEventListener("click", function (e) { var k = e.target.closest(".su-key"); if (k) { put(+k.dataset.v); k.blur(); } });
+    $("su-notes").addEventListener("click", function () { notes = !notes; this.blur(); paint(); });
+    $("su-hint").addEventListener("click", function () {
+      if (st.done) return;
+      var i = sel >= 0 && !st.givens[sel] && st.cur[sel] !== st.sol[sel] ? sel : -1;
+      if (i < 0) { var open = []; st.cur.forEach(function (v, k) { if (v !== st.sol[k]) open.push(k); }); if (!open.length) return; i = open[Math.floor(Math.random() * open.length)]; }
+      st.hints++; sel = i; var keep = notes; notes = false; put(st.sol[i]); notes = keep;
+      if (!st.done) toast("Tipp: Hier gehört eine " + st.sol[i] + " hin", 1600);
+    });
+    var giveArmed = false, giveT;
+    $("su-give").addEventListener("click", function () {
+      if (!giveArmed) { giveArmed = true; this.textContent = "Wirklich aufgeben?"; var btn = this; giveT = setTimeout(function () { giveArmed = false; btn.textContent = "Aufgeben"; }, 3000); return; }
+      clearTimeout(giveT); giveArmed = false; this.textContent = "Aufgeben";
+      st.gaveUp = true; st.cur = st.sol.slice(); finish();
+    });
+    function newFree() { st = fresh(make(Math.random, cfg), cfg); st.diff = diff; save(FKEY, st); render(); }
+    function start(m, d) {
+      mode = m; diff = m === "daily" ? 2 : d; cfg = DIFF[diff]; sel = -1;
+      if (m === "daily") { st = load(DKEY, null); if (!st || !st.sol) st = fresh(make(rng(dayNo * 6131 + 29), cfg), cfg); render(); }
+      else { st = load(FKEY, null); if (!st || st.diff !== diff || !st.sol) newFree(); else render(); }
+    }
+    function render() {
+      $("su-sub").textContent = mode === "daily" ? "Sudoku des Tages · " + dateLabel + " · Nr. " + (dayNo + 1) : "Endlos · " + DIFFNAME[diff] + " · " + st.n + "×" + st.n;
+      result.hide(); build(); paint();
+      grid.classList.remove("won");
+      if (!reduce) { grid.classList.remove("enter"); void grid.offsetWidth; grid.classList.add("enter"); setTimeout(function () { grid.classList.remove("enter"); }, 1100); }
+      if (st.done) showResult(true); else startTimer();
+    }
+    function card() {
+      var el = $("su-status"), link = $("su-play"), s = load(DKEY, null); if (!el) return;
+      if (s && s.done) { el.textContent = s.won ? "Heute gelöst in " + fmt(s.time) : "Heute aufgegeben. Morgen neues Sudoku"; link.firstChild.textContent = "Ergebnis ansehen "; }
+      else if (s && s.cur && s.cur.join() !== s.givens.join()) { el.textContent = "Angefangen: " + s.cur.filter(function (v) { return !v; }).length + " Felder frei"; link.firstChild.textContent = "Weiterspielen "; }
+      else { el.textContent = "Neues Sudoku wartet auf dich"; link.firstChild.textContent = "Jetzt spielen "; }
+    }
+    var bar = ModeBar($("su-modes"), "sudoku", start);
+    var p = bar.get(); start(p.mode, p.diff); card();
+    return { view: "view-sudoku", enter: function () { card(); }, key: function (e) {
+      if (!st || st.done) return;
+      var n = st.n;
+      if (/^[1-9]$/.test(e.key) && +e.key <= n) { put(+e.key); return; }
+      if (e.key === "Backspace" || e.key === "Delete" || e.key === "0") { e.preventDefault(); put(0); return; }
+      if (e.key === "n" || e.key === "N") { notes = !notes; paint(); return; }
+      var mv = { ArrowUp: -n, ArrowDown: n, ArrowLeft: -1, ArrowRight: 1 }[e.key];
+      if (mv) {
+        e.preventDefault();
+        if (sel < 0) sel = 0;
+        else { var r = Math.floor(sel / n), c = sel % n; if (e.key === "ArrowUp") r = (r + n - 1) % n; if (e.key === "ArrowDown") r = (r + 1) % n; if (e.key === "ArrowLeft") c = (c + n - 1) % n; if (e.key === "ArrowRight") c = (c + 1) % n; sel = r * n + c; }
+        paint();
+      }
+    } };
+  })();
+
+  // Antwortlisten: von häufig nach selten sortiert, "/" trennt andere Schreibweisen
+  var ES_CATS = {
+    meer: { name: "Meer", sub: "Allgemeinwissen unter Wasser", emoji: "🐠", qs: [
+      ["Nenne ein Tier, das im Meer lebt.", "Hai|Wal|Delfin/Delphin|Fisch|Qualle|Krake/Oktopus/Tintenfisch|Seestern|Schildkröte/Meeresschildkröte|Krabbe/Krebs|Robbe/Seehund|Orca/Schwertwal/Killerwal|Seepferdchen|Blauwal|Rochen/Mantarochen/Manta|Clownfisch/Nemo|Hummer|Muschel|Garnele/Shrimp|Thunfisch|Pinguin|Seelöwe|Walross|Seeigel|Kugelfisch|Lachs|Hering|Sardine|Barrakuda|Narwal|Buckelwal|Pottwal|Seeschlange|Koralle|Seeanemone/Anemone|Seegurke|Muräne|Schwertfisch|Hammerhai|Weißer Hai|Walhai|Kabeljau/Dorsch|Makrele|Scholle/Flunder|Seekuh/Manati|Seeotter|Kalmar/Riesenkalmar|Anglerfisch|Fliegender Fisch|Einsiedlerkrebs|Pfeilschwanzkrebs|Nautilus|Meeresschnecke|Plankton|Krill|Beluga/Weißwal"],
+      ["Nenne ein Obst.", "Apfel/Äpfel|Banane|Erdbeere|Orange/Apfelsine|Birne|Kirsche|Weintraube/Traube|Ananas|Wassermelone/Melone|Mango|Kiwi|Himbeere|Pfirsich|Zitrone|Pflaume/Zwetschge/Zwetschke|Heidelbeere/Blaubeere|Mandarine|Aprikose/Marille|Grapefruit|Kokosnuss|Brombeere|Granatapfel|Papaya|Maracuja/Passionsfrucht|Johannisbeere|Litschi|Feige|Nektarine|Limette|Stachelbeere|Honigmelone|Dattel|Physalis|Quitte|Kaki|Drachenfrucht/Pitaya|Sternfrucht/Karambole|Holunderbeere|Preiselbeere|Cranberry|Guave|Mirabelle|Clementine|Avocado|Kumquat|Durian|Jackfrucht|Rambutan|Mangostane|Sanddorn|Hagebutte"],
+      ["Nenne eine Farbe.", "Rot|Blau|Grün|Gelb|Schwarz|Weiß|Lila/Violett|Orange|Rosa/Pink|Braun|Grau|Türkis|Gold|Silber|Beige|Magenta|Hellblau|Dunkelblau|Bordeaux/Weinrot|Mintgrün/Mint|Cyan|Ocker|Olivgrün/Oliv|Lavendel|Petrol|Indigo|Koralle|Bronze|Creme|Khaki|Flieder|Apricot|Ultramarin|Karminrot/Karmesin|Zinnoberrot/Zinnober|Senfgelb/Senf|Anthrazit|Smaragdgrün|Purpur|Taupe|Umbra|Elfenbein|Lachsrosa/Lachs|Himmelblau|Marineblau/Navy"],
+      ["Nenne eine Sportart.", "Fußball|Basketball|Tennis|Schwimmen|Volleyball|Handball|Reiten|Turnen|Leichtathletik|Eishockey|Radfahren/Radsport|Golf|Boxen|Skifahren/Ski|Badminton/Federball|Tischtennis|Laufen/Joggen|Klettern|Judo|Karate|Rugby|Baseball|Hockey|American Football/Football|Snowboarden/Snowboard|Surfen|Skateboarden/Skaten|Fechten|Rudern|Kanufahren/Kanu|Segeln|Tanzen|Bogenschießen|Eiskunstlauf|Biathlon|Ringen|Gewichtheben|Triathlon|Wasserball|Cricket|Curling|Bobfahren/Bob|Bowling/Kegeln|Darts|Billard|Squash|Polo|Lacrosse|Rodeln|Synchronschwimmen|Taekwondo|Sumo|Parkour|Trampolinspringen/Trampolin"],
+      ["Nenne etwas, das man am Strand findet.", "Sand|Muschel|Wasser|Handtuch|Sonnenschirm|Sonnencreme|Stein|Möwe|Sandburg|Strandkorb/Liegestuhl|Krabbe|Qualle|Wasserball/Ball|Eimer|Schaufel|Seestern|Wellen/Welle|Algen/Seetang|Treibholz|Badehose|Bikini|Eis|Sonnenbrille|Flaschenpost|Rettungsschwimmer|Surfbrett|Leuchtturm|Palme|Kokosnuss|Boot|Fußspuren|Hund|Strandbar|Bernstein|Kieselstein|Schnecke|Feder|Strandglas|Müll/Plastik|Krebs|Drachen|Luftmatratze|Picknickdecke|Flipflops/Sandale|Schnorchel|Taucherbrille|Seehund|Düne|Schatz|Anker"],
+      ["Nenne ein Gemüse.", "Karotte/Möhre/Mohrrübe|Gurke|Tomate|Paprika|Brokkoli|Kartoffel|Salat|Zwiebel|Mais|Erbse|Blumenkohl|Zucchini|Spinat|Kürbis|Aubergine|Bohne|Kohl|Radieschen|Lauch/Porree|Sellerie|Spargel|Rosenkohl|Knoblauch|Rote Bete|Kohlrabi|Fenchel|Champignon/Pilz|Rotkohl/Blaukraut|Grünkohl|Linsen|Chili|Süßkartoffel|Rucola|Artischocke|Okra|Pastinake|Rettich|Mangold|Chinakohl|Wirsing|Steckrübe|Schwarzwurzel|Topinambur|Ingwer|Meerrettich|Kichererbse|Bambussprossen|Petersilienwurzel|Romanesco|Edamame"],
+      ["Nenne ein Musikinstrument.", "Gitarre|Klavier/Piano|Schlagzeug|Geige/Violine|Blockflöte/Flöte|Trompete|Saxophon/Saxofon|Querflöte|Cello|Harfe|Keyboard|Trommel|E-Bass/Bass|Klarinette|Posaune|Mundharmonika|Akkordeon/Ziehharmonika|Ukulele|Triangel|Xylophon/Xylofon|Tuba|Waldhorn/Horn|Orgel|Banjo|Oboe|Kontrabass|Dudelsack|Fagott|Bratsche/Viola|Mandoline|Tamburin|Becken|Pauke|Glockenspiel|Panflöte|Didgeridoo|Sitar|Kastagnetten|Zither|Cembalo|Theremin|Djembe|Bongos|Rassel/Maracas|Kalimba|Synthesizer|Melodica|Okarina|Steeldrum|Hackbrett"],
+      ["Nenne einen Beruf.", "Lehrer/Lehrerin|Arzt/Ärztin/Doktor|Polizist/Polizistin|Feuerwehrmann/Feuerwehrfrau|Bäcker|Koch/Köchin|Tierarzt/Tierärztin|Pilot/Pilotin|Friseur/Frisör/Friseurin|Verkäufer/Verkäuferin|Krankenpfleger/Krankenschwester/Pfleger|Landwirt/Bauer|Mechaniker|Ingenieur|Programmierer/Informatiker|Anwalt/Anwältin|Astronaut|Architekt|Maler|Schreiner/Tischler|Elektriker|Busfahrer|Zahnarzt|Metzger/Fleischer|Gärtner|Journalist|Sänger/Sängerin|Schauspieler|Fußballspieler/Fußballer|Youtuber|Richter|Soldat|Briefträger/Postbote|Kellner|Banker/Bankkaufmann|Apotheker|Fotograf|Tierpfleger|Klempner/Installateur|Dachdecker|Erzieher/Erzieherin|Förster|Bibliothekar|Uhrmacher|Goldschmied|Schornsteinfeger|Imker|Archäologe|Meeresbiologe|Dolmetscher|Hebamme|Zauberer|Clown|Detektiv|Kapitän|Leuchtturmwärter"],
+      ["Nenne ein Haustier.", "Hund|Katze|Hamster|Kaninchen/Hase|Meerschweinchen|Wellensittich|Goldfisch/Fisch|Pferd|Maus|Schildkröte|Ratte|Papagei|Schlange|Pony|Chinchilla|Kanarienvogel|Eidechse/Echse|Bartagame|Frettchen|Degu|Gecko|Huhn|Vogelspinne/Spinne|Axolotl|Leguan|Stabheuschrecke|Ziege|Schaf|Esel|Igel|Achatschnecke/Schnecke|Frosch|Rennmaus|Kakadu|Nymphensittich|Taube|Ente|Alpaka|Lama|Minischwein/Schwein|Kuh|Wachtel|Garnele|Skorpion|Chamäleon"],
+      ["Nenne etwas, das in einer Küche steht.", "Kühlschrank|Herd|Backofen/Ofen|Spülmaschine/Geschirrspüler|Mikrowelle|Tisch|Stuhl|Spüle/Waschbecken|Kaffeemaschine|Toaster|Wasserkocher|Küchenschrank/Schrank|Topf|Pfanne|Mülleimer|Teller|Messer|Löffel|Gabel|Tasse|Glas|Schüssel|Schneidebrett|Mixer|Wasserhahn|Gefrierschrank|Dunstabzugshaube|Brotkasten|Obstschale|Gewürzregal/Gewürze|Küchenrolle|Lampe|Uhr|Thermomix|Küchenwaage/Waage|Kochbuch|Sieb|Nudelholz|Schneebesen|Pfeffermühle|Salzstreuer|Eierbecher|Topflappen|Spülschwamm|Geschirrtuch|Eierkocher|Waffeleisen|Heißluftfritteuse/Fritteuse|Entsafter|Reiskocher|Pizzastein|Mörser"],
+      ["Nenne ein Fahrzeug.", "Auto|Fahrrad|Bus|Zug/Bahn|Flugzeug|Motorrad|Lastwagen/LKW/Laster|Schiff|Boot|Roller/Tretroller|Traktor|Hubschrauber/Helikopter|Straßenbahn|U-Bahn|Taxi|Feuerwehrauto|Krankenwagen|Polizeiauto|Rakete|Skateboard|Kutsche|Wohnmobil|Bagger|Moped/Mofa|Segelboot|U-Boot|Quad|Kran|Panzer|Jeep|Cabrio|Limousine|Heißluftballon|Seilbahn/Gondel|Gokart/Kart|E-Scooter|Einrad|Segelflugzeug|Zeppelin/Luftschiff|Müllauto|Tandem|Schneemobil|Bobbycar|Rikscha|Luftkissenboot/Hovercraft|Kajak|Kanu|Jetski|Monstertruck|Draisine"],
+      ["Nenne ein Schulfach.", "Mathe/Mathematik|Deutsch|Englisch|Sport|Kunst|Musik|Biologie/Bio|Geschichte|Erdkunde/Geografie/Geographie|Physik|Chemie|Religion|Französisch|Informatik|Ethik|Sachunterricht|Latein|Spanisch|Politik/Sozialkunde|Wirtschaft|Technik|Werken|Textiles Gestalten/Textil|Philosophie|Hauswirtschaft|Theater/Darstellendes Spiel|Italienisch|Russisch|Astronomie|Psychologie|Pädagogik|Altgriechisch/Griechisch|Chinesisch|Japanisch|Medienkunde/Medien|Naturwissenschaften/NaWi"]
+    ] },
+    geo: { name: "Geografie", sub: "Länder, Städte und Flüsse", emoji: "🌍", qs: [
+      ["Nenne ein Land in Europa.", "Deutschland|Frankreich|Italien|Spanien|Österreich|Schweiz|Großbritannien/England/UK/Vereinigtes Königreich|Polen|Niederlande/Holland|Griechenland|Portugal|Schweden|Norwegen|Dänemark|Belgien|Russland|Finnland|Irland|Tschechien|Ungarn|Kroatien|Türkei|Ukraine|Rumänien|Island|Luxemburg|Bulgarien|Serbien|Schottland|Slowakei|Slowenien|Albanien|Litauen|Lettland|Estland|Monaco|Malta|Zypern|Liechtenstein|Belarus/Weißrussland|Bosnien und Herzegowina/Bosnien|Montenegro|Moldau/Moldawien|Nordmazedonien/Mazedonien|San Marino|Andorra|Vatikanstadt/Vatikan|Kosovo|Wales"],
+      ["Nenne eine Hauptstadt.", "Berlin|Paris|London|Rom|Madrid|Wien|Washington|Moskau|Tokio/Tokyo|Amsterdam|Peking/Beijing|Bern|Athen|Lissabon|Prag|Warschau|Kopenhagen|Stockholm|Oslo|Brüssel|Dublin|Budapest|Ottawa|Canberra|Kairo|Helsinki|Ankara|Kiew/Kyjiw|Neu-Delhi/Delhi|Seoul|Bangkok|Buenos Aires|Mexiko-Stadt|Brasília/Brasilia|Reykjavík/Reykjavik|Bukarest|Sofia|Belgrad|Zagreb|Bratislava|Ljubljana|Vilnius|Riga|Tallinn|Nairobi|Lima|Santiago de Chile/Santiago|Havanna|Jakarta|Manila|Hanoi|Teheran|Bagdad|Riad|Doha|Abu Dhabi|Kabul|Islamabad|Pretoria|Rabat|Tunis|Algier|Addis Abeba|Accra|Dakar|Ulaanbaatar/Ulan Bator|Kathmandu|Wellington|Bogotá/Bogota|Caracas|Quito|La Paz|Montevideo|Asunción/Asuncion|Valletta|Vaduz|Andorra la Vella|Tiflis|Eriwan|Baku|Taschkent|Astana|Bischkek|Thimphu|Windhoek|Antananarivo|Ouagadougou"],
+      ["Nenne einen Fluss.", "Rhein|Donau|Elbe|Nil|Amazonas|Main|Mississippi|Themse|Weser|Seine|Mosel|Neckar|Oder|Isar|Spree|Ganges|Jangtse|Wolga|Rhône/Rhone|Po|Tiber|Ems|Inn|Saale|Havel|Ruhr|Lahn|Kongo|Mekong|Euphrat|Tigris|Jordan|Colorado|Hudson|Sankt-Lorenz-Strom|Loire|Tejo/Tajo|Ebro|Dnepr/Dnipro|Weichsel|Moldau|Drau|Mur|Lech|Iller|Fulda|Werra|Indus|Niger|Sambesi|Orinoco|Yukon|Murray|Huang He/Gelber Fluss|Ob|Lena|Jenissei|Limpopo|Paraná/Parana"],
+      ["Nenne ein Land in Afrika.", "Ägypten|Südafrika|Marokko|Kenia|Nigeria|Tunesien|Äthiopien|Ghana|Algerien|Tansania|Madagaskar|Kamerun|Senegal|Kongo/Demokratische Republik Kongo/Republik Kongo|Namibia|Uganda|Simbabwe|Libyen|Mali|Somalia|Sudan|Angola|Mosambik|Botswana|Ruanda|Sambia|Elfenbeinküste|Niger|Tschad|Burkina Faso|Gambia|Guinea|Sierra Leone|Liberia|Togo|Benin|Gabun|Malawi|Eritrea|Dschibuti|Mauretanien|Südsudan|Burundi|Lesotho|Eswatini/Swasiland|Mauritius|Seychellen|Kap Verde|Komoren|Äquatorialguinea|Guinea-Bissau|São Tomé und Príncipe/Sao Tome|Zentralafrikanische Republik"],
+      ["Nenne eine Stadt in Deutschland.", "Berlin|Hamburg|München|Köln|Frankfurt|Stuttgart|Düsseldorf|Dresden|Leipzig|Hannover|Nürnberg|Bremen|Dortmund|Essen|Bonn|Heidelberg|Freiburg|Münster|Kiel|Rostock|Mainz|Augsburg|Karlsruhe|Mannheim|Wiesbaden|Potsdam|Erfurt|Magdeburg|Lübeck|Regensburg|Würzburg|Aachen|Bielefeld|Bochum|Wuppertal|Duisburg|Saarbrücken|Kassel|Ulm|Trier|Göttingen|Jena|Weimar|Schwerin|Bamberg|Passau|Konstanz|Oldenburg|Osnabrück|Flensburg|Cottbus|Chemnitz|Zwickau|Görlitz|Halle|Paderborn|Ingolstadt|Wolfsburg|Lindau|Garmisch-Partenkirchen"],
+      ["Nenne ein Land in Asien.", "China|Japan|Indien|Thailand|Südkorea/Korea|Vietnam|Russland|Türkei|Indonesien|Nordkorea|Pakistan|Iran|Saudi-Arabien|Philippinen|Malaysia|Israel|Afghanistan|Irak|Vereinigte Arabische Emirate/VAE|Singapur|Nepal|Mongolei|Sri Lanka|Bangladesch|Kasachstan|Katar|Syrien|Kambodscha|Myanmar/Birma|Laos|Jordanien|Libanon|Usbekistan|Jemen|Oman|Kuwait|Bhutan|Malediven|Taiwan|Georgien|Armenien|Aserbaidschan|Turkmenistan|Kirgisistan|Tadschikistan|Bahrain|Brunei|Osttimor/Timor-Leste"],
+      ["Nenne ein Gebirge.", "Alpen|Himalaya|Rocky Mountains/Rockies|Anden|Harz|Schwarzwald|Pyrenäen|Erzgebirge|Ural|Karpaten|Apenninen|Atlas|Kaukasus|Dolomiten|Fichtelgebirge|Bayerischer Wald|Eifel|Taunus|Rhön|Thüringer Wald|Elbsandsteingebirge/Sächsische Schweiz|Riesengebirge|Vogesen|Jura|Sierra Nevada|Appalachen|Hindukusch|Tian Shan|Pamir|Karakorum|Altai|Drakensberge|Skanden|Schwäbische Alb|Odenwald|Spessart|Hunsrück|Westerwald|Teutoburger Wald|Tatra|Balkangebirge/Balkan|Great Dividing Range|Ruwenzori|Taurus|Zagros|Sierra Madre"],
+      ["Nenne eine Insel.", "Mallorca|Sylt|Hawaii|Rügen|Island|Grönland|Kreta|Sizilien|Madagaskar|Teneriffa|Bali|Sardinien|Korsika|Helgoland|Usedom|Fehmarn|Norderney|Großbritannien|Irland|Neuseeland|Ibiza|Gran Canaria|Zypern|Malta|Rhodos|Capri|Kuba|Jamaika|Tahiti|Galápagos/Galapagos|Borneo|Sumatra|Java|Neuguinea|Sri Lanka|Taiwan|Spitzbergen|Föhr|Amrum|Borkum|Juist|Langeoog|Wangerooge|Elba|Mauritius|Lanzarote|Fuerteventura|Bora Bora|Osterinsel|Tasmanien|Sansibar|Santorini|Korfu|Menorca|Madeira|Reichenau|Mainau|Hiddensee|Pellworm|Baffininsel|Feuerland|Phuket"],
+      ["Nenne ein Meer oder einen Ozean.", "Nordsee|Ostsee|Mittelmeer|Atlantik/Atlantischer Ozean|Pazifik/Pazifischer Ozean/Stiller Ozean|Indischer Ozean/Indik|Schwarzes Meer|Rotes Meer|Totes Meer|Karibisches Meer/Karibik|Nordpolarmeer/Arktischer Ozean|Südpolarmeer/Antarktischer Ozean|Kaspisches Meer|Adria/Adriatisches Meer|Ägäis/Ägäisches Meer|Tyrrhenisches Meer|Ionisches Meer|Barentssee|Beringmeer|Golf von Mexiko|Persischer Golf|Arabisches Meer|Japanisches Meer|Gelbes Meer|Südchinesisches Meer|Ostchinesisches Meer|Korallenmeer|Tasmansee|Sargassosee|Weißes Meer|Irische See|Ligurisches Meer|Balearenmeer|Wattenmeer|Golf von Bengalen|Hudson Bay/Hudsonbucht|Ochotskisches Meer|Laptewsee|Marmarameer|Asowsches Meer|Andamanensee|Labradorsee|Grönlandsee|Europäisches Nordmeer/Norwegisches Meer|Keltische See|Alboransee|Weddellmeer|Rossmeer"],
+      ["Nenne ein deutsches Bundesland.", "Bayern|Nordrhein-Westfalen/NRW|Baden-Württemberg|Berlin|Niedersachsen|Hessen|Hamburg|Sachsen|Schleswig-Holstein|Brandenburg|Rheinland-Pfalz|Thüringen|Mecklenburg-Vorpommern|Sachsen-Anhalt|Bremen|Saarland"],
+      ["Nenne ein Land in Nord- oder Südamerika.", "USA/Vereinigte Staaten/Amerika|Brasilien|Kanada|Mexiko|Argentinien|Kuba|Chile|Peru|Kolumbien|Jamaika|Venezuela|Bolivien|Ecuador|Uruguay|Paraguay|Costa Rica|Panama|Dominikanische Republik|Haiti|Guatemala|Honduras|Nicaragua|El Salvador|Bahamas|Belize|Guyana|Suriname|Trinidad und Tobago/Trinidad|Barbados|Grenada|St. Lucia/Saint Lucia|Dominica|Antigua und Barbuda|St. Kitts und Nevis|St. Vincent und die Grenadinen"],
+      ["Nenne eine berühmte Sehenswürdigkeit.", "Eiffelturm|Brandenburger Tor|Freiheitsstatue|Kolosseum|Pyramiden/Pyramiden von Gizeh|Chinesische Mauer|Big Ben|Schloss Neuschwanstein/Neuschwanstein|Kölner Dom|Taj Mahal|Schiefer Turm von Pisa/Turm von Pisa|Machu Picchu|Sydney Opera House/Oper von Sydney|Cristo Redentor/Christusstatue|Akropolis|Golden Gate Bridge|Stonehenge|Burj Khalifa|Empire State Building|Sagrada Família/Sagrada Familia|Petersdom|Tower Bridge|Reichstag|Berliner Fernsehturm/Fernsehturm|Hollywood-Schriftzug/Hollywood|Mount Rushmore|Angkor Wat|Petra|Grand Canyon|Niagarafälle|Alhambra|Buckingham Palace|Louvre|Notre-Dame/Notre Dame|Triumphbogen|Kreml|Basilius-Kathedrale|Sphinx|Hagia Sophia|Atomium|Mont-Saint-Michel|Holstentor|Zugspitze|Elbphilharmonie|Miniatur Wunderland|Brooklyn Bridge|Times Square|Uluru/Ayers Rock|Chichén Itzá/Chichen Itza|Moai/Osterinsel-Statuen|Verbotene Stadt|Burg Hohenzollern|Frauenkirche|Sanssouci|Wartburg|Loreley"]
+    ] },
+    mc: { name: "Minecraft", sub: "Blöcke, Mobs und Biome", emoji: "⛏️", qs: [
+      ["Nenne einen Mob aus Minecraft.", "Creeper|Zombie|Skelett/Skeleton|Enderman|Schwein/Pig|Kuh/Cow|Spinne/Spider|Schaf/Sheep|Huhn/Chicken|Dorfbewohner/Villager|Enderdrache/Ender Dragon|Wither|Eisengolem/Iron Golem|Wolf|Katze|Pferd|Hexe/Witch|Lohe/Blaze|Ghast|Schleim/Slime|Warden/Wärter|Axolotl|Fuchs|Panda|Biene|Eisbär|Piglin|Plünderer/Pillager|Phantom|Shulker|Wächter/Guardian|Ertrunkener/Drowned|Wüstenzombie/Husk|Silberfischchen/Silverfish|Lama|Papagei|Schildkröte|Delfin|Ziege|Frosch|Allay|Schnüffler/Sniffer|Kamel|Gürteltier/Armadillo|Schreiter/Strider|Hoglin|Zoglin|Magmawürfel|Endermite|Magier/Evoker|Plagegeist/Vex|Verwüster/Ravager|Böe/Breeze|Ozelot|Kabeljau|Lachs|Kugelfisch|Tintenfisch|Leuchttintenfisch|Fledermaus|Schneegolem|Mooshroom/Pilzkuh|Esel|Maultier|Kaninchen|Fahrender Händler/Wanderhändler|Eiswanderer/Stray|Sumpfskelett/Bogged|Großer Wächter/Elder Guardian|Kaulquappe"],
+      ["Nenne einen Block aus Minecraft.", "Erde/Dirt|Stein/Stone|Holzbretter/Holz/Bretter|Grasblock/Gras|Diamantblock|Sand|Glas|Bruchstein/Cobblestone|TNT|Obsidian|Kies/Gravel|Werkbank/Crafting Table|Ofen/Furnace|Truhe/Kiste/Chest|Wolle|Bett|Grundgestein/Bedrock|Ziegelsteine/Ziegel|Netherrack|Endstein|Eis|Schnee|Ton|Leuchtstein/Glowstone|Redstone-Block|Goldblock|Eisenblock|Smaragdblock|Lapislazuliblock/Lapisblock|Kohleblock|Netheritblock|Seelensand|Magmablock|Prismarin|Seelaterne|Laterne|Fackel|Kürbis|Melone|Heuballen|Bücherregal|Amboss|Zaubertisch|Leuchtfeuer/Beacon|Spawner|Schwamm|Honigblock|Schleimblock|Beobachter/Observer|Kolben/Piston|Trichter/Hopper|Werfer|Spender|Notenblock|Plattenspieler|Sculk|Tiefenschiefer/Deepslate|Kalzit|Tuffstein|Amethystblock/Amethyst|Basalt|Schwarzstein|Purpurblock|Terrakotta|Beton|Myzel|Podsol|Moosblock/Moos|Kupferblock|Kaktus|Schlamm"],
+      ["Nenne ein Erz oder einen Rohstoff aus Minecraft.", "Diamant/Diamanten|Eisen|Gold|Kohle|Redstone|Smaragd|Lapislazuli/Lapis|Kupfer|Netherit/Netherite|Antiker Schrott|Netherquarz/Quarz|Amethyst|Feuerstein|Leuchtsteinstaub|Holzkohle|Echosplitter|Prismarinkristall"],
+      ["Nenne ein Biom aus Minecraft.", "Wald|Wüste|Ebene|Dschungel|Ozean|Gebirge/Berge|Taiga|Savanne|Sumpf|Pilzinsel/Pilzfelder|Verschneite Ebene/Schneeebene|Nether|Das Ende/Ende/End|Tafelberge/Badlands/Mesa|Birkenwald|Dunkler Wald|Mangrovensumpf|Kirschblütenhain|Strand|Fluss|Eiszapfen|Tiefe Dunkelheit/Deep Dark|Üppige Höhlen/Lush Caves|Tropfsteinhöhlen|Blumenwald|Sonnenblumenebene|Bambusdschungel|Steinstrand|Warmer Ozean/Korallenriff|Gefrorener Ozean|Hain|Verschneite Hänge|Zerklüftete Gipfel|Seelensandtal|Karmesinwald|Wirrwald|Basaltdeltas|Netherwüste|Riesenfichtentaiga|Windgepeitschte Hügel|Alte Taiga|Blassgarten"],
+      ["Nenne ein Werkzeug oder eine Waffe aus Minecraft.", "Schwert|Spitzhacke/Pickaxe|Axt|Schaufel|Bogen|Hacke|Diamantschwert|Armbrust|Dreizack|Schild|Angel/Angelrute|Schere|Feuerzeug|Netheritschwert|Kompass|Uhr|Eimer|Leine|Fernrohr|Pinsel|Streitkolben|Pfeil|Netheritspitzhacke|Goldschwert|Holzschwert|Steinschwert|Eisenschwert|Holzspitzhacke|Karottenrute|Totem der Unsterblichkeit/Totem|Schneeball|Enderperle|Feuerkugel|Bergungskompass|Wurfspieß"],
+      ["Nenne etwas zum Essen aus Minecraft.", "Steak|Brot|Apfel|Goldener Apfel|Karotte|Ofenkartoffel/Kartoffel|Kuchen|Keks|Melonenscheibe/Melone|Gebratenes Schweinefleisch/Schweinekotelett|Gebratenes Hühnchen/Hühnchen|Gebratener Kabeljau/Fisch|Kürbiskuchen|Pilzsuppe|Gebratener Lachs/Lachs|Gebratenes Hammelfleisch/Hammelfleisch|Kaninchenragout|Rote Bete|Rote-Bete-Suppe|Süßbeeren|Leuchtbeeren|Honigflasche|Goldene Karotte|Verrottetes Fleisch|Spinnenauge|Chorusfrucht|Kugelfisch|Seltsame Suppe|Getrockneter Seetang|Verzauberter goldener Apfel/Notch-Apfel|Giftige Kartoffel|Gebratenes Kaninchen"],
+      ["Nenne eine Verzauberung aus Minecraft.", "Schärfe|Effizienz|Haltbarkeit|Schutz|Reparatur/Mending|Plünderung|Glück|Behutsamkeit/Silk Touch|Verbrennung/Feueraspekt|Unendlichkeit|Stärke|Rückstoß|Schlag|Flamme|Federfall|Atmung|Wasseraffinität|Dornen|Wasserläufer|Eisläufer/Frostläufer|Seelenläufer|Bann|Nemesis der Gliederfüßer|Schwungkraft|Treue|Harpune|Sog|Entladung|Mehrfachschuss|Durchschuss|Schnellladen|Köder|Glück des Meeres|Fluch der Bindung|Fluch des Verschwindens|Huschen|Dichte|Durchbruch|Windstoß"],
+      ["Nenne etwas, das man in Minecraft craften kann.", "Werkbank|Schwert|Spitzhacke|Fackel|Ofen|Truhe|Bett|Tür|Axt|Rüstung|Schaufel|Bogen|Kuchen|Brot|Leiter|Zaun|Treppe|Boot|Lore/Minecart|Schienen|Schild|Zaubertisch|Amboss|Bücherregal|Buch|Papier|Karte|Kompass|Uhr|Eimer|Laterne|Leuchtfeuer|Kolben|Trichter|Hebel|Knopf|Druckplatte|Falltür|Gemälde/Bild|Rahmen|Rüstungsständer|Banner|Glasscheibe|Feuerwerksrakete/Feuerwerk|Enderauge|Endertruhe|Braustand|Kessel|Notenblock|Plattenspieler|Beobachter|Komparator|Verstärker|Seelenanker|Leitstein|Schmiedetisch|Webstuhl|Kartentisch|Fernrohr|Kerze|Leine"],
+      ["Nenne ein Bauwerk, das man in Minecraft finden kann.", "Dorf|Wüstentempel/Wüstenpyramide|Dschungeltempel|Festung/Stronghold|Netherfestung|Verlassene Mine/Mine|Schiffswrack|Ozeanmonument|Waldanwesen/Villa|Plünderer-Außenposten/Außenposten|Iglu|Hexenhütte|Bastion|Endstadt|Endschiff|Portalruine|Antike Stadt|Ozeanruine|Vergrabener Schatz|Verlies/Dungeon|Fossil|Pfadruinen|Prüfkammer|Amethystgeode/Geode|Endportal|Netherportal"]
+    ] }
+  };
+  // ================= Einzelstück =================
+  var SELTEN = (function () {
+    var N = 7, CATKEYS = ["meer", "geo", "mc"];
+    var LABELS = ["unter 1 Mio", "bis 1 Mrd", "bis 1 Bio", "über 1 Bio"];
+    var toast = toaster($("es-toast")), result = Result($("es-result"), toast);
+    var stage = $("es-stage"), cardEl = $("es-card"), scene = $("es-scene");
+    var mode, cat = load("raetselecke:selten:kat", "meer"), st, bar, index = {};
+    if (CATKEYS.indexOf(cat) < 0) cat = "meer";
+    function nz(s) {
+      return String(s).toLowerCase().trim().replace(/^(der|die|das|ein|eine|einen|the|a)\s+/, "")
+        .replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss")
+        .normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]/g, "");
+    }
+    function stem(s) { return s.length > 4 ? s.replace(/(en|er|e|n|s)$/, "") : s; }
+    function lev(a, b) {
+      if (Math.abs(a.length - b.length) > 1) return 2;
+      var prev = [], cur, i, j; for (j = 0; j <= b.length; j++) prev[j] = j;
+      for (i = 1; i <= a.length; i++) { cur = [i]; for (j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); prev = cur; }
+      return prev[b.length];
+    }
+    // Aus der Liste wird: Name, Rang und wie selten (1 zu ...)
+    function idx(c, qi) {
+      var k = c + qi; if (index[k]) return index[k];
+      var list = ES_CATS[c].qs[qi][1].split("|"), H = 0, map = {}, items = [];
+      list.forEach(function (_, i) { H += 1 / (i + 1); });
+      list.forEach(function (entry, i) {
+        var names = entry.split("/"), share = 1 / (i + 1) / H, it = { name: names[0], rank: i, share: share, n: Math.max(1, Math.round(1 / share)) };
+        items.push(it);
+        names.forEach(function (nm) { var a = nz(nm); if (!map[a]) map[a] = it; var b = stem(a); if (!map[b]) map[b] = it; });
+      });
+      return (index[k] = { items: items, map: map, max: items[items.length - 1].n });
+    }
+    function find(c, qi, text) {
+      var I = idx(c, qi), a = nz(text); if (!a) return null;
+      if (I.map[a]) return I.map[a];
+      if (I.map[stem(a)]) return I.map[stem(a)];
+      if (a.length >= 5) { var keys = Object.keys(I.map); for (var i = 0; i < keys.length; i++) if (keys[i].length >= 5 && lev(a, keys[i]) <= 1) return I.map[keys[i]]; }
+      return null;
+    }
+    function total(s) { return s.answers.reduce(function (p, a) { return p * (a.n || 1); }, 1); }
+    function big(n) {
+      n = Math.round(n);
+      if (n < 1e6) return n.toLocaleString("de-DE");
+      var U = [[1e18, "Trillion", "Trillionen"], [1e15, "Billiarde", "Billiarden"], [1e12, "Billion", "Billionen"], [1e9, "Milliarde", "Milliarden"], [1e6, "Million", "Millionen"]];
+      for (var i = 0; i < U.length; i++) if (n >= U[i][0]) { var v = n / U[i][0]; if (v >= 1000 && i === 0) return "über 1.000 Trillionen"; var t = v < 10 ? v.toLocaleString("de-DE", { maximumFractionDigits: 1 }) : Math.round(v).toLocaleString("de-DE"); return t + " " + (t === "1" ? U[i][1] : U[i][2]); }
+    }
+    function tier(n) { return n < 8 ? ["Das sagen viele", "t1", "⚪"] : n < 25 ? ["Selten", "t2", "🔵"] : n < 80 ? ["Sehr selten", "t3", "🟣"] : ["Einzelstück!", "t4", "💎"]; }
+    function persist() { save(mode === "daily" ? "raetselecke:selten:" + cat + ":" + dateKey : "raetselecke:selten:" + cat + ":endlos", st); }
+    function pick(r) { return shuffle(ES_CATS[cat].qs.map(function (_, i) { return i; }), r).slice(0, N); }
+    var SEED = { meer: 101, geo: 202, mc: 303 };
+
+    // ---------- Kulissen ----------
+    function rnd(a, b) { return a + Math.random() * (b - a); }
+    function buildScene() {
+      var h = "";
+      if (cat === "meer") {
+        h += '<i class="ray r1"></i><i class="ray r2"></i><i class="ray r3"></i>';
+        for (var i = 0; i < 14; i++) h += '<i class="bubble" style="left:' + rnd(2, 98).toFixed(1) + '%;--s:' + rnd(6, 18).toFixed(0) + 'px;animation-duration:' + rnd(5, 11).toFixed(1) + 's;animation-delay:-' + rnd(0, 10).toFixed(1) + 's"></i>';
+        var fish = [["#F2B705", 14, 9], ["#FF7A59", 32, 13], ["#B4A8F7", 58, 11], ["#2AD4C0", 76, 15]];
+        fish.forEach(function (f, k) {
+          h += '<svg class="fish' + (k % 2 ? " rev" : "") + '" viewBox="0 0 60 32" style="top:' + f[1] + '%;animation-duration:' + f[2] + 's;animation-delay:-' + (k * 3.3).toFixed(1) + 's"><path fill="' + f[0] + '" d="M8 16 Q24 0 44 16 Q24 32 8 16Z M44 16 L58 5 L55 16 L58 27Z"/><circle cx="16" cy="13" r="2.2" fill="#15131F"/></svg>';
+        });
+        for (var j = 0; j < 7; j++) h += '<i class="weed" style="left:' + (j * 15 + rnd(-3, 3)).toFixed(1) + '%;height:' + rnd(40, 90).toFixed(0) + 'px;animation-delay:-' + rnd(0, 3).toFixed(1) + 's"></i>';
+        h += '<i class="sandbed"></i>';
+      } else if (cat === "geo") {
+        h += '<i class="grid"></i><svg class="globe" viewBox="0 0 120 120"><circle cx="60" cy="60" r="52"/><ellipse class="m" cx="60" cy="60" rx="22" ry="52"/><ellipse class="m m2" cx="60" cy="60" rx="40" ry="52"/><line x1="8" y1="60" x2="112" y2="60"/><ellipse cx="60" cy="60" rx="52" ry="18"/></svg>';
+        h += '<svg class="plane" viewBox="0 0 40 40"><path d="M2 22 L38 6 L26 36 L20 24 Z" fill="#fff"/><path d="M20 24 L38 6" stroke="#B4A8F7" stroke-width="1.5"/></svg><i class="trail"></i>';
+        for (var p = 0; p < 6; p++) h += '<i class="gpin" style="left:' + rnd(6, 92).toFixed(1) + '%;top:' + rnd(10, 80).toFixed(1) + '%;animation-delay:-' + rnd(0, 5).toFixed(1) + 's"></i>';
+      } else {
+        for (var c = 0; c < 4; c++) h += '<i class="cloud" style="top:' + (6 + c * 11) + '%;animation-duration:' + (26 + c * 9) + 's;animation-delay:-' + (c * 8) + 's;--w:' + (60 + c * 18) + 'px"></i>';
+        h += '<i class="sun"></i><div class="ground">';
+        for (var g = 0; g < 16; g++) h += '<i class="blk' + (g % 5 === 3 ? " stone" : "") + '"></i>';
+        h += '</div>';
+        [["dia", 12, 30], ["gold", 84, 40], ["grass", 70, 18], ["tnt", 22, 60]].forEach(function (b, k) { h += '<i class="float ' + b[0] + '" style="left:' + b[1] + '%;top:' + b[2] + '%;animation-delay:-' + k + 's"></i>'; });
+      }
+      scene.innerHTML = h; stage.dataset.cat = cat;
+    }
+
+    // ---------- Anzeige ----------
+    function catBar() {
+      $("es-cats").querySelectorAll("button").forEach(function (b) {
+        var c = b.dataset.cat, s = load("raetselecke:selten:" + c + ":" + dateKey, null);
+        b.setAttribute("aria-pressed", String(c === cat));
+        b.querySelector("small").textContent = s && s.done ? "Heute: 1 zu " + big(total(s)) : ES_CATS[c].sub;
+      });
+    }
+    function head() {
+      var i = Math.min(st.answers.length + (st.reveal ? 0 : 1), N);
+      return '<div class="es-head"><span class="es-step">Frage ' + i + ' von ' + N + '</span><span class="es-dots">' +
+        st.qs.map(function (_, k) { var a = st.answers[k]; return '<i class="' + (a ? tier(a.n)[1] : k === st.answers.length ? "cur" : "") + '"></i>'; }).join("") +
+        '</span><span class="es-total">1 zu <b id="es-total">' + big(total(st)) + '</b></span></div>';
+    }
+    function show() {
+      $("es-sub").textContent = (mode === "daily" ? "Tagesrunde · " + dateLabel + " · Nr. " + (dayNo + 1) : "Endlos") + " · " + ES_CATS[cat].name;
+      catBar();
+      if (st.done) {
+        cardEl.innerHTML = head() + '<div class="es-end"><p>Deine Antworten</p><ol>' + st.answers.map(function (a, k) { var t = tier(a.n); return '<li class="' + t[1] + '"><span>' + esc(ES_CATS[cat].qs[st.qs[k]][0].replace(/^Nenne /, "").replace(/\.$/, "")) + '</span><b>' + (a.name ? esc(a.name) : "–") + '</b><em>1 zu ' + big(a.n) + '</em></li>'; }).join("") + '</ol></div>';
+        return;
+      }
+      var qi = st.qs[st.answers.length];
+      if (st.reveal) {
+        var a = st.answers[st.answers.length - 1], q = st.qs[st.answers.length - 1], I = idx(cat, q), t = tier(a.n);
+        var pct = a.name ? Math.max(4, Math.log(a.n) / Math.log(I.max) * 100) : 0;
+        var top = I.items.slice(0, 3).map(function (x) { return esc(x.name) + " <small>" + Math.round(x.share * 100) + " %</small>"; }).join(" · ");
+        cardEl.innerHTML = head() + '<p class="es-q">' + esc(ES_CATS[cat].qs[q][0]) + '</p>' +
+          '<div class="es-reveal ' + t[1] + '">' +
+          (a.name ? '<div class="es-ans">' + esc(a.name) + '</div><div class="es-rar"><b>1 zu ' + big(a.n) + '</b><span>' + t[0] + '</span></div>' : '<div class="es-ans skip">Übersprungen</div><div class="es-rar"><span>Zählt als 1 zu 1</span></div>') +
+          '<div class="es-meter" aria-hidden="true"><i style="--p:' + pct.toFixed(1) + '%"></i><span>häufig</span><span>einzigartig</span></div>' +
+          '<p class="es-top">Am häufigsten: ' + top + '</p></div>' +
+          '<button type="button" class="vg-btn go es-next" id="es-next">' + (st.answers.length === N ? "Ergebnis ansehen →" : "Nächste Frage →") + '</button>';
+        setTimeout(function () { var b = $("es-next"); if (b) try { b.focus({ preventScroll: true }); } catch (e) {} }, 50);
+        if (a.name && t[1] === "t4") sparkle();
+        return;
+      }
+      cardEl.innerHTML = head() + '<p class="es-q">' + esc(ES_CATS[cat].qs[qi][0]) + '</p>' +
+        '<p class="es-tip">Je seltener deine Antwort, desto mehr Punkte. Sie muss aber stimmen!</p>' +
+        '<form class="ldform es-form" id="es-form" autocomplete="off"><input id="es-input" type="text" maxlength="40" placeholder="Deine seltene Antwort …" aria-label="Deine Antwort" autocapitalize="sentences" spellcheck="false"><button type="submit">OK</button></form>' +
+        '<button type="button" class="es-skip" id="es-skip">Mir fällt nichts ein, überspringen</button>';
+      setTimeout(function () { var i = $("es-input"); if (i && !matchMedia("(pointer: coarse)").matches) try { i.focus({ preventScroll: true }); } catch (e) {} }, 60);
+    }
+    function sparkle() {
+      if (reduce) return;
+      var box = cardEl.querySelector(".es-reveal"); if (!box) return;
+      for (var k = 0; k < 18; k++) {
+        var s = document.createElement("i"); s.className = "es-spark";
+        var ang = k / 18 * Math.PI * 2; s.style.setProperty("--x", Math.cos(ang) * rnd(60, 120) + "px"); s.style.setProperty("--y", Math.sin(ang) * rnd(40, 80) + "px");
+        box.appendChild(s);
+      }
+    }
+    function bump(from) {
+      var el = $("es-total"); if (!el || reduce) return;
+      var to = total(st), t0 = null;
+      function step(ts) { if (!t0) t0 = ts; var k = Math.min(1, (ts - t0) / 900), e = 1 - Math.pow(1 - k, 3); el.textContent = big(Math.exp(Math.log(from) + (Math.log(to) - Math.log(from)) * e)); if (k < 1) requestAnimationFrame(step); }
+      el.textContent = big(from); requestAnimationFrame(step);
+      el.parentNode.classList.remove("up"); void el.parentNode.offsetWidth; el.parentNode.classList.add("up");
+    }
+    function answer(text) {
+      var qi = st.qs[st.answers.length], before = total(st), hit = text === null ? null : find(cat, qi, text);
+      if (text !== null && !hit) {
+        var inp = $("es-input"); if (inp) { inp.classList.remove("shake"); void inp.offsetWidth; inp.classList.add("shake"); inp.select(); }
+        return toast("„" + text.trim() + "“ kenne ich hier nicht. Versuch etwas anderes!", 2200);
+      }
+      st.answers.push(hit ? { name: hit.name, n: hit.n, typed: text.trim() } : { name: null, n: 1 });
+      st.reveal = true; persist(); show(); bump(before);
+    }
+    cardEl.addEventListener("submit", function (e) { e.preventDefault(); var v = $("es-input").value; if (v.trim()) answer(v); });
+    cardEl.addEventListener("click", function (e) {
+      if (e.target.closest("#es-skip")) answer(null);
+      else if (e.target.closest("#es-next")) {
+        st.reveal = false;
+        if (st.answers.length === N) finish(); else { persist(); show(); }
+      }
+    });
+    $("es-cats").addEventListener("click", function (e) {
+      var b = e.target.closest("button"); if (!b || b.dataset.cat === cat) return;
+      cat = b.dataset.cat; save("raetselecke:selten:kat", cat); b.blur(); start(mode);
+      if (!reduce) { stage.classList.remove("swap"); void stage.offsetWidth; stage.classList.add("swap"); }
+    });
+    function finish() {
+      st.done = true;
+      var tot = total(st), b = tot < 1e6 ? 1 : tot < 1e9 ? 2 : tot < 1e12 ? 3 : 4;
+      if (!st.counted) {
+        st.counted = true;
+        if (mode === "daily") {
+          // Die Tages-Statistik zählt nur die erste Welt des Tages, damit die Serie stimmt
+          if (!load("raetselecke:selten:" + dateKey, null)) { countDaily("selten", dailyStats("selten", 4), true, b); save("raetselecke:selten:" + dateKey, { done: true, won: true, cat: cat }); }
+        } else countFree("selten", true);
+      }
+      persist(); show(); card();
+      if (tot >= 1e9) party();
+      setTimeout(showResult, 300);
+    }
+    function showResult(quiet) {
+      var tot = total(st), b = tot < 1e6 ? 1 : tot < 1e9 ? 2 : tot < 1e12 ? 3 : 4;
+      result.show({ quiet: quiet,
+        daily: mode === "daily", won: true, tries: b, labels: LABELS,
+        title: tot < 1e4 ? "Ganz schön normal" : tot < 1e7 ? "Ziemlich besonders" : tot < 1e10 ? "Echt selten!" : "Ein echtes Einzelstück!",
+        sol: "Nur <b>1 zu " + big(tot) + "</b> hätte genau diese Antworten gegeben.",
+        stats: mode === "daily" ? dailyStats("selten", 4) : freeStats("selten"),
+        newLabel: mode === "daily" ? "Endlos weiterspielen →" : "Neue Runde →",
+        onNew: function () { if (mode === "daily") bar.set("free"); else newFree(); },
+        share: function () {
+          return "Rätselecke Einzelstück " + ES_CATS[cat].emoji + " " + ES_CATS[cat].name + (mode === "daily" ? " Nr. " + (dayNo + 1) : " (Endlos)") + "\n1 zu " + big(tot) + "\n" + st.answers.map(function (a) { return tier(a.n)[2]; }).join("");
+        }
+      });
+    }
+    function newFree() { st = { qs: pick(Math.random), answers: [], done: false, reveal: false, counted: false }; persist(); render(); }
+    function start(m) {
+      mode = m; buildScene();
+      if (m === "daily") { st = load("raetselecke:selten:" + cat + ":" + dateKey, null); if (!st || !st.qs) st = { qs: pick(rng(dayNo * 4421 + SEED[cat])), answers: [], done: false, reveal: false, counted: false }; render(); }
+      else { st = load("raetselecke:selten:" + cat + ":endlos", null); if (!st || !st.qs) newFree(); else render(); }
+    }
+    function render() { result.hide(); show(); if (st.done) showResult(true); }
+    function card() {
+      var el = $("es-status"); if (!el) return;
+      var done = CATKEYS.filter(function (c) { var s = load("raetselecke:selten:" + c + ":" + dateKey, null); return s && s.done; }).length;
+      el.textContent = done ? "Heute " + done + " von 3 Welten gespielt" : "Neu · Meer, Geografie, Minecraft";
+    }
+    bar = ModeBar($("es-modes"), "selten", function (m) { start(m); });
+    start(bar.get().mode); card();
+    return { view: "view-selten", enter: function () { card(); catBar(); }, key: function () {} };
+  })();
+
+  // ================= Gesamt-Statistik =================
+  var ALLGAMES = [
+    { g: "wort", n: "Wort-Raten", h: "#wort-raten", c: "w" }, { g: "gruppen", n: "Vier Gruppen", h: "#vier-gruppen", c: "w" },
+    { g: "zahl", n: "Zahlenschloss", h: "#zahlenschloss", c: "z" }, { g: "ziel", n: "Zielzahl", h: "#zielzahl", c: "z" }, { g: "sudoku", n: "Mini-Sudoku", h: "#sudoku", c: "z" },
+    { g: "land", n: "Länder-Rätsel", h: "#laender-raetsel", c: "g" }, { g: "haupt", n: "Hauptstädte", h: "#haupt", c: "g" }, { g: "flaggen", n: "Flaggen", h: "#flaggen", c: "g" },
+    { g: "selten", n: "Einzelstück", h: "#einzelstueck", c: "m" }
+  ];
+  function todayState(g) {
+    var s = load("raetselecke:" + g + ":" + dateKey, null);
+    if (!s || !s.done) return { done: false, started: !!s };
+    var won = typeof s.won === "boolean" ? s.won : s.answers ? s.answers.filter(function (a) { return a; }).length >= 5 : false;
+    return { done: true, won: won };
+  }
+  function dayInfo() {
+    var days = load("raetselecke:tage", []), set = {};
+    days.forEach(function (d) { set[d] = 1; });
+    ALLGAMES.forEach(function (x) { var s = load("raetselecke:" + x.g + ":stats", null); if (s && s.last) set[s.last] = 1; if (todayState(x.g).done) set[dateKey] = 1; });
+    var cur = 0, d = new Date(Y, M, D);
+    if (!set[key(d)]) d.setDate(d.getDate() - 1);
+    while (set[key(d)]) { cur++; d.setDate(d.getDate() - 1); }
+    var sorted = Object.keys(set).sort(), best = 0, run = 0, prev = null;
+    sorted.forEach(function (k) {
+      var t = new Date(k + "T12:00:00");
+      run = prev && Math.round((t - prev) / 864e5) === 1 ? run + 1 : 1; best = Math.max(best, run); prev = t;
+    });
+    return { set: set, streak: cur, best: Math.max(best, cur) };
+  }
+  var statsModal = Modal("is-stats", "Statistik");
+  function openStats() {
+    var info = dayInfo(), states = ALLGAMES.map(function (x) { return todayState(x.g); });
+    var done = states.filter(function (s) { return s.done; }).length;
+    var week = "", wd = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
+    for (var i = 6; i >= 0; i--) { var dt = new Date(Y, M, D - i), k = key(dt); week += "<li class=\"" + (info.set[k] ? "on" : "") + (i === 0 ? " now" : "") + "\" style=\"--i:" + (6 - i) + "\"><i></i><span>" + wd[dt.getDay()] + "</span></li>"; }
+    var rows = ALLGAMES.map(function (x, i) {
+      var s = load("raetselecke:" + x.g + ":stats", { played: 0, won: 0, streak: 0, best: 0 }), t = states[i];
+      return "<tr style=\"--i:" + i + "\"><th><a href=\"" + x.h + "\"><span class=\"st-dot " + x.c + (t.done ? t.won ? " won" : " lost" : "") + "\">" + (t.done ? t.won ? "✓" : "✕" : "") + "</span>" + x.n + "</a></th><td>" + s.played + "</td><td>" + (s.played ? Math.round(s.won / s.played * 100) : 0) + "%</td><td>" + s.streak + "</td><td>" + s.best + "</td></tr>";
+    }).join("");
+    var C = 2 * Math.PI * 34;
+    statsModal.body.innerHTML = "<h2 class=\"st-title\">Deine Statistik</h2>" +
+      "<div class=\"st-top\"><div class=\"st-ring\" style=\"--p:" + (done / ALLGAMES.length) + "\"><svg viewBox=\"0 0 80 80\" aria-hidden=\"true\"><circle cx=\"40\" cy=\"40\" r=\"34\"/><circle class=\"pr\" cx=\"40\" cy=\"40\" r=\"34\" stroke-dasharray=\"" + C.toFixed(1) + "\" stroke-dashoffset=\"" + C.toFixed(1) + "\" data-off=\"" + (C * (1 - done / ALLGAMES.length)).toFixed(1) + "\"/></svg><b>" + done + "<small>/" + ALLGAMES.length + "</small></b><span>heute</span></div>" +
+      "<div class=\"st-streak\"><div class=\"st-flame" + (info.streak ? "" : " off") + "\" aria-hidden=\"true\">🔥</div><div><b class=\"st-num\">" + info.streak + "</b> " + (info.streak === 1 ? "Tag" : "Tage") + " am Stück<small>Beste Serie: " + info.best + (info.best === 1 ? " Tag" : " Tage") + "</small></div></div></div>" +
+      "<ol class=\"st-week\" aria-label=\"Die letzten 7 Tage\">" + week + "</ol>" +
+      "<p class=\"st-hint\">" + (done === ALLGAMES.length ? "Alle Tagesrätsel geschafft. Stark!" : info.streak && !info.set[dateKey] ? "Spiel heute ein Rätsel, damit deine Serie weiterläuft." : "Ein Tagesrätsel pro Tag hält die Serie am Leben.") + "</p>" +
+      "<table class=\"st-table\"><thead><tr><th>Tagesrätsel</th><td>Gespielt</td><td>Gewonnen</td><td>Serie</td><td>Beste</td></tr></thead><tbody>" + rows + "</tbody></table>";
+    statsModal.open();
+    var ring = statsModal.body.querySelector(".pr");
+    setTimeout(function () { ring.style.strokeDashoffset = ring.dataset.off; }, reduce ? 0 : 250);
+    if (!reduce) countUp(statsModal.body.querySelector(".st-num"), info.streak, 300);
+  }
+  statsModal.body.addEventListener("click", function (e) { if (e.target.closest("a")) statsModal.close(); });
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-stats]"); if (!b) return;
+    e.preventDefault();
+    if (openModals.length) { openModals.slice().forEach(function (m) { m.close(); }); setTimeout(openStats, reduce ? 0 : 230); } else openStats();
+  });
+  function homeToday() {
+    var box = $("today"); if (!box) return;
+    var info = dayInfo(), states = ALLGAMES.map(function (x) { return todayState(x.g); }), done = states.filter(function (s) { return s.done; }).length;
+    var next = null; ALLGAMES.forEach(function (x, i) { if (!next && !states[i].done) next = x; });
+    box.querySelector(".td-dots").innerHTML = ALLGAMES.map(function (x, i) { return "<i class=\"" + x.c + (states[i].done ? " on" : "") + "\" title=\"" + x.n + "\"></i>"; }).join("");
+    box.querySelector(".td-text").innerHTML = "<b>" + done + " von " + ALLGAMES.length + "</b> Tagesrätseln gelöst" + (info.streak ? " · 🔥 " + info.streak + (info.streak === 1 ? " Tag" : " Tage") + " Serie" : "");
+    var cta = document.querySelector(".hero .cta");
+    if (cta) {
+      if (next) { cta.setAttribute("href", next.h); cta.firstChild.textContent = done ? "Weiter mit " + next.n + " " : "Rätsel des Tages spielen "; }
+      else { cta.setAttribute("href", "#zahlen"); cta.firstChild.textContent = "Alles gelöst! Endlos spielen "; }
+    }
+  }
+  function logDay() { var d = load("raetselecke:tage", []); if (d.indexOf(dateKey) < 0) { d.push(dateKey); if (d.length > 400) d = d.slice(-400); save("raetselecke:tage", d); } }
+
   // ================= Ansichten =================
-  var GAMES = { "#wort-raten": WORT, "#zahlenschloss": ZAHL, "#laender-raetsel": LAND, "#vier-gruppen": GRUPPEN, "#haupt": HAUPT, "#flaggen": FLAG, "#zielzahl": ZIEL };
+  var GAMES = { "#wort-raten": WORT, "#zahlenschloss": ZAHL, "#laender-raetsel": LAND, "#vier-gruppen": GRUPPEN, "#haupt": HAUPT, "#flaggen": FLAG, "#zielzahl": ZIEL, "#sudoku": SUDO, "#einzelstueck": SELTEN };
   var HUBS = { "#woerter": "view-cat-woerter", "#zahlen": "view-cat-zahlen", "#geografie": "view-cat-geo" };
+  var lastDepth = null;
   function route() {
+    openModals.slice().forEach(function (m) { m.close(); });
     var g = GAMES[location.hash], hub = HUBS[location.hash];
+    var depth = g ? 2 : hub ? 1 : 0, root = document.documentElement;
+    if (lastDepth !== null && depth !== lastDepth) { root.classList.remove("nav-fwd", "nav-back"); void root.offsetWidth; root.classList.add(depth > lastDepth ? "nav-fwd" : "nav-back"); }
+    lastDepth = depth;
     $("view-home").hidden = !!(g || hub);
     Object.keys(GAMES).forEach(function (h) { $(GAMES[h].view).hidden = GAMES[h] !== g; });
     Object.keys(HUBS).forEach(function (h) { $(HUBS[h]).hidden = HUBS[h] !== hub; });
     if (g && g.enter) g.enter();
+    if (!g && !hub) homeToday();
     if (g || hub || location.hash === "#start" || !location.hash) window.scrollTo(0, 0);
     else { var el = document.getElementById(location.hash.slice(1)); if (el) el.scrollIntoView(); }
     tick();
   }
   document.addEventListener("keydown", function (e) {
     var g = GAMES[location.hash];
+    if (window.RE_modalOpen()) return;
     if (!g || e.ctrlKey || e.metaKey || e.altKey) return;
     var t = e.target;
     if (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return;
