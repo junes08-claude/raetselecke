@@ -1,5 +1,5 @@
 // Rätselecke: Offline-Speicher. Bei Änderungen VERSION erhöhen.
-var VERSION = "raetselecke-v2";
+var VERSION = "raetselecke-v3";
 // Wird beim Installieren sofort gespeichert
 var CORE = ["./", "index.html", "icon.svg", "icon-192.png", "icon-512.png", "manifest.json"];
 // Wird danach im Hintergrund gespeichert, damit auch die Geografie-Spiele offline gehen

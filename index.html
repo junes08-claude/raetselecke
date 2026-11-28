@@ -1,7 +1,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Rätselecke</title>
-<meta name="description" content="Jeden Tag ein neues Rätsel: Wort-Raten, Vier Gruppen, Zahlenschloss, Zielzahl, Mini-Sudoku, Länder-, Hauptstädte- und Flaggen-Quiz. Kostenlos und ohne Anmeldung.">
+<meta name="description" content="Jeden Tag ein neues Rätsel: Wort-Raten, Vier Gruppen, Zahlenschloss, Zielzahl, Mini-Sudoku, Einzelstück, Länder-, Hauptstädte- und Flaggen-Quiz. Kostenlos und ohne Anmeldung.">
 <meta name="theme-color" content="#FAF7F2" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#15131F" media="(prefers-color-scheme: dark)">
 <meta property="og:title" content="Rätselecke">
@@ -722,6 +722,117 @@ nav ul { align-items: center; }
   .cat:not([hidden]) .cat-head h1, #view-home:not([hidden]) .folder, #view-home:not([hidden]) .today { animation: none; }
 }
 
+/* ---------- Einzelstück ---------- */
+.folders { grid-template-columns: repeat(4, 1fr); }
+@media (max-width: 960px) { .folders { grid-template-columns: repeat(2, 1fr); gap: 26px 18px; } }
+@media (max-width: 760px) { .folders { grid-template-columns: 1fr; } }
+.folder.f-m { background: linear-gradient(160deg, #0B6E99, #08426B); }
+.folder-icon.gem b { width: 44px; height: 44px; font-size: 1.5rem; background: rgba(255,255,255,.18); animation: gemBob 3s ease-in-out infinite; }
+@keyframes gemBob { 50% { transform: translateY(-5px) rotate(8deg); } }
+#view-home:not([hidden]) .folder:nth-child(4) { animation-delay: .24s; }
+.td-dots i.on.m { background: #0B6E99; }
+.es-modebar .diff { display: none !important; }
+.es-cats { width: min(560px, 100%); display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.es-cats button { font: inherit; display: grid; justify-items: center; gap: 0; padding: 10px 6px; border-radius: 14px; border: 2px solid var(--line); background: var(--surface); color: var(--fg); cursor: pointer; transition: transform .2s cubic-bezier(.3,1.5,.5,1), border-color .2s ease, background .2s ease; position: relative; overflow: hidden; }
+.es-cats button span { font-size: 1.5rem; line-height: 1.2; transition: transform .3s cubic-bezier(.3,1.6,.5,1); }
+.es-cats button b { font-family: var(--font-display); font-size: 0.98rem; }
+.es-cats button small { font-size: 0.7rem; color: var(--muted); line-height: 1.2; text-align: center; min-height: 2.4em; }
+.es-cats button:hover { transform: translateY(-2px); }
+.es-cats button:hover span { transform: scale(1.2) rotate(-8deg); }
+.es-cats button[aria-pressed="true"] { border-color: var(--primary); background: var(--primary-soft); }
+.es-cats button[aria-pressed="true"] span { transform: scale(1.15); }
+.es-stage { --sky1: #0B6E99; --sky2: #052F4D; position: relative; width: min(560px, 100%); min-height: 430px; border-radius: 22px; overflow: hidden; display: grid; place-items: center; padding: 18px 14px 26px; background: linear-gradient(180deg, var(--sky1), var(--sky2)); box-shadow: 0 24px 50px -30px rgba(5,47,77,.9); transition: background .4s ease; }
+.es-stage[data-cat="geo"] { --sky1: #E9C46A; --sky2: #C2873A; }
+.es-stage[data-cat="mc"] { --sky1: #7EC8F2; --sky2: #B8E2FA; }
+.es-stage.swap .es-card { animation: cardSwap .5s cubic-bezier(.3,1.3,.5,1); }
+@keyframes cardSwap { from { opacity: 0; transform: translateY(30px) scale(.94); } to { opacity: 1; transform: none; } }
+.es-scene { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.es-scene > * { position: absolute; }
+/* Meer */
+.es-scene .ray { top: -20%; width: 70px; height: 140%; background: linear-gradient(180deg, rgba(255,255,255,.22), transparent 70%); transform-origin: top; animation: ray 7s ease-in-out infinite; }
+.es-scene .r1 { left: 12%; transform: rotate(14deg); } .es-scene .r2 { left: 46%; width: 40px; transform: rotate(8deg); animation-delay: -2s; } .es-scene .r3 { left: 76%; transform: rotate(18deg); animation-delay: -4s; }
+@keyframes ray { 50% { opacity: .35; } }
+.es-scene .bubble { bottom: -30px; width: var(--s); height: var(--s); border-radius: 50%; border: 2px solid rgba(255,255,255,.55); background: radial-gradient(circle at 30% 30%, rgba(255,255,255,.6), rgba(255,255,255,.05) 60%); animation: bubble linear infinite; }
+@keyframes bubble { from { transform: translate(0, 0); opacity: 0; } 10% { opacity: 1; } 50% { transform: translate(12px, -240px); } to { transform: translate(-6px, -500px); opacity: 0; } }
+.es-scene .fish { width: 46px; left: -60px; animation: swim linear infinite; }
+.es-scene .fish.rev { left: auto; right: -60px; transform: scaleX(-1); animation-name: swimRev; }
+@keyframes swim { from { translate: 0 0; } 50% { translate: calc(320px + 20vw) 14px; } to { translate: calc(640px + 40vw) 0; } }
+@keyframes swimRev { from { translate: 0 0; } 50% { translate: calc(-320px - 20vw) -12px; } to { translate: calc(-640px - 40vw) 0; } }
+.es-scene .weed { bottom: 10px; width: 10px; border-radius: 10px 10px 0 0; background: linear-gradient(#2AD4A0, #0F766E); transform-origin: bottom; animation: sway 3.2s ease-in-out infinite alternate; }
+@keyframes sway { from { transform: rotate(-9deg); } to { transform: rotate(9deg); } }
+.es-scene .sandbed { left: 0; right: 0; bottom: 0; height: 22px; background: #E7C98A; border-radius: 50% 50% 0 0 / 14px 14px 0 0; }
+/* Geografie */
+.es-scene .grid { inset: 0; background-image: linear-gradient(rgba(255,255,255,.22) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.22) 1px, transparent 1px); background-size: 36px 36px; animation: gridMove 20s linear infinite; }
+@keyframes gridMove { to { background-position: 36px 36px; } }
+.es-scene .globe { right: -30px; bottom: -30px; width: 190px; height: 190px; opacity: .55; }
+.es-scene .globe circle, .es-scene .globe ellipse, .es-scene .globe line { fill: none; stroke: #5A3E12; stroke-width: 2; }
+.es-scene .globe .m { transform-origin: 60px 60px; animation: meridian 6s linear infinite; } .es-scene .globe .m2 { animation-delay: -3s; }
+.es-scene .plane { width: 34px; top: 12%; left: -40px; animation: fly 12s linear infinite; }
+@keyframes fly { from { transform: translate(0, 40px) rotate(8deg); } to { transform: translate(calc(560px + 40px), -20px) rotate(-6deg); } }
+.es-scene .gpin { width: 16px; height: 16px; border-radius: 50% 50% 50% 0; background: #B3261E; transform: rotate(-45deg); animation: pinDrop 5s ease-in-out infinite; }
+/* Minecraft */
+.es-scene .sun { top: 22px; right: 30px; width: 46px; height: 46px; background: #FFE066; box-shadow: 0 0 0 6px rgba(255,224,102,.35); animation: sunPulse 4s ease-in-out infinite; }
+@keyframes sunPulse { 50% { box-shadow: 0 0 0 12px rgba(255,224,102,.2); } }
+.es-scene .cloud { left: -140px; width: var(--w); height: 22px; background: #fff; box-shadow: 18px -14px 0 -2px #fff, 40px 0 0 0 #fff; opacity: .9; animation: cloud linear infinite; }
+@keyframes cloud { to { transform: translateX(calc(560px + 300px)); } }
+.es-scene .ground { left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(16, 1fr); }
+.es-scene .blk { aspect-ratio: 1; background: linear-gradient(#5DBB46 0 28%, #3F8F2E 28% 36%, #8B5A2B 36%); box-shadow: inset 0 0 0 2px rgba(0,0,0,.12); }
+.es-scene .blk.stone { background: linear-gradient(#5DBB46 0 28%, #3F8F2E 28% 36%, #8E8E8E 36%); }
+.es-scene .float { width: 34px; height: 34px; box-shadow: inset 0 0 0 3px rgba(0,0,0,.18); animation: blockBob 3.4s ease-in-out infinite; }
+.es-scene .float.dia { background: repeating-linear-gradient(45deg, #8E8E8E 0 6px, #5FE3D6 6px 10px); }
+.es-scene .float.gold { background: #F5C542; }
+.es-scene .float.grass { background: linear-gradient(#5DBB46 0 30%, #8B5A2B 30%); }
+.es-scene .float.tnt { background: linear-gradient(#D93A2B 0 35%, #F2EFE6 35% 65%, #D93A2B 65%); }
+@keyframes blockBob { 50% { transform: translateY(-12px) rotate(8deg); } }
+/* Karte */
+.es-card { position: relative; z-index: 2; width: 100%; max-width: 470px; display: grid; gap: 14px; padding: 18px; border-radius: 18px; background: color-mix(in srgb, var(--surface) 90%, transparent); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); box-shadow: 0 18px 40px -20px rgba(0,0,0,.5); animation: cardSwap .45s cubic-bezier(.3,1.3,.5,1); }
+.es-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 0.82rem; color: var(--muted); font-weight: 700; }
+.es-dots { display: flex; gap: 4px; }
+.es-dots i { width: 12px; height: 12px; border-radius: 50%; background: var(--key); transition: background .3s ease, transform .3s ease; }
+.es-dots i.cur { box-shadow: 0 0 0 2px var(--primary); }
+.es-dots i.t1 { background: #B9B4C7; } .es-dots i.t2 { background: #3B8BD9; } .es-dots i.t3 { background: #8A5CF6; } .es-dots i.t4 { background: linear-gradient(135deg, #5FE3D6, #B4A8F7, #F2B705); transform: scale(1.2); }
+.es-total { font-variant-numeric: tabular-nums; color: var(--fg); white-space: nowrap; }
+.es-total b { font-family: var(--font-display); color: var(--secondary); }
+.es-total.up b { display: inline-block; animation: totalUp .6s cubic-bezier(.3,1.6,.5,1); }
+@keyframes totalUp { 40% { transform: scale(1.25); color: var(--accent); } }
+.es-q { margin: 0; font-family: var(--font-display); font-weight: 800; font-size: clamp(1.3rem, 5vw, 1.65rem); line-height: 1.2; color: var(--primary); text-wrap: balance; }
+.es-tip { margin: -6px 0 0; font-size: 0.88rem; color: var(--muted); }
+.es-form { width: 100%; }
+.es-form input.shake { animation: shake .4s ease; border-color: #E53935; }
+.es-skip { justify-self: start; font: inherit; font-size: 0.85rem; color: var(--muted); background: none; border: 0; padding: 2px 0; cursor: pointer; text-decoration: underline; }
+.es-reveal { position: relative; display: grid; gap: 8px; padding: 14px; border-radius: 14px; background: var(--bg); animation: popIn .45s cubic-bezier(.3,1.5,.5,1); }
+.es-ans { font-family: var(--font-display); font-weight: 800; font-size: 1.7rem; line-height: 1.1; }
+.es-ans.skip { color: var(--muted); font-size: 1.3rem; }
+.es-rar { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.es-rar b { font-family: var(--font-display); font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+.es-rar span { font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; padding: 3px 9px; border-radius: 999px; background: var(--key); }
+.es-reveal.t2 .es-rar span { background: #3B8BD9; color: #fff; } .es-reveal.t3 .es-rar span { background: #8A5CF6; color: #fff; }
+.es-reveal.t4 .es-rar span { background: linear-gradient(90deg, #0F766E, #8A5CF6, #F2B705); color: #fff; animation: shine 1.4s ease-in-out infinite alternate; }
+.es-reveal.t4 { box-shadow: 0 0 0 2px #B4A8F7, 0 12px 30px -16px #8A5CF6; }
+@keyframes shine { to { filter: brightness(1.25) saturate(1.2); } }
+.es-meter { position: relative; height: 12px; border-radius: 99px; background: linear-gradient(90deg, #D8D3E4, #3B8BD9, #8A5CF6, #F2B705); margin: 4px 0 18px; }
+.es-meter i { position: absolute; top: 50%; left: 0; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; background: var(--surface); border: 4px solid var(--fg); animation: meter 1s cubic-bezier(.2,1.2,.4,1) .15s forwards; }
+@keyframes meter { to { left: var(--p); } }
+.es-meter span { position: absolute; top: 15px; font-size: 0.7rem; color: var(--muted); } .es-meter span:last-child { right: 0; }
+.es-top { margin: 0; font-size: 0.85rem; color: var(--muted); }
+.es-top small { font-variant-numeric: tabular-nums; }
+.es-next { justify-self: end; }
+.es-spark { position: absolute; left: 50%; top: 30%; width: 8px; height: 8px; border-radius: 2px; background: #F2B705; pointer-events: none; animation: esSpark .9s cubic-bezier(.2,.8,.4,1) forwards; }
+.es-spark:nth-child(3n) { background: #B4A8F7; } .es-spark:nth-child(3n+1) { background: #5FE3D6; }
+@keyframes esSpark { from { transform: translate(-50%, -50%) scale(1); opacity: 1; } to { transform: translate(var(--x), var(--y)) rotate(200deg) scale(.3); opacity: 0; } }
+.es-end p { margin: 0 0 6px; font-weight: 700; }
+.es-end ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.es-end li { display: grid; grid-template-columns: 1fr auto; gap: 0 10px; padding: 8px 10px; border-radius: 10px; background: var(--bg); border-left: 5px solid #B9B4C7; animation: rise2 .4s ease both; }
+.es-end li:nth-child(2) { animation-delay: .05s; } .es-end li:nth-child(3) { animation-delay: .1s; } .es-end li:nth-child(4) { animation-delay: .15s; } .es-end li:nth-child(5) { animation-delay: .2s; } .es-end li:nth-child(6) { animation-delay: .25s; } .es-end li:nth-child(7) { animation-delay: .3s; }
+.es-end li.t2 { border-color: #3B8BD9; } .es-end li.t3 { border-color: #8A5CF6; } .es-end li.t4 { border-color: #F2B705; }
+.es-end li span { grid-column: 1 / -1; font-size: 0.75rem; color: var(--muted); }
+.es-end li em { font-style: normal; font-size: 0.85rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+@media (max-width: 430px) { .es-stage { min-height: 400px; padding: 12px 10px 22px; border-radius: 18px; } .es-card { padding: 14px; } .es-cats button small { display: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .es-scene *, .es-card, .es-reveal, .es-stage.swap .es-card, .es-total.up b, .es-end li, .folder-icon.gem b, .es-reveal.t4 .es-rar span { animation: none !important; }
+  .es-meter i { left: var(--p); animation: none; }
+}
+
 /* Handy: kein Doppeltipp-Zoom, kein grauer Tipp-Blitz */
 button, a, .key, .vg-word, .zz-tile, .qz-opt, .su-cell { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 </style>
@@ -747,7 +858,7 @@ button, a, .key, .vg-word, .zz-tile, .qz-opt, .su-cell { touch-action: manipulat
   // Welle beim Anklicken
   document.addEventListener("pointerdown", function (e) {
     if (reduce) return;
-    var el = e.target.closest(".cta, .play, .key, .share, .ldform button, nav a, .back, .ri-open, .newbtn, .vg-btn, .zz-op, .qz-opt, .stats-btn, .today, .seg button");
+    var el = e.target.closest(".cta, .play, .key, .share, .ldform button, .es-cats button, nav a, .back, .ri-open, .newbtn, .vg-btn, .zz-op, .qz-opt, .stats-btn, .today, .seg button");
     if (!el) return;
     var r = el.getBoundingClientRect(), s = Math.max(r.width, r.height) * 2.2, rp = document.createElement("span");
     rp.className = "ripple"; rp.style.width = rp.style.height = s + "px";
@@ -877,6 +988,12 @@ button, a, .key, .vg-word, .zz-tile, .qz-opt, .su-cell { touch-action: manipulat
           <span class="folder-icon globe" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17"/><ellipse class="spin" cx="20" cy="20" rx="7" ry="17"/><line x1="3" y1="20" x2="37" y2="20"/></svg></span>
           <strong>Geografie</strong>
           <span class="folder-count">3 Spiele · Länder, Hauptstädte, Flaggen</span>
+        </a>
+        <a class="folder f-m" href="#einzelstueck">
+          <span class="folder-tab" aria-hidden="true"></span>
+          <span class="folder-icon gem" aria-hidden="true"><b>💎</b></span>
+          <strong>Einzelstück</strong>
+          <span class="folder-count" id="es-status">Neu · Meer, Geografie, Minecraft</span>
         </a>
       </div>
     </div>
@@ -1194,6 +1311,34 @@ button, a, .key, .vg-word, .zz-tile, .qz-opt, .su-cell { touch-action: manipulat
         <p>Mit <b>Notizen</b> kannst du kleine Merkzahlen eintragen. Zahlen, die sich widersprechen, werden rot. Jedes Rätsel hat genau eine Lösung.</p>
         <p><b>Täglich:</b> ein 6×6-Rätsel pro Tag. <b>Endlos:</b> Leicht ist 4×4, Mittel ist 6×6, Schwer ist 6×6 mit weniger Startzahlen.</p>
         <p>Tastatur: Pfeiltasten bewegen, Ziffern tragen ein, Rücktaste löscht, N schaltet Notizen um.</p>
+      </details>
+    </div>
+  </section>
+  <section id="view-selten" class="game" hidden aria-labelledby="es-title">
+    <div class="wrap game-wrap">
+      <div class="game-head">
+        <a href="#start" class="back">← Startseite</a>
+        <h1 id="es-title" class="game-title">Einzelstück</h1>
+        <p class="game-sub" id="es-sub"></p>
+      </div>
+      <div class="modebar es-modebar" id="es-modes"></div>
+      <div class="es-cats" id="es-cats" role="group" aria-label="Welt wählen">
+        <button type="button" data-cat="meer"><span aria-hidden="true">🐠</span><b>Meer</b><small></small></button>
+        <button type="button" data-cat="geo"><span aria-hidden="true">🌍</span><b>Geografie</b><small></small></button>
+        <button type="button" data-cat="mc"><span aria-hidden="true">⛏️</span><b>Minecraft</b><small></small></button>
+      </div>
+      <div class="es-stage" id="es-stage">
+        <div class="es-scene" id="es-scene" aria-hidden="true"></div>
+        <div class="es-card" id="es-card" aria-live="polite"></div>
+      </div>
+      <div class="toast" id="es-toast" role="status" aria-live="polite"></div>
+      <div class="result" id="es-result" hidden></div>
+      <details class="howto">
+        <summary>So wird gespielt</summary>
+        <p>Du bekommst 7 Fragen. Tippe zu jeder eine Antwort ein, die stimmt, aber die möglichst wenige andere geben würden. „Hai“ ist richtig, aber langweilig. „Pfeilschwanzkrebs“ ist ein echtes Einzelstück!</p>
+        <p>Zu jeder Antwort siehst du, wie selten sie ist, zum Beispiel „1 zu 40“. Am Ende wird alles malgenommen. Je größer die Zahl, desto besser.</p>
+        <p>Wie selten eine Antwort ist, schätzt die Rätselecke aus einer festen Liste. Echte Antworten anderer Spieler werden nicht gezählt. Antworten, die nicht auf der Liste stehen, werden nicht angenommen.</p>
+        <p><b>Täglich:</b> pro Welt eine Runde am Tag. <b>Endlos:</b> so viele Runden du willst.</p>
       </details>
     </div>
   </section>
@@ -2482,11 +2627,257 @@ button, a, .key, .vg-word, .zz-tile, .qz-opt, .su-cell { touch-action: manipulat
     } };
   })();
 
+  // Antwortlisten: von häufig nach selten sortiert, "/" trennt andere Schreibweisen
+  var ES_CATS = {
+    meer: { name: "Meer", sub: "Allgemeinwissen unter Wasser", emoji: "🐠", qs: [
+      ["Nenne ein Tier, das im Meer lebt.", "Hai|Wal|Delfin/Delphin|Fisch|Qualle|Krake/Oktopus/Tintenfisch|Seestern|Schildkröte/Meeresschildkröte|Krabbe/Krebs|Robbe/Seehund|Orca/Schwertwal/Killerwal|Seepferdchen|Blauwal|Rochen/Mantarochen/Manta|Clownfisch/Nemo|Hummer|Muschel|Garnele/Shrimp|Thunfisch|Pinguin|Seelöwe|Walross|Seeigel|Kugelfisch|Lachs|Hering|Sardine|Barrakuda|Narwal|Buckelwal|Pottwal|Seeschlange|Koralle|Seeanemone/Anemone|Seegurke|Muräne|Schwertfisch|Hammerhai|Weißer Hai|Walhai|Kabeljau/Dorsch|Makrele|Scholle/Flunder|Seekuh/Manati|Seeotter|Kalmar/Riesenkalmar|Anglerfisch|Fliegender Fisch|Einsiedlerkrebs|Pfeilschwanzkrebs|Nautilus|Meeresschnecke|Plankton|Krill|Beluga/Weißwal"],
+      ["Nenne ein Obst.", "Apfel/Äpfel|Banane|Erdbeere|Orange/Apfelsine|Birne|Kirsche|Weintraube/Traube|Ananas|Wassermelone/Melone|Mango|Kiwi|Himbeere|Pfirsich|Zitrone|Pflaume/Zwetschge/Zwetschke|Heidelbeere/Blaubeere|Mandarine|Aprikose/Marille|Grapefruit|Kokosnuss|Brombeere|Granatapfel|Papaya|Maracuja/Passionsfrucht|Johannisbeere|Litschi|Feige|Nektarine|Limette|Stachelbeere|Honigmelone|Dattel|Physalis|Quitte|Kaki|Drachenfrucht/Pitaya|Sternfrucht/Karambole|Holunderbeere|Preiselbeere|Cranberry|Guave|Mirabelle|Clementine|Avocado|Kumquat|Durian|Jackfrucht|Rambutan|Mangostane|Sanddorn|Hagebutte"],
+      ["Nenne eine Farbe.", "Rot|Blau|Grün|Gelb|Schwarz|Weiß|Lila/Violett|Orange|Rosa/Pink|Braun|Grau|Türkis|Gold|Silber|Beige|Magenta|Hellblau|Dunkelblau|Bordeaux/Weinrot|Mintgrün/Mint|Cyan|Ocker|Olivgrün/Oliv|Lavendel|Petrol|Indigo|Koralle|Bronze|Creme|Khaki|Flieder|Apricot|Ultramarin|Karminrot/Karmesin|Zinnoberrot/Zinnober|Senfgelb/Senf|Anthrazit|Smaragdgrün|Purpur|Taupe|Umbra|Elfenbein|Lachsrosa/Lachs|Himmelblau|Marineblau/Navy"],
+      ["Nenne eine Sportart.", "Fußball|Basketball|Tennis|Schwimmen|Volleyball|Handball|Reiten|Turnen|Leichtathletik|Eishockey|Radfahren/Radsport|Golf|Boxen|Skifahren/Ski|Badminton/Federball|Tischtennis|Laufen/Joggen|Klettern|Judo|Karate|Rugby|Baseball|Hockey|American Football/Football|Snowboarden/Snowboard|Surfen|Skateboarden/Skaten|Fechten|Rudern|Kanufahren/Kanu|Segeln|Tanzen|Bogenschießen|Eiskunstlauf|Biathlon|Ringen|Gewichtheben|Triathlon|Wasserball|Cricket|Curling|Bobfahren/Bob|Bowling/Kegeln|Darts|Billard|Squash|Polo|Lacrosse|Rodeln|Synchronschwimmen|Taekwondo|Sumo|Parkour|Trampolinspringen/Trampolin"],
+      ["Nenne etwas, das man am Strand findet.", "Sand|Muschel|Wasser|Handtuch|Sonnenschirm|Sonnencreme|Stein|Möwe|Sandburg|Strandkorb/Liegestuhl|Krabbe|Qualle|Wasserball/Ball|Eimer|Schaufel|Seestern|Wellen/Welle|Algen/Seetang|Treibholz|Badehose|Bikini|Eis|Sonnenbrille|Flaschenpost|Rettungsschwimmer|Surfbrett|Leuchtturm|Palme|Kokosnuss|Boot|Fußspuren|Hund|Strandbar|Bernstein|Kieselstein|Schnecke|Feder|Strandglas|Müll/Plastik|Krebs|Drachen|Luftmatratze|Picknickdecke|Flipflops/Sandale|Schnorchel|Taucherbrille|Seehund|Düne|Schatz|Anker"],
+      ["Nenne ein Gemüse.", "Karotte/Möhre/Mohrrübe|Gurke|Tomate|Paprika|Brokkoli|Kartoffel|Salat|Zwiebel|Mais|Erbse|Blumenkohl|Zucchini|Spinat|Kürbis|Aubergine|Bohne|Kohl|Radieschen|Lauch/Porree|Sellerie|Spargel|Rosenkohl|Knoblauch|Rote Bete|Kohlrabi|Fenchel|Champignon/Pilz|Rotkohl/Blaukraut|Grünkohl|Linsen|Chili|Süßkartoffel|Rucola|Artischocke|Okra|Pastinake|Rettich|Mangold|Chinakohl|Wirsing|Steckrübe|Schwarzwurzel|Topinambur|Ingwer|Meerrettich|Kichererbse|Bambussprossen|Petersilienwurzel|Romanesco|Edamame"],
+      ["Nenne ein Musikinstrument.", "Gitarre|Klavier/Piano|Schlagzeug|Geige/Violine|Blockflöte/Flöte|Trompete|Saxophon/Saxofon|Querflöte|Cello|Harfe|Keyboard|Trommel|E-Bass/Bass|Klarinette|Posaune|Mundharmonika|Akkordeon/Ziehharmonika|Ukulele|Triangel|Xylophon/Xylofon|Tuba|Waldhorn/Horn|Orgel|Banjo|Oboe|Kontrabass|Dudelsack|Fagott|Bratsche/Viola|Mandoline|Tamburin|Becken|Pauke|Glockenspiel|Panflöte|Didgeridoo|Sitar|Kastagnetten|Zither|Cembalo|Theremin|Djembe|Bongos|Rassel/Maracas|Kalimba|Synthesizer|Melodica|Okarina|Steeldrum|Hackbrett"],
+      ["Nenne einen Beruf.", "Lehrer/Lehrerin|Arzt/Ärztin/Doktor|Polizist/Polizistin|Feuerwehrmann/Feuerwehrfrau|Bäcker|Koch/Köchin|Tierarzt/Tierärztin|Pilot/Pilotin|Friseur/Frisör/Friseurin|Verkäufer/Verkäuferin|Krankenpfleger/Krankenschwester/Pfleger|Landwirt/Bauer|Mechaniker|Ingenieur|Programmierer/Informatiker|Anwalt/Anwältin|Astronaut|Architekt|Maler|Schreiner/Tischler|Elektriker|Busfahrer|Zahnarzt|Metzger/Fleischer|Gärtner|Journalist|Sänger/Sängerin|Schauspieler|Fußballspieler/Fußballer|Youtuber|Richter|Soldat|Briefträger/Postbote|Kellner|Banker/Bankkaufmann|Apotheker|Fotograf|Tierpfleger|Klempner/Installateur|Dachdecker|Erzieher/Erzieherin|Förster|Bibliothekar|Uhrmacher|Goldschmied|Schornsteinfeger|Imker|Archäologe|Meeresbiologe|Dolmetscher|Hebamme|Zauberer|Clown|Detektiv|Kapitän|Leuchtturmwärter"],
+      ["Nenne ein Haustier.", "Hund|Katze|Hamster|Kaninchen/Hase|Meerschweinchen|Wellensittich|Goldfisch/Fisch|Pferd|Maus|Schildkröte|Ratte|Papagei|Schlange|Pony|Chinchilla|Kanarienvogel|Eidechse/Echse|Bartagame|Frettchen|Degu|Gecko|Huhn|Vogelspinne/Spinne|Axolotl|Leguan|Stabheuschrecke|Ziege|Schaf|Esel|Igel|Achatschnecke/Schnecke|Frosch|Rennmaus|Kakadu|Nymphensittich|Taube|Ente|Alpaka|Lama|Minischwein/Schwein|Kuh|Wachtel|Garnele|Skorpion|Chamäleon"],
+      ["Nenne etwas, das in einer Küche steht.", "Kühlschrank|Herd|Backofen/Ofen|Spülmaschine/Geschirrspüler|Mikrowelle|Tisch|Stuhl|Spüle/Waschbecken|Kaffeemaschine|Toaster|Wasserkocher|Küchenschrank/Schrank|Topf|Pfanne|Mülleimer|Teller|Messer|Löffel|Gabel|Tasse|Glas|Schüssel|Schneidebrett|Mixer|Wasserhahn|Gefrierschrank|Dunstabzugshaube|Brotkasten|Obstschale|Gewürzregal/Gewürze|Küchenrolle|Lampe|Uhr|Thermomix|Küchenwaage/Waage|Kochbuch|Sieb|Nudelholz|Schneebesen|Pfeffermühle|Salzstreuer|Eierbecher|Topflappen|Spülschwamm|Geschirrtuch|Eierkocher|Waffeleisen|Heißluftfritteuse/Fritteuse|Entsafter|Reiskocher|Pizzastein|Mörser"],
+      ["Nenne ein Fahrzeug.", "Auto|Fahrrad|Bus|Zug/Bahn|Flugzeug|Motorrad|Lastwagen/LKW/Laster|Schiff|Boot|Roller/Tretroller|Traktor|Hubschrauber/Helikopter|Straßenbahn|U-Bahn|Taxi|Feuerwehrauto|Krankenwagen|Polizeiauto|Rakete|Skateboard|Kutsche|Wohnmobil|Bagger|Moped/Mofa|Segelboot|U-Boot|Quad|Kran|Panzer|Jeep|Cabrio|Limousine|Heißluftballon|Seilbahn/Gondel|Gokart/Kart|E-Scooter|Einrad|Segelflugzeug|Zeppelin/Luftschiff|Müllauto|Tandem|Schneemobil|Bobbycar|Rikscha|Luftkissenboot/Hovercraft|Kajak|Kanu|Jetski|Monstertruck|Draisine"],
+      ["Nenne ein Schulfach.", "Mathe/Mathematik|Deutsch|Englisch|Sport|Kunst|Musik|Biologie/Bio|Geschichte|Erdkunde/Geografie/Geographie|Physik|Chemie|Religion|Französisch|Informatik|Ethik|Sachunterricht|Latein|Spanisch|Politik/Sozialkunde|Wirtschaft|Technik|Werken|Textiles Gestalten/Textil|Philosophie|Hauswirtschaft|Theater/Darstellendes Spiel|Italienisch|Russisch|Astronomie|Psychologie|Pädagogik|Altgriechisch/Griechisch|Chinesisch|Japanisch|Medienkunde/Medien|Naturwissenschaften/NaWi"]
+    ] },
+    geo: { name: "Geografie", sub: "Länder, Städte und Flüsse", emoji: "🌍", qs: [
+      ["Nenne ein Land in Europa.", "Deutschland|Frankreich|Italien|Spanien|Österreich|Schweiz|Großbritannien/England/UK/Vereinigtes Königreich|Polen|Niederlande/Holland|Griechenland|Portugal|Schweden|Norwegen|Dänemark|Belgien|Russland|Finnland|Irland|Tschechien|Ungarn|Kroatien|Türkei|Ukraine|Rumänien|Island|Luxemburg|Bulgarien|Serbien|Schottland|Slowakei|Slowenien|Albanien|Litauen|Lettland|Estland|Monaco|Malta|Zypern|Liechtenstein|Belarus/Weißrussland|Bosnien und Herzegowina/Bosnien|Montenegro|Moldau/Moldawien|Nordmazedonien/Mazedonien|San Marino|Andorra|Vatikanstadt/Vatikan|Kosovo|Wales"],
+      ["Nenne eine Hauptstadt.", "Berlin|Paris|London|Rom|Madrid|Wien|Washington|Moskau|Tokio/Tokyo|Amsterdam|Peking/Beijing|Bern|Athen|Lissabon|Prag|Warschau|Kopenhagen|Stockholm|Oslo|Brüssel|Dublin|Budapest|Ottawa|Canberra|Kairo|Helsinki|Ankara|Kiew/Kyjiw|Neu-Delhi/Delhi|Seoul|Bangkok|Buenos Aires|Mexiko-Stadt|Brasília/Brasilia|Reykjavík/Reykjavik|Bukarest|Sofia|Belgrad|Zagreb|Bratislava|Ljubljana|Vilnius|Riga|Tallinn|Nairobi|Lima|Santiago de Chile/Santiago|Havanna|Jakarta|Manila|Hanoi|Teheran|Bagdad|Riad|Doha|Abu Dhabi|Kabul|Islamabad|Pretoria|Rabat|Tunis|Algier|Addis Abeba|Accra|Dakar|Ulaanbaatar/Ulan Bator|Kathmandu|Wellington|Bogotá/Bogota|Caracas|Quito|La Paz|Montevideo|Asunción/Asuncion|Valletta|Vaduz|Andorra la Vella|Tiflis|Eriwan|Baku|Taschkent|Astana|Bischkek|Thimphu|Windhoek|Antananarivo|Ouagadougou"],
+      ["Nenne einen Fluss.", "Rhein|Donau|Elbe|Nil|Amazonas|Main|Mississippi|Themse|Weser|Seine|Mosel|Neckar|Oder|Isar|Spree|Ganges|Jangtse|Wolga|Rhône/Rhone|Po|Tiber|Ems|Inn|Saale|Havel|Ruhr|Lahn|Kongo|Mekong|Euphrat|Tigris|Jordan|Colorado|Hudson|Sankt-Lorenz-Strom|Loire|Tejo/Tajo|Ebro|Dnepr/Dnipro|Weichsel|Moldau|Drau|Mur|Lech|Iller|Fulda|Werra|Indus|Niger|Sambesi|Orinoco|Yukon|Murray|Huang He/Gelber Fluss|Ob|Lena|Jenissei|Limpopo|Paraná/Parana"],
+      ["Nenne ein Land in Afrika.", "Ägypten|Südafrika|Marokko|Kenia|Nigeria|Tunesien|Äthiopien|Ghana|Algerien|Tansania|Madagaskar|Kamerun|Senegal|Kongo/Demokratische Republik Kongo/Republik Kongo|Namibia|Uganda|Simbabwe|Libyen|Mali|Somalia|Sudan|Angola|Mosambik|Botswana|Ruanda|Sambia|Elfenbeinküste|Niger|Tschad|Burkina Faso|Gambia|Guinea|Sierra Leone|Liberia|Togo|Benin|Gabun|Malawi|Eritrea|Dschibuti|Mauretanien|Südsudan|Burundi|Lesotho|Eswatini/Swasiland|Mauritius|Seychellen|Kap Verde|Komoren|Äquatorialguinea|Guinea-Bissau|São Tomé und Príncipe/Sao Tome|Zentralafrikanische Republik"],
+      ["Nenne eine Stadt in Deutschland.", "Berlin|Hamburg|München|Köln|Frankfurt|Stuttgart|Düsseldorf|Dresden|Leipzig|Hannover|Nürnberg|Bremen|Dortmund|Essen|Bonn|Heidelberg|Freiburg|Münster|Kiel|Rostock|Mainz|Augsburg|Karlsruhe|Mannheim|Wiesbaden|Potsdam|Erfurt|Magdeburg|Lübeck|Regensburg|Würzburg|Aachen|Bielefeld|Bochum|Wuppertal|Duisburg|Saarbrücken|Kassel|Ulm|Trier|Göttingen|Jena|Weimar|Schwerin|Bamberg|Passau|Konstanz|Oldenburg|Osnabrück|Flensburg|Cottbus|Chemnitz|Zwickau|Görlitz|Halle|Paderborn|Ingolstadt|Wolfsburg|Lindau|Garmisch-Partenkirchen"],
+      ["Nenne ein Land in Asien.", "China|Japan|Indien|Thailand|Südkorea/Korea|Vietnam|Russland|Türkei|Indonesien|Nordkorea|Pakistan|Iran|Saudi-Arabien|Philippinen|Malaysia|Israel|Afghanistan|Irak|Vereinigte Arabische Emirate/VAE|Singapur|Nepal|Mongolei|Sri Lanka|Bangladesch|Kasachstan|Katar|Syrien|Kambodscha|Myanmar/Birma|Laos|Jordanien|Libanon|Usbekistan|Jemen|Oman|Kuwait|Bhutan|Malediven|Taiwan|Georgien|Armenien|Aserbaidschan|Turkmenistan|Kirgisistan|Tadschikistan|Bahrain|Brunei|Osttimor/Timor-Leste"],
+      ["Nenne ein Gebirge.", "Alpen|Himalaya|Rocky Mountains/Rockies|Anden|Harz|Schwarzwald|Pyrenäen|Erzgebirge|Ural|Karpaten|Apenninen|Atlas|Kaukasus|Dolomiten|Fichtelgebirge|Bayerischer Wald|Eifel|Taunus|Rhön|Thüringer Wald|Elbsandsteingebirge/Sächsische Schweiz|Riesengebirge|Vogesen|Jura|Sierra Nevada|Appalachen|Hindukusch|Tian Shan|Pamir|Karakorum|Altai|Drakensberge|Skanden|Schwäbische Alb|Odenwald|Spessart|Hunsrück|Westerwald|Teutoburger Wald|Tatra|Balkangebirge/Balkan|Great Dividing Range|Ruwenzori|Taurus|Zagros|Sierra Madre"],
+      ["Nenne eine Insel.", "Mallorca|Sylt|Hawaii|Rügen|Island|Grönland|Kreta|Sizilien|Madagaskar|Teneriffa|Bali|Sardinien|Korsika|Helgoland|Usedom|Fehmarn|Norderney|Großbritannien|Irland|Neuseeland|Ibiza|Gran Canaria|Zypern|Malta|Rhodos|Capri|Kuba|Jamaika|Tahiti|Galápagos/Galapagos|Borneo|Sumatra|Java|Neuguinea|Sri Lanka|Taiwan|Spitzbergen|Föhr|Amrum|Borkum|Juist|Langeoog|Wangerooge|Elba|Mauritius|Lanzarote|Fuerteventura|Bora Bora|Osterinsel|Tasmanien|Sansibar|Santorini|Korfu|Menorca|Madeira|Reichenau|Mainau|Hiddensee|Pellworm|Baffininsel|Feuerland|Phuket"],
+      ["Nenne ein Meer oder einen Ozean.", "Nordsee|Ostsee|Mittelmeer|Atlantik/Atlantischer Ozean|Pazifik/Pazifischer Ozean/Stiller Ozean|Indischer Ozean/Indik|Schwarzes Meer|Rotes Meer|Totes Meer|Karibisches Meer/Karibik|Nordpolarmeer/Arktischer Ozean|Südpolarmeer/Antarktischer Ozean|Kaspisches Meer|Adria/Adriatisches Meer|Ägäis/Ägäisches Meer|Tyrrhenisches Meer|Ionisches Meer|Barentssee|Beringmeer|Golf von Mexiko|Persischer Golf|Arabisches Meer|Japanisches Meer|Gelbes Meer|Südchinesisches Meer|Ostchinesisches Meer|Korallenmeer|Tasmansee|Sargassosee|Weißes Meer|Irische See|Ligurisches Meer|Balearenmeer|Wattenmeer|Golf von Bengalen|Hudson Bay/Hudsonbucht|Ochotskisches Meer|Laptewsee|Marmarameer|Asowsches Meer|Andamanensee|Labradorsee|Grönlandsee|Europäisches Nordmeer/Norwegisches Meer|Keltische See|Alboransee|Weddellmeer|Rossmeer"],
+      ["Nenne ein deutsches Bundesland.", "Bayern|Nordrhein-Westfalen/NRW|Baden-Württemberg|Berlin|Niedersachsen|Hessen|Hamburg|Sachsen|Schleswig-Holstein|Brandenburg|Rheinland-Pfalz|Thüringen|Mecklenburg-Vorpommern|Sachsen-Anhalt|Bremen|Saarland"],
+      ["Nenne ein Land in Nord- oder Südamerika.", "USA/Vereinigte Staaten/Amerika|Brasilien|Kanada|Mexiko|Argentinien|Kuba|Chile|Peru|Kolumbien|Jamaika|Venezuela|Bolivien|Ecuador|Uruguay|Paraguay|Costa Rica|Panama|Dominikanische Republik|Haiti|Guatemala|Honduras|Nicaragua|El Salvador|Bahamas|Belize|Guyana|Suriname|Trinidad und Tobago/Trinidad|Barbados|Grenada|St. Lucia/Saint Lucia|Dominica|Antigua und Barbuda|St. Kitts und Nevis|St. Vincent und die Grenadinen"],
+      ["Nenne eine berühmte Sehenswürdigkeit.", "Eiffelturm|Brandenburger Tor|Freiheitsstatue|Kolosseum|Pyramiden/Pyramiden von Gizeh|Chinesische Mauer|Big Ben|Schloss Neuschwanstein/Neuschwanstein|Kölner Dom|Taj Mahal|Schiefer Turm von Pisa/Turm von Pisa|Machu Picchu|Sydney Opera House/Oper von Sydney|Cristo Redentor/Christusstatue|Akropolis|Golden Gate Bridge|Stonehenge|Burj Khalifa|Empire State Building|Sagrada Família/Sagrada Familia|Petersdom|Tower Bridge|Reichstag|Berliner Fernsehturm/Fernsehturm|Hollywood-Schriftzug/Hollywood|Mount Rushmore|Angkor Wat|Petra|Grand Canyon|Niagarafälle|Alhambra|Buckingham Palace|Louvre|Notre-Dame/Notre Dame|Triumphbogen|Kreml|Basilius-Kathedrale|Sphinx|Hagia Sophia|Atomium|Mont-Saint-Michel|Holstentor|Zugspitze|Elbphilharmonie|Miniatur Wunderland|Brooklyn Bridge|Times Square|Uluru/Ayers Rock|Chichén Itzá/Chichen Itza|Moai/Osterinsel-Statuen|Verbotene Stadt|Burg Hohenzollern|Frauenkirche|Sanssouci|Wartburg|Loreley"]
+    ] },
+    mc: { name: "Minecraft", sub: "Blöcke, Mobs und Biome", emoji: "⛏️", qs: [
+      ["Nenne einen Mob aus Minecraft.", "Creeper|Zombie|Skelett/Skeleton|Enderman|Schwein/Pig|Kuh/Cow|Spinne/Spider|Schaf/Sheep|Huhn/Chicken|Dorfbewohner/Villager|Enderdrache/Ender Dragon|Wither|Eisengolem/Iron Golem|Wolf|Katze|Pferd|Hexe/Witch|Lohe/Blaze|Ghast|Schleim/Slime|Warden/Wärter|Axolotl|Fuchs|Panda|Biene|Eisbär|Piglin|Plünderer/Pillager|Phantom|Shulker|Wächter/Guardian|Ertrunkener/Drowned|Wüstenzombie/Husk|Silberfischchen/Silverfish|Lama|Papagei|Schildkröte|Delfin|Ziege|Frosch|Allay|Schnüffler/Sniffer|Kamel|Gürteltier/Armadillo|Schreiter/Strider|Hoglin|Zoglin|Magmawürfel|Endermite|Magier/Evoker|Plagegeist/Vex|Verwüster/Ravager|Böe/Breeze|Ozelot|Kabeljau|Lachs|Kugelfisch|Tintenfisch|Leuchttintenfisch|Fledermaus|Schneegolem|Mooshroom/Pilzkuh|Esel|Maultier|Kaninchen|Fahrender Händler/Wanderhändler|Eiswanderer/Stray|Sumpfskelett/Bogged|Großer Wächter/Elder Guardian|Kaulquappe"],
+      ["Nenne einen Block aus Minecraft.", "Erde/Dirt|Stein/Stone|Holzbretter/Holz/Bretter|Grasblock/Gras|Diamantblock|Sand|Glas|Bruchstein/Cobblestone|TNT|Obsidian|Kies/Gravel|Werkbank/Crafting Table|Ofen/Furnace|Truhe/Kiste/Chest|Wolle|Bett|Grundgestein/Bedrock|Ziegelsteine/Ziegel|Netherrack|Endstein|Eis|Schnee|Ton|Leuchtstein/Glowstone|Redstone-Block|Goldblock|Eisenblock|Smaragdblock|Lapislazuliblock/Lapisblock|Kohleblock|Netheritblock|Seelensand|Magmablock|Prismarin|Seelaterne|Laterne|Fackel|Kürbis|Melone|Heuballen|Bücherregal|Amboss|Zaubertisch|Leuchtfeuer/Beacon|Spawner|Schwamm|Honigblock|Schleimblock|Beobachter/Observer|Kolben/Piston|Trichter/Hopper|Werfer|Spender|Notenblock|Plattenspieler|Sculk|Tiefenschiefer/Deepslate|Kalzit|Tuffstein|Amethystblock/Amethyst|Basalt|Schwarzstein|Purpurblock|Terrakotta|Beton|Myzel|Podsol|Moosblock/Moos|Kupferblock|Kaktus|Schlamm"],
+      ["Nenne ein Erz oder einen Rohstoff aus Minecraft.", "Diamant/Diamanten|Eisen|Gold|Kohle|Redstone|Smaragd|Lapislazuli/Lapis|Kupfer|Netherit/Netherite|Antiker Schrott|Netherquarz/Quarz|Amethyst|Feuerstein|Leuchtsteinstaub|Holzkohle|Echosplitter|Prismarinkristall"],
+      ["Nenne ein Biom aus Minecraft.", "Wald|Wüste|Ebene|Dschungel|Ozean|Gebirge/Berge|Taiga|Savanne|Sumpf|Pilzinsel/Pilzfelder|Verschneite Ebene/Schneeebene|Nether|Das Ende/Ende/End|Tafelberge/Badlands/Mesa|Birkenwald|Dunkler Wald|Mangrovensumpf|Kirschblütenhain|Strand|Fluss|Eiszapfen|Tiefe Dunkelheit/Deep Dark|Üppige Höhlen/Lush Caves|Tropfsteinhöhlen|Blumenwald|Sonnenblumenebene|Bambusdschungel|Steinstrand|Warmer Ozean/Korallenriff|Gefrorener Ozean|Hain|Verschneite Hänge|Zerklüftete Gipfel|Seelensandtal|Karmesinwald|Wirrwald|Basaltdeltas|Netherwüste|Riesenfichtentaiga|Windgepeitschte Hügel|Alte Taiga|Blassgarten"],
+      ["Nenne ein Werkzeug oder eine Waffe aus Minecraft.", "Schwert|Spitzhacke/Pickaxe|Axt|Schaufel|Bogen|Hacke|Diamantschwert|Armbrust|Dreizack|Schild|Angel/Angelrute|Schere|Feuerzeug|Netheritschwert|Kompass|Uhr|Eimer|Leine|Fernrohr|Pinsel|Streitkolben|Pfeil|Netheritspitzhacke|Goldschwert|Holzschwert|Steinschwert|Eisenschwert|Holzspitzhacke|Karottenrute|Totem der Unsterblichkeit/Totem|Schneeball|Enderperle|Feuerkugel|Bergungskompass|Wurfspieß"],
+      ["Nenne etwas zum Essen aus Minecraft.", "Steak|Brot|Apfel|Goldener Apfel|Karotte|Ofenkartoffel/Kartoffel|Kuchen|Keks|Melonenscheibe/Melone|Gebratenes Schweinefleisch/Schweinekotelett|Gebratenes Hühnchen/Hühnchen|Gebratener Kabeljau/Fisch|Kürbiskuchen|Pilzsuppe|Gebratener Lachs/Lachs|Gebratenes Hammelfleisch/Hammelfleisch|Kaninchenragout|Rote Bete|Rote-Bete-Suppe|Süßbeeren|Leuchtbeeren|Honigflasche|Goldene Karotte|Verrottetes Fleisch|Spinnenauge|Chorusfrucht|Kugelfisch|Seltsame Suppe|Getrockneter Seetang|Verzauberter goldener Apfel/Notch-Apfel|Giftige Kartoffel|Gebratenes Kaninchen"],
+      ["Nenne eine Verzauberung aus Minecraft.", "Schärfe|Effizienz|Haltbarkeit|Schutz|Reparatur/Mending|Plünderung|Glück|Behutsamkeit/Silk Touch|Verbrennung/Feueraspekt|Unendlichkeit|Stärke|Rückstoß|Schlag|Flamme|Federfall|Atmung|Wasseraffinität|Dornen|Wasserläufer|Eisläufer/Frostläufer|Seelenläufer|Bann|Nemesis der Gliederfüßer|Schwungkraft|Treue|Harpune|Sog|Entladung|Mehrfachschuss|Durchschuss|Schnellladen|Köder|Glück des Meeres|Fluch der Bindung|Fluch des Verschwindens|Huschen|Dichte|Durchbruch|Windstoß"],
+      ["Nenne etwas, das man in Minecraft craften kann.", "Werkbank|Schwert|Spitzhacke|Fackel|Ofen|Truhe|Bett|Tür|Axt|Rüstung|Schaufel|Bogen|Kuchen|Brot|Leiter|Zaun|Treppe|Boot|Lore/Minecart|Schienen|Schild|Zaubertisch|Amboss|Bücherregal|Buch|Papier|Karte|Kompass|Uhr|Eimer|Laterne|Leuchtfeuer|Kolben|Trichter|Hebel|Knopf|Druckplatte|Falltür|Gemälde/Bild|Rahmen|Rüstungsständer|Banner|Glasscheibe|Feuerwerksrakete/Feuerwerk|Enderauge|Endertruhe|Braustand|Kessel|Notenblock|Plattenspieler|Beobachter|Komparator|Verstärker|Seelenanker|Leitstein|Schmiedetisch|Webstuhl|Kartentisch|Fernrohr|Kerze|Leine"],
+      ["Nenne ein Bauwerk, das man in Minecraft finden kann.", "Dorf|Wüstentempel/Wüstenpyramide|Dschungeltempel|Festung/Stronghold|Netherfestung|Verlassene Mine/Mine|Schiffswrack|Ozeanmonument|Waldanwesen/Villa|Plünderer-Außenposten/Außenposten|Iglu|Hexenhütte|Bastion|Endstadt|Endschiff|Portalruine|Antike Stadt|Ozeanruine|Vergrabener Schatz|Verlies/Dungeon|Fossil|Pfadruinen|Prüfkammer|Amethystgeode/Geode|Endportal|Netherportal"]
+    ] }
+  };
+  // ================= Einzelstück =================
+  var SELTEN = (function () {
+    var N = 7, CATKEYS = ["meer", "geo", "mc"];
+    var LABELS = ["unter 1 Mio", "bis 1 Mrd", "bis 1 Bio", "über 1 Bio"];
+    var toast = toaster($("es-toast")), result = Result($("es-result"), toast);
+    var stage = $("es-stage"), cardEl = $("es-card"), scene = $("es-scene");
+    var mode, cat = load("raetselecke:selten:kat", "meer"), st, bar, index = {};
+    if (CATKEYS.indexOf(cat) < 0) cat = "meer";
+    function nz(s) {
+      return String(s).toLowerCase().trim().replace(/^(der|die|das|ein|eine|einen|the|a)\s+/, "")
+        .replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss")
+        .normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]/g, "");
+    }
+    function stem(s) { return s.length > 4 ? s.replace(/(en|er|e|n|s)$/, "") : s; }
+    function lev(a, b) {
+      if (Math.abs(a.length - b.length) > 1) return 2;
+      var prev = [], cur, i, j; for (j = 0; j <= b.length; j++) prev[j] = j;
+      for (i = 1; i <= a.length; i++) { cur = [i]; for (j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); prev = cur; }
+      return prev[b.length];
+    }
+    // Aus der Liste wird: Name, Rang und wie selten (1 zu ...)
+    function idx(c, qi) {
+      var k = c + qi; if (index[k]) return index[k];
+      var list = ES_CATS[c].qs[qi][1].split("|"), H = 0, map = {}, items = [];
+      list.forEach(function (_, i) { H += 1 / (i + 1); });
+      list.forEach(function (entry, i) {
+        var names = entry.split("/"), share = 1 / (i + 1) / H, it = { name: names[0], rank: i, share: share, n: Math.max(1, Math.round(1 / share)) };
+        items.push(it);
+        names.forEach(function (nm) { var a = nz(nm); if (!map[a]) map[a] = it; var b = stem(a); if (!map[b]) map[b] = it; });
+      });
+      return (index[k] = { items: items, map: map, max: items[items.length - 1].n });
+    }
+    function find(c, qi, text) {
+      var I = idx(c, qi), a = nz(text); if (!a) return null;
+      if (I.map[a]) return I.map[a];
+      if (I.map[stem(a)]) return I.map[stem(a)];
+      if (a.length >= 5) { var keys = Object.keys(I.map); for (var i = 0; i < keys.length; i++) if (keys[i].length >= 5 && lev(a, keys[i]) <= 1) return I.map[keys[i]]; }
+      return null;
+    }
+    function total(s) { return s.answers.reduce(function (p, a) { return p * (a.n || 1); }, 1); }
+    function big(n) {
+      n = Math.round(n);
+      if (n < 1e6) return n.toLocaleString("de-DE");
+      var U = [[1e18, "Trillion", "Trillionen"], [1e15, "Billiarde", "Billiarden"], [1e12, "Billion", "Billionen"], [1e9, "Milliarde", "Milliarden"], [1e6, "Million", "Millionen"]];
+      for (var i = 0; i < U.length; i++) if (n >= U[i][0]) { var v = n / U[i][0]; if (v >= 1000 && i === 0) return "über 1.000 Trillionen"; var t = v < 10 ? v.toLocaleString("de-DE", { maximumFractionDigits: 1 }) : Math.round(v).toLocaleString("de-DE"); return t + " " + (t === "1" ? U[i][1] : U[i][2]); }
+    }
+    function tier(n) { return n < 8 ? ["Das sagen viele", "t1", "⚪"] : n < 25 ? ["Selten", "t2", "🔵"] : n < 80 ? ["Sehr selten", "t3", "🟣"] : ["Einzelstück!", "t4", "💎"]; }
+    function persist() { save(mode === "daily" ? "raetselecke:selten:" + cat + ":" + dateKey : "raetselecke:selten:" + cat + ":endlos", st); }
+    function pick(r) { return shuffle(ES_CATS[cat].qs.map(function (_, i) { return i; }), r).slice(0, N); }
+    var SEED = { meer: 101, geo: 202, mc: 303 };
+
+    // ---------- Kulissen ----------
+    function rnd(a, b) { return a + Math.random() * (b - a); }
+    function buildScene() {
+      var h = "";
+      if (cat === "meer") {
+        h += '<i class="ray r1"></i><i class="ray r2"></i><i class="ray r3"></i>';
+        for (var i = 0; i < 14; i++) h += '<i class="bubble" style="left:' + rnd(2, 98).toFixed(1) + '%;--s:' + rnd(6, 18).toFixed(0) + 'px;animation-duration:' + rnd(5, 11).toFixed(1) + 's;animation-delay:-' + rnd(0, 10).toFixed(1) + 's"></i>';
+        var fish = [["#F2B705", 14, 9], ["#FF7A59", 32, 13], ["#B4A8F7", 58, 11], ["#2AD4C0", 76, 15]];
+        fish.forEach(function (f, k) {
+          h += '<svg class="fish' + (k % 2 ? " rev" : "") + '" viewBox="0 0 60 32" style="top:' + f[1] + '%;animation-duration:' + f[2] + 's;animation-delay:-' + (k * 3.3).toFixed(1) + 's"><path fill="' + f[0] + '" d="M8 16 Q24 0 44 16 Q24 32 8 16Z M44 16 L58 5 L55 16 L58 27Z"/><circle cx="16" cy="13" r="2.2" fill="#15131F"/></svg>';
+        });
+        for (var j = 0; j < 7; j++) h += '<i class="weed" style="left:' + (j * 15 + rnd(-3, 3)).toFixed(1) + '%;height:' + rnd(40, 90).toFixed(0) + 'px;animation-delay:-' + rnd(0, 3).toFixed(1) + 's"></i>';
+        h += '<i class="sandbed"></i>';
+      } else if (cat === "geo") {
+        h += '<i class="grid"></i><svg class="globe" viewBox="0 0 120 120"><circle cx="60" cy="60" r="52"/><ellipse class="m" cx="60" cy="60" rx="22" ry="52"/><ellipse class="m m2" cx="60" cy="60" rx="40" ry="52"/><line x1="8" y1="60" x2="112" y2="60"/><ellipse cx="60" cy="60" rx="52" ry="18"/></svg>';
+        h += '<svg class="plane" viewBox="0 0 40 40"><path d="M2 22 L38 6 L26 36 L20 24 Z" fill="#fff"/><path d="M20 24 L38 6" stroke="#B4A8F7" stroke-width="1.5"/></svg><i class="trail"></i>';
+        for (var p = 0; p < 6; p++) h += '<i class="gpin" style="left:' + rnd(6, 92).toFixed(1) + '%;top:' + rnd(10, 80).toFixed(1) + '%;animation-delay:-' + rnd(0, 5).toFixed(1) + 's"></i>';
+      } else {
+        for (var c = 0; c < 4; c++) h += '<i class="cloud" style="top:' + (6 + c * 11) + '%;animation-duration:' + (26 + c * 9) + 's;animation-delay:-' + (c * 8) + 's;--w:' + (60 + c * 18) + 'px"></i>';
+        h += '<i class="sun"></i><div class="ground">';
+        for (var g = 0; g < 16; g++) h += '<i class="blk' + (g % 5 === 3 ? " stone" : "") + '"></i>';
+        h += '</div>';
+        [["dia", 12, 30], ["gold", 84, 40], ["grass", 70, 18], ["tnt", 22, 60]].forEach(function (b, k) { h += '<i class="float ' + b[0] + '" style="left:' + b[1] + '%;top:' + b[2] + '%;animation-delay:-' + k + 's"></i>'; });
+      }
+      scene.innerHTML = h; stage.dataset.cat = cat;
+    }
+
+    // ---------- Anzeige ----------
+    function catBar() {
+      $("es-cats").querySelectorAll("button").forEach(function (b) {
+        var c = b.dataset.cat, s = load("raetselecke:selten:" + c + ":" + dateKey, null);
+        b.setAttribute("aria-pressed", String(c === cat));
+        b.querySelector("small").textContent = s && s.done ? "Heute: 1 zu " + big(total(s)) : ES_CATS[c].sub;
+      });
+    }
+    function head() {
+      var i = Math.min(st.answers.length + (st.reveal ? 0 : 1), N);
+      return '<div class="es-head"><span class="es-step">Frage ' + i + ' von ' + N + '</span><span class="es-dots">' +
+        st.qs.map(function (_, k) { var a = st.answers[k]; return '<i class="' + (a ? tier(a.n)[1] : k === st.answers.length ? "cur" : "") + '"></i>'; }).join("") +
+        '</span><span class="es-total">1 zu <b id="es-total">' + big(total(st)) + '</b></span></div>';
+    }
+    function show() {
+      $("es-sub").textContent = (mode === "daily" ? "Tagesrunde · " + dateLabel + " · Nr. " + (dayNo + 1) : "Endlos") + " · " + ES_CATS[cat].name;
+      catBar();
+      if (st.done) {
+        cardEl.innerHTML = head() + '<div class="es-end"><p>Deine Antworten</p><ol>' + st.answers.map(function (a, k) { var t = tier(a.n); return '<li class="' + t[1] + '"><span>' + esc(ES_CATS[cat].qs[st.qs[k]][0].replace(/^Nenne /, "").replace(/\.$/, "")) + '</span><b>' + (a.name ? esc(a.name) : "–") + '</b><em>1 zu ' + big(a.n) + '</em></li>'; }).join("") + '</ol></div>';
+        return;
+      }
+      var qi = st.qs[st.answers.length];
+      if (st.reveal) {
+        var a = st.answers[st.answers.length - 1], q = st.qs[st.answers.length - 1], I = idx(cat, q), t = tier(a.n);
+        var pct = a.name ? Math.max(4, Math.log(a.n) / Math.log(I.max) * 100) : 0;
+        var top = I.items.slice(0, 3).map(function (x) { return esc(x.name) + " <small>" + Math.round(x.share * 100) + " %</small>"; }).join(" · ");
+        cardEl.innerHTML = head() + '<p class="es-q">' + esc(ES_CATS[cat].qs[q][0]) + '</p>' +
+          '<div class="es-reveal ' + t[1] + '">' +
+          (a.name ? '<div class="es-ans">' + esc(a.name) + '</div><div class="es-rar"><b>1 zu ' + big(a.n) + '</b><span>' + t[0] + '</span></div>' : '<div class="es-ans skip">Übersprungen</div><div class="es-rar"><span>Zählt als 1 zu 1</span></div>') +
+          '<div class="es-meter" aria-hidden="true"><i style="--p:' + pct.toFixed(1) + '%"></i><span>häufig</span><span>einzigartig</span></div>' +
+          '<p class="es-top">Am häufigsten: ' + top + '</p></div>' +
+          '<button type="button" class="vg-btn go es-next" id="es-next">' + (st.answers.length === N ? "Ergebnis ansehen →" : "Nächste Frage →") + '</button>';
+        setTimeout(function () { var b = $("es-next"); if (b) try { b.focus({ preventScroll: true }); } catch (e) {} }, 50);
+        if (a.name && t[1] === "t4") sparkle();
+        return;
+      }
+      cardEl.innerHTML = head() + '<p class="es-q">' + esc(ES_CATS[cat].qs[qi][0]) + '</p>' +
+        '<p class="es-tip">Je seltener deine Antwort, desto mehr Punkte. Sie muss aber stimmen!</p>' +
+        '<form class="ldform es-form" id="es-form" autocomplete="off"><input id="es-input" type="text" maxlength="40" placeholder="Deine seltene Antwort …" aria-label="Deine Antwort" autocapitalize="sentences" spellcheck="false"><button type="submit">OK</button></form>' +
+        '<button type="button" class="es-skip" id="es-skip">Mir fällt nichts ein, überspringen</button>';
+      setTimeout(function () { var i = $("es-input"); if (i && !matchMedia("(pointer: coarse)").matches) try { i.focus({ preventScroll: true }); } catch (e) {} }, 60);
+    }
+    function sparkle() {
+      if (reduce) return;
+      var box = cardEl.querySelector(".es-reveal"); if (!box) return;
+      for (var k = 0; k < 18; k++) {
+        var s = document.createElement("i"); s.className = "es-spark";
+        var ang = k / 18 * Math.PI * 2; s.style.setProperty("--x", Math.cos(ang) * rnd(60, 120) + "px"); s.style.setProperty("--y", Math.sin(ang) * rnd(40, 80) + "px");
+        box.appendChild(s);
+      }
+    }
+    function bump(from) {
+      var el = $("es-total"); if (!el || reduce) return;
+      var to = total(st), t0 = null;
+      function step(ts) { if (!t0) t0 = ts; var k = Math.min(1, (ts - t0) / 900), e = 1 - Math.pow(1 - k, 3); el.textContent = big(Math.exp(Math.log(from) + (Math.log(to) - Math.log(from)) * e)); if (k < 1) requestAnimationFrame(step); }
+      el.textContent = big(from); requestAnimationFrame(step);
+      el.parentNode.classList.remove("up"); void el.parentNode.offsetWidth; el.parentNode.classList.add("up");
+    }
+    function answer(text) {
+      var qi = st.qs[st.answers.length], before = total(st), hit = text === null ? null : find(cat, qi, text);
+      if (text !== null && !hit) {
+        var inp = $("es-input"); if (inp) { inp.classList.remove("shake"); void inp.offsetWidth; inp.classList.add("shake"); inp.select(); }
+        return toast("„" + text.trim() + "“ kenne ich hier nicht. Versuch etwas anderes!", 2200);
+      }
+      st.answers.push(hit ? { name: hit.name, n: hit.n, typed: text.trim() } : { name: null, n: 1 });
+      st.reveal = true; persist(); show(); bump(before);
+    }
+    cardEl.addEventListener("submit", function (e) { e.preventDefault(); var v = $("es-input").value; if (v.trim()) answer(v); });
+    cardEl.addEventListener("click", function (e) {
+      if (e.target.closest("#es-skip")) answer(null);
+      else if (e.target.closest("#es-next")) {
+        st.reveal = false;
+        if (st.answers.length === N) finish(); else { persist(); show(); }
+      }
+    });
+    $("es-cats").addEventListener("click", function (e) {
+      var b = e.target.closest("button"); if (!b || b.dataset.cat === cat) return;
+      cat = b.dataset.cat; save("raetselecke:selten:kat", cat); b.blur(); start(mode);
+      if (!reduce) { stage.classList.remove("swap"); void stage.offsetWidth; stage.classList.add("swap"); }
+    });
+    function finish() {
+      st.done = true;
+      var tot = total(st), b = tot < 1e6 ? 1 : tot < 1e9 ? 2 : tot < 1e12 ? 3 : 4;
+      if (!st.counted) {
+        st.counted = true;
+        if (mode === "daily") {
+          // Die Tages-Statistik zählt nur die erste Welt des Tages, damit die Serie stimmt
+          if (!load("raetselecke:selten:" + dateKey, null)) { countDaily("selten", dailyStats("selten", 4), true, b); save("raetselecke:selten:" + dateKey, { done: true, won: true, cat: cat }); }
+        } else countFree("selten", true);
+      }
+      persist(); show(); card();
+      if (tot >= 1e9) party();
+      setTimeout(showResult, 300);
+    }
+    function showResult(quiet) {
+      var tot = total(st), b = tot < 1e6 ? 1 : tot < 1e9 ? 2 : tot < 1e12 ? 3 : 4;
+      result.show({ quiet: quiet,
+        daily: mode === "daily", won: true, tries: b, labels: LABELS,
+        title: tot < 1e4 ? "Ganz schön normal" : tot < 1e7 ? "Ziemlich besonders" : tot < 1e10 ? "Echt selten!" : "Ein echtes Einzelstück!",
+        sol: "Nur <b>1 zu " + big(tot) + "</b> hätte genau diese Antworten gegeben.",
+        stats: mode === "daily" ? dailyStats("selten", 4) : freeStats("selten"),
+        newLabel: mode === "daily" ? "Endlos weiterspielen →" : "Neue Runde →",
+        onNew: function () { if (mode === "daily") bar.set("free"); else newFree(); },
+        share: function () {
+          return "Rätselecke Einzelstück " + ES_CATS[cat].emoji + " " + ES_CATS[cat].name + (mode === "daily" ? " Nr. " + (dayNo + 1) : " (Endlos)") + "\n1 zu " + big(tot) + "\n" + st.answers.map(function (a) { return tier(a.n)[2]; }).join("");
+        }
+      });
+    }
+    function newFree() { st = { qs: pick(Math.random), answers: [], done: false, reveal: false, counted: false }; persist(); render(); }
+    function start(m) {
+      mode = m; buildScene();
+      if (m === "daily") { st = load("raetselecke:selten:" + cat + ":" + dateKey, null); if (!st || !st.qs) st = { qs: pick(rng(dayNo * 4421 + SEED[cat])), answers: [], done: false, reveal: false, counted: false }; render(); }
+      else { st = load("raetselecke:selten:" + cat + ":endlos", null); if (!st || !st.qs) newFree(); else render(); }
+    }
+    function render() { result.hide(); show(); if (st.done) showResult(true); }
+    function card() {
+      var el = $("es-status"); if (!el) return;
+      var done = CATKEYS.filter(function (c) { var s = load("raetselecke:selten:" + c + ":" + dateKey, null); return s && s.done; }).length;
+      el.textContent = done ? "Heute " + done + " von 3 Welten gespielt" : "Neu · Meer, Geografie, Minecraft";
+    }
+    bar = ModeBar($("es-modes"), "selten", function (m) { start(m); });
+    start(bar.get().mode); card();
+    return { view: "view-selten", enter: function () { card(); catBar(); }, key: function () {} };
+  })();
+
   // ================= Gesamt-Statistik =================
   var ALLGAMES = [
     { g: "wort", n: "Wort-Raten", h: "#wort-raten", c: "w" }, { g: "gruppen", n: "Vier Gruppen", h: "#vier-gruppen", c: "w" },
     { g: "zahl", n: "Zahlenschloss", h: "#zahlenschloss", c: "z" }, { g: "ziel", n: "Zielzahl", h: "#zielzahl", c: "z" }, { g: "sudoku", n: "Mini-Sudoku", h: "#sudoku", c: "z" },
-    { g: "land", n: "Länder-Rätsel", h: "#laender-raetsel", c: "g" }, { g: "haupt", n: "Hauptstädte", h: "#haupt", c: "g" }, { g: "flaggen", n: "Flaggen", h: "#flaggen", c: "g" }
+    { g: "land", n: "Länder-Rätsel", h: "#laender-raetsel", c: "g" }, { g: "haupt", n: "Hauptstädte", h: "#haupt", c: "g" }, { g: "flaggen", n: "Flaggen", h: "#flaggen", c: "g" },
+    { g: "selten", n: "Einzelstück", h: "#einzelstueck", c: "m" }
   ];
   function todayState(g) {
     var s = load("raetselecke:" + g + ":" + dateKey, null);
@@ -2551,7 +2942,7 @@ button, a, .key, .vg-word, .zz-tile, .qz-opt, .su-cell { touch-action: manipulat
   function logDay() { var d = load("raetselecke:tage", []); if (d.indexOf(dateKey) < 0) { d.push(dateKey); if (d.length > 400) d = d.slice(-400); save("raetselecke:tage", d); } }
 
   // ================= Ansichten =================
-  var GAMES = { "#wort-raten": WORT, "#zahlenschloss": ZAHL, "#laender-raetsel": LAND, "#vier-gruppen": GRUPPEN, "#haupt": HAUPT, "#flaggen": FLAG, "#zielzahl": ZIEL, "#sudoku": SUDO };
+  var GAMES = { "#wort-raten": WORT, "#zahlenschloss": ZAHL, "#laender-raetsel": LAND, "#vier-gruppen": GRUPPEN, "#haupt": HAUPT, "#flaggen": FLAG, "#zielzahl": ZIEL, "#sudoku": SUDO, "#einzelstueck": SELTEN };
   var HUBS = { "#woerter": "view-cat-woerter", "#zahlen": "view-cat-zahlen", "#geografie": "view-cat-geo" };
   var lastDepth = null;
   function route() {
