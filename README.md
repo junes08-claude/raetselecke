@@ -1,8 +1,40 @@
 # Rätselecke
 
-Jeden Tag ein neues Rätsel: Wort-Raten, Zahlenschloss und Länder-Rätsel. Kostenlos und ohne Anmeldung. Der Spielstand wird nur im Browser gespeichert.
+Jeden Tag neue Rätsel aus Wörtern, Zahlen und Geografie. Kostenlos und ohne Anmeldung. Der Spielstand wird nur im Browser gespeichert (`localStorage`).
 
-Die Seite besteht aus `index.html` und `laender.json` und läuft ohne Build direkt über GitHub Pages.
+## Spiele
+
+| Kategorie | Spiel | Kurz erklärt |
+|---|---|---|
+| Wörter | Wort-Raten | Finde das Wort mit 5 Buchstaben in 6 Versuchen |
+| Wörter | Vier Gruppen | Sortiere 16 Wörter in 4 Gruppen |
+| Zahlen | Zahlenschloss | Knacke den Zahlencode mit Hinweisen |
+| Zahlen | Zielzahl | Erreiche die Zielzahl mit + − × ÷ |
+| Zahlen | Mini-Sudoku | 4×4 oder 6×6 Sudoku |
+| Geografie | Länder-Rätsel | Erkenne das Land an seinem Umriss |
+| Geografie | Hauptstädte-Quiz | 10 Fragen zu Hauptstädten |
+| Geografie | Flaggen-Quiz | 10 Flaggen erkennen |
+
+Jedes Spiel hat einen **Täglich**-Modus (ein Rätsel pro Tag, für alle gleich) und einen **Endlos**-Modus mit drei Schwierigkeitsstufen. Eine Gesamt-Statistik mit Tages-Serie öffnet sich über das Balken-Symbol oben rechts.
+
+## Starten
+
+Die Seite braucht keinen Build. Zum Ausprobieren auf dem eigenen Rechner im Projektordner einen kleinen Webserver starten und `http://localhost:8000` öffnen:
+
+```bash
+python3 -m http.server 8000
+```
+
+Online läuft sie über GitHub Pages. Dort wird auch der Offline-Speicher (`sw.js`) aktiv, und die Seite lässt sich als App installieren.
+
+## Dateien
+
+- `index.html`: die ganze Seite mit allen Spielen (HTML, CSS und JavaScript)
+- `laender.json`: Länder mit Umrissen, Hauptstädten und Flaggen für Länder-Rätsel und Hauptstädte-Quiz
+- `flaggen.json`: Liste der Flaggen (Code, Name, Kontinent) fürs Flaggen-Quiz
+- `flaggen/xx.svg`: eine Datei pro Flagge, wird erst geladen, wenn sie im Quiz drankommt
+- `sw.js`: Offline-Speicher. Bei Änderungen an der Seite `VERSION` erhöhen
+- `manifest.json`, `icon*.png`, `icon.svg`, `vorschau.png`: App-Icon und Link-Vorschau
 
 ## Quellen
 
