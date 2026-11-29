@@ -1,6 +1,6 @@
 # Rätselecke
 
-Jeden Tag neue Rätsel aus Wörtern, Zahlen und Geografie. Kostenlos und ohne Anmeldung. Der Spielstand wird nur im Browser gespeichert (`localStorage`).
+Jeden Tag neue Rätsel aus Wörtern, Zahlen, Geografie und Fußball. Kostenlos und ohne Anmeldung. Der Spielstand wird nur im Browser gespeichert (`localStorage`).
 
 ## Spiele
 
@@ -15,8 +15,9 @@ Jeden Tag neue Rätsel aus Wörtern, Zahlen und Geografie. Kostenlos und ohne An
 | Geografie | Hauptstädte-Quiz | 10 Fragen zu Hauptstädten |
 | Geografie | Flaggen-Quiz | 10 Flaggen erkennen |
 | Spezial | Einzelstück | 7 Fragen in den Welten Meer, Geografie und Minecraft. Gesucht ist die seltenste richtige Antwort |
+| Fußball | Fußball-Quiz | 10 Fragen zu WM, EM, Bundesliga, Vereinen, Spielern und Regeln |
 
-Jedes Spiel hat einen **Täglich**-Modus (ein Rätsel pro Tag, für alle gleich) und einen **Endlos**-Modus mit drei Schwierigkeitsstufen. Bei Einzelstück ist die Seltenheit geschätzt: Die Antwortlisten in `index.html` (`ES_CATS`) sind von häufig nach selten sortiert, daraus wird „1 zu …“ berechnet. Neue Antworten einfach an der passenden Stelle in die Liste einfügen.
+Jedes Spiel hat einen **Täglich**-Modus (ein Rätsel pro Tag, für alle gleich) und einen **Endlos**-Modus mit drei Schwierigkeitsstufen. Bei Einzelstück ist die Seltenheit geschätzt: Die Antwortlisten in `index.html` (`ES_CATS`) sind von häufig nach selten sortiert, daraus wird „1 zu …“ berechnet. Neue Antworten einfach an der passenden Stelle in die Liste einfügen. Die Fragen fürs Fußball-Quiz stehen in `index.html` unter `FB_Q`, sortiert nach Leicht, Mittel und Schwer (je Frage: Thema, Frage, richtige Antwort, drei falsche).
 
 Eine Gesamt-Statistik mit Tages-Serie öffnet sich über das Balken-Symbol oben rechts.
 
