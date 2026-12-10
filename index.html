@@ -1,11 +1,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Rätselecke</title>
-<meta name="description" content="Jeden Tag ein neues Rätsel: Wort-Raten, Vier Gruppen, Zahlenschloss, Zielzahl, Mini-Sudoku, Einzelstück, Länder-, Hauptstädte- und Flaggen-Quiz. Kostenlos und ohne Anmeldung.">
+<meta name="description" content="Jeden Tag ein neues Rätsel: Wort-Raten, Vier Gruppen, Zahlenschloss, Zielzahl, Mini-Sudoku, Einzelstück, Länder-, Hauptstädte-, Flaggen- und Fußball-Quiz. Kostenlos und ohne Anmeldung.">
 <meta name="theme-color" content="#FAF7F2" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#15131F" media="(prefers-color-scheme: dark)">
 <meta property="og:title" content="Rätselecke">
-<meta property="og:description" content="Jeden Tag ein neues Rätsel. Wörter, Zahlen und Geografie, kostenlos und ohne Anmeldung.">
+<meta property="og:description" content="Jeden Tag ein neues Rätsel. Wörter, Zahlen, Geografie und Fußball, kostenlos und ohne Anmeldung.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://junes08-claude.github.io/raetselecke/vorschau.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -835,6 +835,25 @@ nav ul { align-items: center; }
 
 /* Handy: kein Doppeltipp-Zoom, kein grauer Tipp-Blitz */
 button, a, .key, .vg-word, .zz-tile, .qz-opt, .su-cell { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+
+/* ---------- Fußball-Quiz ---------- */
+.folders { grid-template-columns: repeat(6, 1fr); }
+.folders .folder { grid-column: span 2; }
+.folders .folder:nth-child(n+4) { grid-column: span 3; }
+@media (max-width: 960px) { .folders { grid-template-columns: repeat(2, 1fr); } .folders .folder, .folders .folder:nth-child(n+4) { grid-column: auto; } .folders .folder:last-child { grid-column: 1 / -1; } }
+@media (max-width: 760px) { .folders { grid-template-columns: 1fr; } .folders .folder:last-child { grid-column: auto; } }
+.folder.f-s { background: repeating-linear-gradient(90deg, rgba(255,255,255,.06) 0 30px, transparent 30px 60px), linear-gradient(160deg, #237A3A, #14532D); }
+.folder.f-s::after { content: ""; position: absolute; right: 64px; top: 50%; width: 70px; height: 70px; margin-top: -35px; border: 2px solid rgba(255,255,255,.16); border-radius: 50%; pointer-events: none; }
+.folder-icon.ball b { width: 44px; height: 44px; font-size: 1.6rem; background: rgba(255,255,255,.16); animation: ballBounce 1.6s cubic-bezier(.5,0,.5,1) infinite; }
+@keyframes ballBounce { 0%, 100% { transform: translateY(0) rotate(0); } 45% { transform: translateY(-12px) rotate(180deg); } 55% { transform: translateY(-12px) rotate(200deg); } }
+.folder.f-s:hover .folder-icon.ball b { animation-duration: .7s; }
+#view-home:not([hidden]) .folder:nth-child(5) { animation-delay: .32s; }
+.td-dots i.on.s { background: #237A3A; }
+.fb-ball { font-size: 2.6rem; line-height: 1; animation: fbPop .5s cubic-bezier(.3,1.6,.5,1); }
+@keyframes fbPop { from { transform: scale(.4) rotate(-90deg); opacity: 0; } to { transform: none; opacity: 1; } }
+.fb-tag { font-size: 0.72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; padding: 3px 10px; border-radius: 999px; background: #237A3A; color: #fff; }
+#view-fussball .qz-opt:hover:not(:disabled) { border-color: #237A3A; }
+@media (prefers-reduced-motion: reduce) { .folder-icon.ball b, .fb-ball { animation: none; } }
 </style>
 
 <script>
@@ -947,7 +966,7 @@ button, a, .key, .vg-word, .zz-tile, .qz-opt, .su-cell { touch-action: manipulat
       <div class="hero-text">
         <p class="date" id="date">Rätsel des Tages</p>
         <h1>Jeden Tag ein neues Rätsel</h1>
-        <p class="sub">Wörter, Zahlen und Geografie, kostenlos und ohne Anmeldung.</p>
+        <p class="sub">Wörter, Zahlen, Geografie und Fußball, kostenlos und ohne Anmeldung.</p>
         <a class="cta" href="#wort-raten">Rätsel des Tages spielen <span aria-hidden="true">→</span></a>
         <p class="cta-note">Um Mitternacht gibt es ein neues Rätsel.</p>
         <button type="button" class="today" id="today" data-stats><span class="td-dots" aria-hidden="true"></span><span class="td-text"></span><span class="td-more">Statistik <span aria-hidden="true">→</span></span></button>
@@ -994,6 +1013,12 @@ button, a, .key, .vg-word, .zz-tile, .qz-opt, .su-cell { touch-action: manipulat
           <span class="folder-icon gem" aria-hidden="true"><b>💎</b></span>
           <strong>Einzelstück</strong>
           <span class="folder-count" id="es-status">Neu · Meer, Geografie, Minecraft</span>
+        </a>
+        <a class="folder f-s" href="#fussball-quiz">
+          <span class="folder-tab" aria-hidden="true"></span>
+          <span class="folder-icon ball" aria-hidden="true"><b>⚽</b></span>
+          <strong>Fußball</strong>
+          <span class="folder-count" id="fb-status">Neu · 10 Fragen rund um den Ball</span>
         </a>
       </div>
     </div>
@@ -1339,6 +1364,30 @@ button, a, .key, .vg-word, .zz-tile, .qz-opt, .su-cell { touch-action: manipulat
         <p>Zu jeder Antwort siehst du, wie selten sie ist, zum Beispiel „1 zu 40“. Am Ende wird alles malgenommen. Je größer die Zahl, desto besser.</p>
         <p>Wie selten eine Antwort ist, schätzt die Rätselecke aus einer festen Liste. Echte Antworten anderer Spieler werden nicht gezählt. Antworten, die nicht auf der Liste stehen, werden nicht angenommen.</p>
         <p><b>Täglich:</b> pro Welt eine Runde am Tag. <b>Endlos:</b> so viele Runden du willst.</p>
+      </details>
+    </div>
+  </section>
+  <section id="view-fussball" class="game" hidden aria-labelledby="fb-title">
+    <div class="wrap game-wrap">
+      <div class="game-head">
+        <a href="#start" class="back">← Startseite</a>
+        <h1 id="fb-title" class="game-title">Fußball-Quiz</h1>
+        <p class="game-sub" id="fb-sub"></p>
+      </div>
+      <div class="modebar" id="fb-modes"></div>
+      <div class="qz-progress" id="fb-prog"><div class="qz-bar"><i></i></div><span></span></div>
+      <div class="qz-card" id="fb-card"></div>
+      <div class="qz-options" id="fb-opts"></div>
+      <form class="ldform qz-type" id="fb-form" autocomplete="off" hidden>
+        <input id="fb-input" aria-label="Antwort eingeben">
+        <button type="submit">OK</button>
+      </form>
+      <p class="qz-feedback" id="fb-fb" aria-live="polite"></p>
+      <div class="toast" id="fb-toast" role="status" aria-live="polite"></div>
+      <div class="result" id="fb-result" hidden></div>
+      <details class="howto">
+        <summary>So wird gespielt</summary>
+        <p>10 Fragen pro Runde rund um Weltmeisterschaften, Bundesliga, Vereine, Spieler und Regeln. Tippe auf die richtige von vier Antworten.</p><p><b>Täglich:</b> eine Runde pro Tag, für alle gleich, von leicht bis schwer gemischt. <b>Endlos:</b> Leicht hat Fragen für Einsteiger, Mittel mischt alle Stufen, und Schwer ist für echte Fußball-Profis.</p>
       </details>
     </div>
   </section>
@@ -2177,9 +2226,10 @@ button, a, .key, .vg-word, .zz-tile, .qz-opt, .su-cell { touch-action: manipulat
     }
     function card() {
       var el = $(p + "-status"), link = $(p + "-play"), s = load(DKEY, null); if (!el) return;
-      if (s && s.done) { el.textContent = "Heute " + s.answers.filter(function (a) { return a; }).length + " von 10 richtig"; link.firstChild.textContent = "Ergebnis ansehen "; }
-      else if (s && s.answers && s.answers.length) { el.textContent = "Angefangen: Frage " + (s.answers.length + 1) + " von 10"; link.firstChild.textContent = "Weiterspielen "; }
-      else { el.textContent = o.cardIdle; link.firstChild.textContent = "Jetzt spielen "; }
+      function lk(t) { if (link) link.firstChild.textContent = t; }
+      if (s && s.done) { el.textContent = "Heute " + s.answers.filter(function (a) { return a; }).length + " von 10 richtig"; lk("Ergebnis ansehen "); }
+      else if (s && s.answers && s.answers.length) { el.textContent = "Angefangen: Frage " + (s.answers.length + 1) + " von 10"; lk("Weiterspielen "); }
+      else { el.textContent = o.cardIdle; lk("Jetzt spielen "); }
     }
     bar = ModeBar($(p + "-modes"), o.g, start); card();
     var loading = null;
@@ -2188,7 +2238,7 @@ button, a, .key, .vg-word, .zz-tile, .qz-opt, .su-cell { touch-action: manipulat
       $(p + "-card").innerHTML = "<p>Lade Daten …</p>";
       loading = o.load().then(function (d) { data = d; var pr = bar.get(); start(pr.mode, pr.diff); }).catch(function () { toast("Die Daten konnten nicht geladen werden. Lade die Seite neu."); loading = null; });
     }
-    return { view: o.view, key: function () {}, enter: ensure };
+    return { view: o.view, key: function () {}, enter: function () { ensure(); card(); } };
   }
   function pickOpts(r, pool, c, n, sameKey, getKey) {
     var same = pool.filter(function (x) { return x !== c && (!sameKey || getKey(x) === getKey(c)); });
@@ -2255,6 +2305,140 @@ button, a, .key, .vg-word, .zz-tile, .qz-opt, .su-cell { touch-action: manipulat
       return "<div class=\"qflag" + (svg ? "" : " loading") + "\" data-c=\"" + q.c + "\">" + (svg ? uniqFlag(svg) : "") + "</div><h2>Zu welchem Land gehört diese Flagge?</h2>";
     },
     label: function (c, D) { return D.by[c].n; },
+    check: function () { return false; }
+  });
+
+  // ================= Fußball-Quiz =================
+  // Je Frage: [Thema, Frage, richtige Antwort, falsch, falsch, falsch]
+  var FB_Q = {
+    1: [
+      ["Regeln", "Wie viele Spieler einer Mannschaft stehen gleichzeitig auf dem Platz?", "11", "10", "9", "12"],
+      ["Regeln", "Wie lange dauert eine normale Halbzeit?", "45 Minuten", "40 Minuten", "30 Minuten", "50 Minuten"],
+      ["Regeln", "Welche Karte zeigt der Schiedsrichter, wenn ein Spieler vom Platz muss?", "Rot", "Gelb", "Grün", "Blau"],
+      ["Regeln", "Welche Karte gibt es für eine Verwarnung?", "Gelb", "Rot", "Weiß", "Grün"],
+      ["Regeln", "Was gibt es, wenn ein Verteidiger im eigenen Strafraum foult?", "Elfmeter", "Eckstoß", "Einwurf", "Abstoß"],
+      ["Regeln", "Welcher Spieler darf den Ball im eigenen Strafraum mit den Händen fangen?", "Der Torwart", "Der Kapitän", "Der Stürmer", "Der Libero"],
+      ["Regeln", "Was passiert, wenn der Ball ganz über die Seitenlinie rollt?", "Einwurf", "Eckstoß", "Abstoß", "Elfmeter"],
+      ["Regeln", "Wie viele Punkte bekommt eine Mannschaft in der Bundesliga für einen Sieg?", "3", "2", "1", "4"],
+      ["Regeln", "Wie nennt man es, wenn ein Spieler drei Tore in einem Spiel schießt?", "Hattrick", "Doppelpack", "Konter", "Volley"],
+      ["Regeln", "Wie nennt man einen Treffer ins eigene Tor?", "Eigentor", "Abseitstor", "Nachschuss", "Golden Goal"],
+      ["Regeln", "Welche Rückennummer trägt der Torwart meistens?", "1", "10", "9", "5"],
+      ["WM", "Welches Land wurde 2014 in Brasilien Weltmeister?", "Deutschland", "Argentinien", "Brasilien", "Niederlande"],
+      ["WM", "Welches Land wurde 2022 in Katar Weltmeister?", "Argentinien", "Frankreich", "Kroatien", "Brasilien"],
+      ["WM", "Wie oft wurde die deutsche Männer-Nationalmannschaft bis 2022 Weltmeister?", "4-mal", "3-mal", "5-mal", "2-mal"],
+      ["WM", "Welches Land hat bis 2022 die meisten WM-Titel gewonnen?", "Brasilien", "Deutschland", "Italien", "Argentinien"],
+      ["WM", "Wer schoss im WM-Finale 2014 das Siegtor für Deutschland?", "Mario Götze", "Thomas Müller", "Miroslav Klose", "André Schürrle"],
+      ["WM", "In welchem Land fand die WM 2006 statt?", "Deutschland", "Frankreich", "Japan", "Südafrika"],
+      ["Spieler", "Aus welchem Land kommt Lionel Messi?", "Argentinien", "Spanien", "Brasilien", "Uruguay"],
+      ["Spieler", "Aus welchem Land kommt Cristiano Ronaldo?", "Portugal", "Spanien", "Brasilien", "Italien"],
+      ["Spieler", "Aus welchem Land kommt Erling Haaland?", "Norwegen", "Schweden", "Dänemark", "Island"],
+      ["Spieler", "Aus welchem Land kommt Kylian Mbappé?", "Frankreich", "Belgien", "Spanien", "Kamerun"],
+      ["Bundesliga", "Wie viele Mannschaften spielen in der Bundesliga?", "18", "20", "16", "22"],
+      ["Bundesliga", "Welcher Verein hat die meisten deutschen Meistertitel?", "FC Bayern München", "Borussia Dortmund", "1. FC Nürnberg", "Hamburger SV"],
+      ["Bundesliga", "Wie heißt das Stadion des FC Bayern München?", "Allianz Arena", "Signal Iduna Park", "Veltins-Arena", "Volksparkstadion"],
+      ["Bundesliga", "Welche Farben trägt Borussia Dortmund?", "Schwarz und Gelb", "Rot und Weiß", "Blau und Weiß", "Grün und Weiß"],
+      ["Bundesliga", "In welcher Stadt spielt der FC Schalke 04?", "Gelsenkirchen", "Essen", "Bochum", "Dortmund"],
+      ["Bundesliga", "Aus welcher Stadt kommt der SV Werder?", "Bremen", "Hamburg", "Hannover", "Kiel"],
+      ["Europa", "Welcher Verein spielt im Stadion Camp Nou?", "FC Barcelona", "Real Madrid", "Atlético Madrid", "FC Sevilla"],
+      ["Europa", "Wie heißt die höchste Fußball-Liga in England?", "Premier League", "La Liga", "Serie A", "Ligue 1"],
+      ["Europa", "In welchem Land wird die Serie A gespielt?", "Italien", "Spanien", "Frankreich", "Portugal"],
+      ["Europa", "Wie heißt der Wettbewerb der besten Vereine Europas?", "Champions League", "Europameisterschaft", "Copa América", "Nations League"],
+      ["Europa", "Welcher englische Verein wird „Red Devils“ genannt?", "Manchester United", "FC Liverpool", "FC Arsenal", "FC Chelsea"],
+      ["Europa", "In welcher Stadt spielt Real Madrid?", "Madrid", "Barcelona", "Lissabon", "Sevilla"],
+      ["WM", "Wo fand die WM 2022 statt?", "Katar", "Saudi-Arabien", "Russland", "Japan"],
+      ["Spieler", "Welcher deutsche Stürmer wurde „Bomber der Nation“ genannt?", "Gerd Müller", "Franz Beckenbauer", "Rudi Völler", "Uwe Seeler"]
+    ],
+    2: [
+      ["WM", "Wer war Trainer der deutschen Weltmeister von 2014?", "Joachim Löw", "Jürgen Klinsmann", "Hansi Flick", "Rudi Völler"],
+      ["WM", "Wer stellte 2014 mit seinem 16. WM-Tor einen neuen Rekord auf?", "Miroslav Klose", "Thomas Müller", "Ronaldo", "Lionel Messi"],
+      ["WM", "Mit welchem Ergebnis gewann Deutschland 2014 das WM-Halbfinale gegen Brasilien?", "7:1", "4:0", "3:1", "5:2"],
+      ["WM", "Welches Land gewann die allererste WM im Jahr 1930?", "Uruguay", "Brasilien", "Italien", "Argentinien"],
+      ["WM", "Wo fand die WM 2010 statt?", "Südafrika", "Brasilien", "Russland", "Japan"],
+      ["WM", "Welches Land wurde 2010 Weltmeister?", "Spanien", "Niederlande", "Deutschland", "Brasilien"],
+      ["WM", "Welches Land wurde 2018 in Russland Weltmeister?", "Frankreich", "Kroatien", "Belgien", "England"],
+      ["WM", "Welches Land wurde 2006 Weltmeister?", "Italien", "Frankreich", "Deutschland", "Portugal"],
+      ["WM", "In welchem Jahr wurde Deutschland zum ersten Mal Weltmeister („Wunder von Bern“)?", "1954", "1958", "1966", "1974"],
+      ["WM", "Gegen welches Land gewann Deutschland das WM-Finale 1954?", "Ungarn", "Brasilien", "Niederlande", "Italien"],
+      ["WM", "Wie viele Mannschaften spielten bei der WM 2026 mit?", "48", "32", "40", "64"],
+      ["WM", "In welchen Ländern fand die WM 2026 statt?", "USA, Kanada und Mexiko", "USA, Mexiko und Brasilien", "Kanada, USA und Kuba", "Spanien, Portugal und Marokko"],
+      ["EM", "Welches Land gewann die EM 2024 in Deutschland?", "Spanien", "England", "Frankreich", "Deutschland"],
+      ["EM", "Wie oft wurde die deutsche Männer-Nationalmannschaft Europameister?", "3-mal", "2-mal", "4-mal", "5-mal"],
+      ["EM", "Welches Land wurde 2004 überraschend Europameister?", "Griechenland", "Portugal", "Tschechien", "Dänemark"],
+      ["Bundesliga", "Welcher Verein wurde 2024 ohne eine einzige Niederlage deutscher Meister?", "Bayer 04 Leverkusen", "FC Bayern München", "Borussia Dortmund", "VfB Stuttgart"],
+      ["Bundesliga", "Wer war Trainer von Bayer Leverkusen bei der Meisterschaft 2024?", "Xabi Alonso", "Jürgen Klopp", "Julian Nagelsmann", "Thomas Tuchel"],
+      ["Bundesliga", "Welcher Verein wird „die Fohlen“ genannt?", "Borussia Mönchengladbach", "Eintracht Frankfurt", "Werder Bremen", "VfB Stuttgart"],
+      ["Bundesliga", "Welcher Verein trägt den Spitznamen „Werkself“?", "Bayer 04 Leverkusen", "VfL Wolfsburg", "RB Leipzig", "1. FC Köln"],
+      ["Bundesliga", "Welcher Verein wird „die Knappen“ genannt?", "FC Schalke 04", "VfL Bochum", "Borussia Dortmund", "MSV Duisburg"],
+      ["Bundesliga", "Wie wird die Südtribüne von Borussia Dortmund auch genannt?", "Gelbe Wand", "Schwarze Mauer", "Goldene Kurve", "Nordkurve"],
+      ["Bundesliga", "Wie heißt die Auszeichnung des „kicker“ für den besten Bundesliga-Torschützen?", "Torjägerkanone", "Goldener Schuh", "Meisterschale", "Ballon d’Or"],
+      ["Europa", "Welcher Verein gewann 2022 die Europa League?", "Eintracht Frankfurt", "RB Leipzig", "Bayer 04 Leverkusen", "SC Freiburg"],
+      ["Europa", "Mit welchem Verein gewann Jürgen Klopp 2019 die Champions League?", "FC Liverpool", "Borussia Dortmund", "1. FSV Mainz 05", "Manchester City"],
+      ["Europa", "Welcher Verein gewann 2020 das Champions-League-Finale gegen Paris Saint-Germain?", "FC Bayern München", "Borussia Dortmund", "FC Liverpool", "Real Madrid"],
+      ["Europa", "Welcher Verein hat die Champions League am häufigsten gewonnen?", "Real Madrid", "AC Mailand", "FC Bayern München", "FC Liverpool"],
+      ["Regeln", "Wie lange dauert eine Verlängerung insgesamt?", "30 Minuten", "20 Minuten", "15 Minuten", "45 Minuten"],
+      ["Regeln", "Wie weit ist der Elfmeterpunkt vom Tor entfernt?", "11 Meter", "9 Meter", "12 Meter", "16 Meter"],
+      ["Regeln", "Wie breit ist ein Fußballtor?", "7,32 Meter", "5,50 Meter", "6,00 Meter", "8,50 Meter"],
+      ["Regeln", "Wie hoch ist ein Fußballtor?", "2,44 Meter", "2,00 Meter", "2,20 Meter", "2,70 Meter"],
+      ["Regeln", "Wie weit muss die Mauer beim Freistoß mindestens vom Ball weg sein?", "9,15 Meter", "7 Meter", "11 Meter", "5 Meter"],
+      ["Regeln", "Wofür steht die Abkürzung VAR?", "Video-Schiedsrichter", "Verteidiger-Abseits-Regel", "Verlängerung auf Rasen", "Vereins-Abwehr-Reihe"],
+      ["Spieler", "Wer wurde „der Kaiser“ genannt?", "Franz Beckenbauer", "Gerd Müller", "Lothar Matthäus", "Oliver Kahn"],
+      ["Spieler", "Welcher Torwart bekam den Spitznamen „Titan“?", "Oliver Kahn", "Manuel Neuer", "Jens Lehmann", "Sepp Maier"],
+      ["Spieler", "Wer war Kapitän der deutschen Weltmeister von 2014?", "Philipp Lahm", "Bastian Schweinsteiger", "Manuel Neuer", "Per Mertesacker"],
+      ["Spieler", "Welcher Spieler nennt sich selbst „Raumdeuter“?", "Thomas Müller", "Toni Kroos", "Mesut Özil", "Marco Reus"],
+      ["Spieler", "Wer hat den Ballon d’Or am häufigsten gewonnen?", "Lionel Messi", "Cristiano Ronaldo", "Michel Platini", "Johan Cruyff"],
+      ["Spieler", "Wer erzielte 1986 das berühmte Tor mit der „Hand Gottes“?", "Diego Maradona", "Pelé", "Lionel Messi", "Mario Kempes"],
+      ["Frauen", "Welches Land gewann die Frauen-WM 2023?", "Spanien", "England", "Schweden", "USA"],
+      ["Frauen", "Wie oft wurde die deutsche Frauen-Nationalmannschaft Weltmeister?", "2-mal", "1-mal", "3-mal", "4-mal"]
+    ],
+    3: [
+      ["Bundesliga", "In welchem Jahr startete die Bundesliga?", "1963", "1954", "1970", "1949"],
+      ["Bundesliga", "Wer wurde 1964 erster Bundesliga-Meister?", "1. FC Köln", "FC Bayern München", "Hamburger SV", "TSV 1860 München"],
+      ["Bundesliga", "Wer brach 2021 mit 41 Toren in einer Saison den Bundesliga-Rekord?", "Robert Lewandowski", "Erling Haaland", "Harry Kane", "Pierre-Emerick Aubameyang"],
+      ["Bundesliga", "Wie viele Tore schoss Gerd Müller in der Saison 1971/72 (fast 50 Jahre Rekord)?", "40", "36", "38", "42"],
+      ["Bundesliga", "Wer hat die meisten Bundesliga-Tore aller Zeiten geschossen?", "Gerd Müller", "Robert Lewandowski", "Klaus Fischer", "Jupp Heynckes"],
+      ["Bundesliga", "Wer hat die meisten Bundesliga-Spiele bestritten?", "Karl-Heinz Körbel", "Thomas Müller", "Oliver Kahn", "Manfred Kaltz"],
+      ["Bundesliga", "Welcher Verein ist Rekordsieger im DFB-Pokal?", "FC Bayern München", "Werder Bremen", "Borussia Dortmund", "FC Schalke 04"],
+      ["Bundesliga", "Wie heißt die Trophäe für den deutschen Meister?", "Meisterschale", "Viktoria", "Goldene Schale", "Meisterpokal"],
+      ["Bundesliga", "In welchem Stadion wird jedes Jahr das DFB-Pokalfinale gespielt?", "Olympiastadion Berlin", "Allianz Arena", "Signal Iduna Park", "Volksparkstadion"],
+      ["Bundesliga", "Welcher Verein wird „die Geißböcke“ genannt?", "1. FC Köln", "SC Freiburg", "1. FC Kaiserslautern", "Hertha BSC"],
+      ["WM", "Welches Land gewann 1966 das WM-Finale mit dem berühmten „Wembley-Tor“?", "England", "Deutschland", "Portugal", "Brasilien"],
+      ["WM", "Wer schoss im WM-Finale 1974 das Siegtor zum 2:1 gegen die Niederlande?", "Gerd Müller", "Paul Breitner", "Franz Beckenbauer", "Uli Hoeneß"],
+      ["WM", "Wer verwandelte im WM-Finale 1990 den entscheidenden Elfmeter für Deutschland?", "Andreas Brehme", "Lothar Matthäus", "Rudi Völler", "Jürgen Klinsmann"],
+      ["WM", "Gegen welches Land gewann Deutschland das WM-Finale 1990?", "Argentinien", "Italien", "Niederlande", "Brasilien"],
+      ["WM", "Welcher 17-Jährige schoss im WM-Finale 1958 zwei Tore?", "Pelé", "Garrincha", "Eusébio", "Vavá"],
+      ["WM", "Wie viele WM-Titel gewann Pelé als Spieler?", "3", "2", "1", "4"],
+      ["WM", "Welcher Torwart hielt 2006 im Viertelfinale gegen Argentinien zwei Elfmeter, mit einem Zettel im Stutzen?", "Jens Lehmann", "Oliver Kahn", "Manuel Neuer", "Timo Hildebrand"],
+      ["WM", "Wer wurde bei der WM 2014 zum besten Spieler des Turniers gewählt?", "Lionel Messi", "Thomas Müller", "James Rodríguez", "Arjen Robben"],
+      ["WM", "Wie heißt der Preis für den besten Torschützen einer WM?", "Goldener Schuh", "Goldener Ball", "Goldener Handschuh", "Torjägerkanone"],
+      ["WM", "Welche Länder richten die WM 2030 hauptsächlich aus?", "Spanien, Portugal und Marokko", "England, Schottland und Irland", "Italien, Frankreich und Spanien", "USA, Kanada und Mexiko"],
+      ["WM", "Welches Land wurde 1998 im eigenen Land Weltmeister?", "Frankreich", "Brasilien", "Italien", "Kroatien"],
+      ["EM", "Welches Land wurde 1992 Europameister, obwohl es nur als Nachrücker dabei war?", "Dänemark", "Schweden", "Niederlande", "Griechenland"],
+      ["EM", "Wer schoss 1996 im EM-Finale das erste Golden Goal der Geschichte?", "Oliver Bierhoff", "Jürgen Klinsmann", "Matthias Sammer", "Thomas Häßler"],
+      ["EM", "Welches Land wurde 1976 durch einen frechen, gechippten Elfmeter Europameister?", "Tschechoslowakei", "Deutschland", "Niederlande", "Jugoslawien"],
+      ["Regeln", "Was ist ein „Panenka“?", "Ein lässig gechippter Elfmeter", "Ein Fallrückzieher", "Ein Übersteiger", "Ein Kopfball-Aufsetzer"],
+      ["Regeln", "Wie viele Spieler muss eine Mannschaft mindestens auf dem Platz haben, damit weitergespielt wird?", "7", "5", "8", "9"],
+      ["Europa", "Welcher Verein gewann 2013 das erste rein deutsche Champions-League-Finale?", "FC Bayern München", "Borussia Dortmund", "Bayer 04 Leverkusen", "FC Schalke 04"],
+      ["Europa", "In welchem Stadion fand das Champions-League-Finale 2013 statt?", "Wembley-Stadion, London", "Allianz Arena, München", "Olympiastadion, Berlin", "Bernabéu, Madrid"],
+      ["Europa", "Wie heißt der älteste noch bestehende Fußballverein der Welt?", "Sheffield FC", "Notts County", "FC Barcelona", "Genua CFC"],
+      ["Spieler", "Welcher Spieler aus Afrika gewann 1995 den Ballon d’Or?", "George Weah", "Didier Drogba", "Samuel Eto’o", "Roger Milla"],
+      ["Spieler", "Welcher Deutsche hat die meisten Länderspiele für die Männer-Nationalmannschaft?", "Lothar Matthäus", "Miroslav Klose", "Thomas Müller", "Lukas Podolski"],
+      ["Frauen", "Wie oft wurde die deutsche Frauen-Nationalmannschaft Europameister?", "8-mal", "5-mal", "6-mal", "10-mal"],
+      ["Frauen", "Welches Land gewann die Frauen-EM 2025 in der Schweiz?", "England", "Spanien", "Deutschland", "Frankreich"],
+      ["Frauen", "In welchen Jahren wurden die deutschen Frauen Weltmeister?", "2003 und 2007", "1995 und 2003", "2007 und 2011", "1999 und 2015"]
+    ]
+  };
+  var FB_EMO = { WM: "🏆", EM: "🏟️", Bundesliga: "🥅", Europa: "⭐", Spieler: "👟", Regeln: "🟨", Frauen: "⚽" };
+  var FUSS = Quiz({
+    g: "fussball", prefix: "fb", view: "view-fussball", title: "Fußball-Quiz", dailyName: "Runde des Tages", seed: 37, cardIdle: "Neu · 10 Fragen rund um den Ball",
+    diffText: { 1: "für Einsteiger", 2: "gemischt", 3: "für Profis" },
+    load: function () { return Promise.resolve(FB_Q); },
+    make: function (r, d, D) {
+      var mix = d === 1 ? [[1, 10]] : d === 2 ? [[1, 3], [2, 5], [3, 2]] : [[2, 3], [3, 7]], out = [];
+      mix.forEach(function (m) { shuffle(D[m[0]], r).slice(0, m[1]).forEach(function (x) { out.push({ t: x[0], q: x[1], c: x[2], opts: shuffle(x.slice(2, 6), r) }); }); });
+      return out;
+    },
+    prompt: function (q) { return "<div class=\"fb-ball\" aria-hidden=\"true\">" + (FB_EMO[q.t] || "⚽") + "</div><span class=\"fb-tag\">" + esc(q.t) + "</span><h2>" + esc(q.q) + "</h2>"; },
+    label: function (c) { return c; },
     check: function () { return false; }
   });
 
@@ -2877,7 +3061,7 @@ button, a, .key, .vg-word, .zz-tile, .qz-opt, .su-cell { touch-action: manipulat
     { g: "wort", n: "Wort-Raten", h: "#wort-raten", c: "w" }, { g: "gruppen", n: "Vier Gruppen", h: "#vier-gruppen", c: "w" },
     { g: "zahl", n: "Zahlenschloss", h: "#zahlenschloss", c: "z" }, { g: "ziel", n: "Zielzahl", h: "#zielzahl", c: "z" }, { g: "sudoku", n: "Mini-Sudoku", h: "#sudoku", c: "z" },
     { g: "land", n: "Länder-Rätsel", h: "#laender-raetsel", c: "g" }, { g: "haupt", n: "Hauptstädte", h: "#haupt", c: "g" }, { g: "flaggen", n: "Flaggen", h: "#flaggen", c: "g" },
-    { g: "selten", n: "Einzelstück", h: "#einzelstueck", c: "m" }
+    { g: "selten", n: "Einzelstück", h: "#einzelstueck", c: "m" }, { g: "fussball", n: "Fußball-Quiz", h: "#fussball-quiz", c: "s" }
   ];
   function todayState(g) {
     var s = load("raetselecke:" + g + ":" + dateKey, null);
@@ -2942,7 +3126,7 @@ button, a, .key, .vg-word, .zz-tile, .qz-opt, .su-cell { touch-action: manipulat
   function logDay() { var d = load("raetselecke:tage", []); if (d.indexOf(dateKey) < 0) { d.push(dateKey); if (d.length > 400) d = d.slice(-400); save("raetselecke:tage", d); } }
 
   // ================= Ansichten =================
-  var GAMES = { "#wort-raten": WORT, "#zahlenschloss": ZAHL, "#laender-raetsel": LAND, "#vier-gruppen": GRUPPEN, "#haupt": HAUPT, "#flaggen": FLAG, "#zielzahl": ZIEL, "#sudoku": SUDO, "#einzelstueck": SELTEN };
+  var GAMES = { "#wort-raten": WORT, "#zahlenschloss": ZAHL, "#laender-raetsel": LAND, "#vier-gruppen": GRUPPEN, "#haupt": HAUPT, "#flaggen": FLAG, "#zielzahl": ZIEL, "#sudoku": SUDO, "#einzelstueck": SELTEN, "#fussball-quiz": FUSS };
   var HUBS = { "#woerter": "view-cat-woerter", "#zahlen": "view-cat-zahlen", "#geografie": "view-cat-geo" };
   var lastDepth = null;
   function route() {
