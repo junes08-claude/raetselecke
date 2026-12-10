@@ -2,6 +2,10 @@
 
 Jeden Tag neue Rätsel aus Wörtern, Zahlen und Geografie. Kostenlos und ohne Anmeldung. Der Spielstand wird nur im Browser gespeichert (`localStorage`).
 
+**[Jetzt spielen](https://junes08-claude.github.io/raetselecke/)**
+
+*English: A free collection of German-language daily puzzles with words, numbers and geography. No sign-up, no build step, installable and playable offline. Contributions are welcome.*
+
 ## Spiele
 
 | Kategorie | Spiel | Kurz erklärt |
@@ -45,3 +49,11 @@ Online läuft sie über GitHub Pages. Dort wird auch der Offline-Speicher (`sw.j
 - Flaggen: [flag-icons](https://github.com/lipis/flag-icons) (MIT)
 - Ländernamen: [i18n-iso-countries](https://github.com/michaelwittig/node-i18n-iso-countries) (MIT)
 - Erlaubte Wörter fürs Wort-Raten: [an-array-of-german-words](https://github.com/hexapode/an-array-of-german-words) (MIT)
+
+## Mitmachen
+
+Fehler gefunden oder eine Idee? In [CONTRIBUTING.md](CONTRIBUTING.md) steht, wie du helfen kannst.
+
+## Lizenz
+
+Der Code steht unter der [MIT-Lizenz](LICENSE). Für Flaggen, Länderdaten und Wortliste gelten eigene Lizenzen, siehe [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
